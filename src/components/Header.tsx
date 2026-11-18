@@ -167,27 +167,31 @@ export default function Header() {
             />
           </Link>
 
-          <div className="hidden w-56 md:block lg:w-64 xl:w-72">
+          <div className="hidden md:block md:min-w-0 md:flex-1 md:max-w-sm xl:max-w-[460px]">
             {searchBox("search-desktop", boxRef)}
           </div>
 
-          {/* Nav letters live in the header now, right of the search bar
-              (desktop only — on mobile they live in the hamburger menu). */}
-          <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Categories">
+          {/* Nav letters sit at the far right of the header, just left of
+              the cart/account icons (desktop only — on mobile they live in
+              the hamburger menu). Chocolate letters; a line grows in
+              under the letter on hover. */}
+          <nav className="ml-auto hidden items-center gap-0.5 lg:flex" aria-label="Categories">
             {NAV_LINKS.map((l) => (
               <Link
                 key={l.label}
                 href={l.href}
-                className={`rounded-full px-3 py-2 text-[13px] font-medium tracking-wide whitespace-nowrap transition hover:bg-cream-deep hover:text-chocolate ${
-                  l.label === "Offer" ? "text-[#A33327]" : "text-ink/80"
-                }`}
+                className="group relative px-3 py-2 text-[13px] font-medium tracking-wide whitespace-nowrap text-chocolate transition"
               >
                 {l.label}
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-x-3 bottom-0.5 h-[2px] origin-center rounded-full bg-chocolate transition-transform duration-300 [transform:scaleX(0)] group-hover:[transform:scaleX(1)]"
+                />
               </Link>
             ))}
           </nav>
 
-          <div className="ml-auto flex items-center gap-0.5 sm:gap-1">
+          <div className="ml-auto flex items-center gap-0.5 sm:gap-1 lg:ml-3">
             <button
               type="button"
               aria-label="Search"

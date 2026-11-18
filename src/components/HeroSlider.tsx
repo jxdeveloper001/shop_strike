@@ -58,13 +58,6 @@ export default function HeroSlider() {
 
   const realIndex = (((pos - 1) % n) + n) % n;
 
-  const goTo = useCallback((real: number) => {
-    if (locked.current) return;
-    locked.current = true;
-    setNoTransition(false);
-    setPos(real + 1);
-  }, []);
-
   const step = useCallback((dir: 1 | -1) => {
     if (locked.current) return;
     locked.current = true;
@@ -208,24 +201,6 @@ export default function HeroSlider() {
       >
         <ChevronRight className="h-5 w-5 sm:h-6 sm:w-6" />
       </button>
-
-      {/* Dots — reflect the real slide index */}
-      <div className="absolute inset-x-0 bottom-4 z-10 flex justify-center gap-2">
-        {heroBanners.map((src, i) => (
-          <button
-            key={src}
-            type="button"
-            onClick={() => goTo(i)}
-            aria-label={`Go to slide ${i + 1}`}
-            aria-current={i === realIndex}
-            className={`h-2.5 rounded-full transition-all duration-300 ${
-              i === realIndex
-                ? "w-7 bg-white shadow"
-                : "w-2.5 bg-white/60 hover:bg-white/90"
-            }`}
-          />
-        ))}
-      </div>
     </section>
   );
 }

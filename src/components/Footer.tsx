@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Icon } from "@iconify/react";
-import { categories } from "@/data/products";
 
 const QUICK_LINKS = [
   { label: "Shop All", href: "/shop" },
@@ -31,7 +30,7 @@ function FooterYear() {
 export default function Footer() {
   return (
     <footer className="bg-chocolate text-cream">
-      <div className="mx-auto grid max-w-7xl gap-6 px-4 py-8 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
+      <div className="mx-auto grid max-w-7xl gap-6 px-4 py-6 sm:grid-cols-2 sm:px-6 lg:grid-cols-3">
         <div>
           <p className="font-display text-2xl font-bold tracking-wide">SHOP STRIKE</p>
           <p className="mt-2 max-w-xs text-sm leading-relaxed text-cream/70">
@@ -64,22 +63,6 @@ export default function Footer() {
           </ul>
         </nav>
 
-        <nav aria-label="Categories">
-          <h3 className="text-sm font-semibold tracking-wider text-tan uppercase">Categories</h3>
-          <ul className="mt-3 space-y-2">
-            {categories.map((c) => (
-              <li key={c.slug}>
-                <Link
-                  href={`/category/${c.slug}`}
-                  className="text-sm text-cream/75 transition hover:text-white"
-                >
-                  {c.name}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-
         <div>
           <h3 className="text-sm font-semibold tracking-wider text-tan uppercase">Contact</h3>
           <ul className="mt-3 space-y-2 text-sm text-cream/75">
@@ -90,7 +73,7 @@ export default function Footer() {
       </div>
 
       <div className="border-t border-white/10">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-4 text-xs text-cream/60 sm:flex-row sm:px-6">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-3 text-xs text-cream/60 sm:flex-row sm:px-6">
           <p>
             © <FooterYear /> Shop Strike. All rights reserved.
           </p>

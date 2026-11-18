@@ -26,9 +26,6 @@ export type Product = {
 const u = (id: string, w = 1000) =>
   `https://images.unsplash.com/${id}?q=80&w=${w}&auto=format&fit=crop`;
 
-const BELT = "photo-1624222247344-550fb60583dc";
-const WALLET = "photo-1627123424574-724758594e93";
-
 export const formatBDT = (n: number) => `৳${n.toLocaleString("en-US")}`;
 
 export const categories: Category[] = [
@@ -102,6 +99,9 @@ const SHOE = (name: string) => `/shoes/${name.replace(/\.jpg$/, "")}.jpg`;
 
 // Local belt photos the user sent — real Shop Strike belt photography.
 const BELT_IMG = (name: string) => `/belts/${name}`;
+
+// Local wallet photos the user sent — real Shop Strike wallet photography.
+const WALLET_IMG = (name: string) => `/wallets/${name}`;
 
 const shoeSpecs = (extra: { label: string; value: string }[] = []) => [
   { label: "Material", value: "Full-grain leather upper" },
@@ -382,79 +382,6 @@ export const products: Product[] = [
     ],
   },
 
-  // ---- Leather Belts ----
-  {
-    id: "belt-classic",
-    name: "Classic Leather Belt",
-    category: "belts",
-    gender: "men",
-    price: 2450,
-    rating: 4.8,
-    reviews: 189,
-    badge: "Best Seller",
-    colors: [DARK, BLACK, TAN],
-    sizes: ["S", "M", "L", "XL"],
-    description:
-      "A 35 mm full-grain belt with a solid brass buckle. The one belt that goes with everything you own.",
-    specs: leatherSpecs([
-      { label: "Width", value: "35 mm" },
-      { label: "Buckle", value: "Solid brass" },
-    ]),
-    images: [u(BELT), `${u(BELT, 900)}&crop=top`],
-  },
-  {
-    id: "belt-braided",
-    name: "Braided Leather Belt",
-    category: "belts",
-    gender: "men",
-    price: 2950,
-    rating: 4.7,
-    reviews: 96,
-    colors: [TAN, DARK],
-    sizes: ["S", "M", "L", "XL"],
-    description:
-      "Hand-braided leather with a woven texture that flexes with you. Casual by nature, polished by craft.",
-    specs: leatherSpecs([{ label: "Width", value: "32 mm" }]),
-    images: [`${u(BELT, 900)}&crop=bottom`, u(BELT)],
-  },
-  {
-    id: "belt-formal",
-    name: "Formal Dress Belt",
-    category: "belts",
-    gender: "men",
-    price: 2750,
-    oldPrice: 3300,
-    rating: 4.9,
-    reviews: 142,
-    badge: "-17%",
-    colors: [BLACK, DARK],
-    sizes: ["S", "M", "L", "XL"],
-    description:
-      "A slim 30 mm dress belt in polished calf leather with a minimal silver buckle. Made for the boardroom.",
-    specs: leatherSpecs([
-      { label: "Width", value: "30 mm" },
-      { label: "Buckle", value: "Brushed steel" },
-    ]),
-    images: [`${u(BELT)}&crop=left`, u(BELT, 900)],
-  },
-  {
-    id: "belt-reversible",
-    name: "Reversible Leather Belt",
-    category: "belts",
-    gender: "men",
-    price: 3250,
-    rating: 4.6,
-    reviews: 78,
-    badge: "New",
-    isNew: true,
-    colors: [BLACK, TAN],
-    sizes: ["M", "L", "XL"],
-    description:
-      "Two belts in one — dark brown on one side, black on the other. Flip the buckle, change the look.",
-    specs: leatherSpecs([{ label: "Width", value: "35 mm" }]),
-    images: [`${u(BELT, 900)}&crop=right`, `${u(BELT)}&crop=top`],
-  },
-
   // ---- Real Belts (user's photos) ----
   {
     id: "belt-tan-classic",
@@ -641,84 +568,154 @@ export const products: Product[] = [
     images: [BELT_IMG("belt-croc-burgundy.jpg")],
   },
 
-  // ---- Leather Wallets ----
+  // ---- Real Wallets (user's photos) ----
   {
-    id: "wallet-bifold",
-    name: "Bifold Leather Wallet",
-    category: "wallets",
-    gender: "unisex",
-    price: 2950,
-    oldPrice: 3600,
-    rating: 4.9,
-    reviews: 324,
-    badge: "Best Seller",
-    colors: [DARK, BLACK, TAN],
-    sizes: ["One Size"],
-    description:
-      "The classic bifold — eight card slots, two currency compartments and a coin pocket, in leather that ages beautifully.",
-    specs: leatherSpecs([
-      { label: "Dimensions", value: "11 × 9 cm (folded)" },
-      { label: "Capacity", value: "8 cards + cash" },
-    ]),
-    images: [u(WALLET), `${u(WALLET, 900)}&crop=top`],
-  },
-  {
-    id: "wallet-slim",
-    name: "Slim Card Wallet",
+    id: "wallet-slim-card-holder",
+    name: "Slim Card Holder",
     category: "wallets",
     gender: "unisex",
     price: 1950,
     rating: 4.8,
-    reviews: 211,
-    colors: [BLACK, COGNAC, NAVY],
+    reviews: 96,
+    badge: "New",
+    isNew: true,
+    colors: [DARK, TAN],
     sizes: ["One Size"],
     description:
-      "A feather-light card holder for the essentials — six cards and folded notes, nothing more, nothing in the way.",
+      "A slim card holder in dark brown leather with a V-cut front pocket. Carries a few cards and folded notes — nothing more, nothing in the way.",
     specs: leatherSpecs([
       { label: "Dimensions", value: "10 × 7 cm" },
       { label: "Capacity", value: "6 cards + notes" },
     ]),
-    images: [`${u(WALLET, 900)}&crop=left`, u(WALLET)],
+    images: [WALLET_IMG("wallet-slim-card-holder.jpg")],
   },
   {
-    id: "wallet-long",
-    name: "Long Zip Wallet",
+    id: "wallet-black-bifold",
+    name: "Black Bifold Wallet",
     category: "wallets",
     gender: "unisex",
-    price: 3450,
-    rating: 4.7,
-    reviews: 118,
+    price: 2950,
+    rating: 4.9,
+    reviews: 142,
     badge: "New",
     isNew: true,
-    colors: [TAN, DARK],
+    colors: [BLACK],
     sizes: ["One Size"],
     description:
-      "A long zip-around wallet with twelve card slots, a zip coin section and space for a phone. Everything, in one place.",
+      "A black bifold in pebbled full-grain leather with a small brass emblem. Eight card slots, two currency compartments and a coin pocket.",
     specs: leatherSpecs([
-      { label: "Dimensions", value: "19 × 10 cm" },
-      { label: "Capacity", value: "12 cards + cash + phone" },
+      { label: "Dimensions", value: "11 × 9 cm (folded)" },
+      { label: "Capacity", value: "8 cards + cash" },
     ]),
-    images: [`${u(WALLET)}&crop=right`, `${u(WALLET, 900)}&crop=bottom`],
+    images: [WALLET_IMG("wallet-black-bifold.jpg")],
   },
   {
-    id: "wallet-trifold",
-    name: "Trifold Leather Wallet",
+    id: "wallet-trifold-open",
+    name: "Trifold Card Wallet",
     category: "wallets",
     gender: "unisex",
-    price: 2650,
-    oldPrice: 3100,
-    rating: 4.6,
-    reviews: 87,
-    badge: "-15%",
-    colors: [DARK, BLACK],
+    price: 2750,
+    rating: 4.7,
+    reviews: 78,
+    colors: [DARK, TAN],
     sizes: ["One Size"],
     description:
-      "A compact trifold with an ID window and a snap coin pocket. Small in the pocket, generous inside.",
+      "A trifold wallet that opens flat to show its card slots and zip coin section. Compact folded, generous inside.",
     specs: leatherSpecs([
       { label: "Dimensions", value: "10 × 8.5 cm (folded)" },
       { label: "Capacity", value: "10 cards + cash" },
     ]),
-    images: [u(WALLET, 900), `${u(WALLET)}&crop=entropy`],
+    images: [WALLET_IMG("wallet-trifold-open.jpg")],
+  },
+  {
+    id: "wallet-rustic-bifold",
+    name: "Rustic Bifold Wallet",
+    category: "wallets",
+    gender: "unisex",
+    price: 3250,
+    rating: 4.8,
+    reviews: 64,
+    colors: [DARK],
+    sizes: ["One Size"],
+    description:
+      "A rustic bifold in dark brown leather with contrast stitching. Handmade character in every crease.",
+    specs: leatherSpecs([
+      { label: "Dimensions", value: "11 × 9 cm (folded)" },
+      { label: "Capacity", value: "8 cards + cash" },
+    ]),
+    images: [WALLET_IMG("wallet-rustic-bifold.jpg")],
+  },
+  {
+    id: "wallet-snap-bifold",
+    name: "Snap-Closure Bifold Wallet",
+    category: "wallets",
+    gender: "unisex",
+    price: 2850,
+    rating: 4.7,
+    reviews: 88,
+    colors: [DARK],
+    sizes: ["One Size"],
+    description:
+      "A bifold with a snap tab closure in dark brown leather with contrast stitching. Keeps everything shut and secure.",
+    specs: leatherSpecs([
+      { label: "Dimensions", value: "11 × 9.5 cm (folded)" },
+      { label: "Capacity", value: "8 cards + cash" },
+    ]),
+    images: [WALLET_IMG("wallet-snap-bifold.jpg")],
+  },
+  {
+    id: "wallet-pebbled-bifold",
+    name: "Pebbled Bifold Wallet",
+    category: "wallets",
+    gender: "unisex",
+    price: 3150,
+    rating: 4.8,
+    reviews: 57,
+    colors: [TAN, COGNAC],
+    sizes: ["One Size"],
+    description:
+      "A pebbled tan bifold with a slim metal plate and contrast stitching. Classic shape, modern finish.",
+    specs: leatherSpecs([
+      { label: "Dimensions", value: "11 × 9 cm (folded)" },
+      { label: "Capacity", value: "8 cards + cash" },
+    ]),
+    images: [WALLET_IMG("wallet-pebbled-bifold.jpg")],
+  },
+  {
+    id: "wallet-dark-bifold",
+    name: "Classic Dark Bifold Wallet",
+    category: "wallets",
+    gender: "unisex",
+    price: 2950,
+    rating: 4.9,
+    reviews: 121,
+    colors: [DARK, BLACK],
+    sizes: ["One Size"],
+    description:
+      "A plain dark-brown bifold in smooth full-grain leather. No logos, no fuss — just the leather.",
+    specs: leatherSpecs([
+      { label: "Dimensions", value: "11 × 9 cm (folded)" },
+      { label: "Capacity", value: "8 cards + cash" },
+    ]),
+    images: [WALLET_IMG("wallet-dark-bifold.jpg")],
+  },
+  {
+    id: "wallet-tan-bifold",
+    name: "Tan Bifold Wallet",
+    category: "wallets",
+    gender: "unisex",
+    price: 2950,
+    rating: 4.8,
+    reviews: 103,
+    colors: [TAN, COGNAC],
+    sizes: ["One Size"],
+    description:
+      "A plain tan bifold in full-grain leather with tonal stitching. The everyday wallet, made to age beautifully.",
+    specs: leatherSpecs([
+      { label: "Dimensions", value: "11 × 9 cm (folded)" },
+      { label: "Capacity", value: "8 cards + cash" },
+    ]),
+    images: [WALLET_IMG("wallet-tan-bifold.jpg")],
   },
 
   // ---- Watches (placeholder photos — swap when the user sends real ones) ----
@@ -843,24 +840,7 @@ export const products: Product[] = [
       u("photo-1547949003-9792a18a2601"),
     ],
   },
-  {
-    id: "moneybag-pouch",
-    name: "Leather Coin Pouch",
-    category: "wallets",
-    gender: "unisex",
-    price: 1450,
-    rating: 4.7,
-    reviews: 196,
-    colors: [COGNAC, BLACK, TAN],
-    sizes: ["One Size"],
-    description:
-      "A small drawstring pouch for coins and folded notes. Fits in a jacket pocket or clips inside a larger bag.",
-    specs: leatherSpecs([{ label: "Dimensions", value: "12 × 10 cm" }]),
-    images: [
-      u("photo-1547949003-9792a18a2601"),
-      u("photo-1553062407-98eeb64c6a62", 900),
-    ],
-  },
+
   {
     id: "moneybag-doc",
     name: "Document Money Bag",
@@ -882,29 +862,6 @@ export const products: Product[] = [
     images: [
       u("photo-1559563458-527698bf5295"),
       u("photo-1547949003-9792a18a2601", 900),
-    ],
-  },
-  {
-    id: "moneybag-travel",
-    name: "Travel Cash Organiser",
-    category: "wallets",
-    gender: "unisex",
-    price: 4750,
-    rating: 4.9,
-    reviews: 112,
-    badge: "New",
-    isNew: true,
-    colors: [TAN, NAVY],
-    sizes: ["One Size"],
-    description:
-      "A structured travel organiser with labelled cash sleeves, card slots and a passport pocket. Order, wherever you land.",
-    specs: leatherSpecs([
-      { label: "Dimensions", value: "22 × 12 cm" },
-      { label: "Capacity", value: "Cash + 8 cards + passport" },
-    ]),
-    images: [
-      u("photo-1547949003-9792a18a2601", 900),
-      u("photo-1559563458-527698bf5295", 900),
     ],
   },
 
@@ -953,26 +910,7 @@ export const products: Product[] = [
       u("photo-1590739225287-bd31519780c3", 900),
     ],
   },
-  {
-    id: "acc-cardholder",
-    name: "Slim Leather Card Holder",
-    category: "wallets",
-    gender: "unisex",
-    price: 1450,
-    rating: 4.7,
-    reviews: 154,
-    badge: "New",
-    isNew: true,
-    colors: [TAN, BLACK, COGNAC],
-    sizes: ["One Size"],
-    description:
-      "A feather-light card holder in full-grain leather for the essentials — six cards and folded notes, nothing more, nothing in the way.",
-    specs: leatherSpecs([
-      { label: "Dimensions", value: "10 × 7 cm" },
-      { label: "Capacity", value: "6 cards + notes" },
-    ]),
-    images: [u(WALLET), `${u(WALLET, 900)}&crop=left`],
-  },
+
   {
     id: "acc-satchel",
     name: "Mini Leather Satchel",

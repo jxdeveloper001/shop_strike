@@ -14,7 +14,7 @@ export default function CategoryGrid() {
       <div className="grid grid-cols-3 gap-x-3 gap-y-4 sm:grid-cols-6 sm:gap-x-4 sm:gap-y-6">
         {categories.map((c) => (
           <Link key={c.slug} href={`/category/${c.slug}`} className="group text-center">
-            <span className="mx-auto block aspect-square w-full max-w-[104px] overflow-hidden rounded-full ring-1 ring-line transition duration-300 group-hover:ring-2 group-hover:ring-tan sm:max-w-[150px]">
+            <span className="mx-auto block aspect-square w-full max-w-[84px] overflow-hidden rounded-full ring-1 ring-line transition duration-300 group-hover:ring-2 group-hover:ring-tan sm:max-w-[150px]">
               <Image
                 src={c.image}
                 alt={c.name}
