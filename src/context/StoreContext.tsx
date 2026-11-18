@@ -11,12 +11,26 @@ import {
   type ReactNode,
 } from "react";
 import { getProduct } from "@/data/products";
+import { useAuth } from "@/context/AuthContext";
 
 export type CartItem = {
   id: string;
   qty: number;
   color?: string;
   size?: string;
+};
+
+/** An order as recorded on this device (local order history). */
+export type LocalOrder = {
+  orderNo: string;
+  serverOrderId?: string | null;
+  date: string; // ISO timestamp
+  items: { id: string; name: string; price: number; qty: number; color?: string; size?: string }[];
+  total: number;
+  name: string;
+  phone: string;
+  address: string;
+  phoneVerified: boolean;
 };
 
 type StoreContextValue = {
@@ -32,12 +46,30 @@ type StoreContextValue = {
   isWishlisted: (id: string) => boolean;
   toast: string | null;
   showToast: (msg: string) => void;
+  /** Persistent per-browser guest id — links guest orders before sign-in. */
+  guestId: string | null;
+  /** Local order history (this browser only), newest first. */
+  orders: LocalOrder[];
+  recordOrder: (order: LocalOrder) => void;
+  /** False when localStorage throws (e.g. private mode) — state then lives in memory only. */
+  storageAvailable: boolean;
 };
 
 const StoreContext = createContext<StoreContextValue | null>(null);
 
 const CART_KEY = "shop-strike-cart";
 const WISH_KEY = "shop-strike-wishlist";
+const GUEST_KEY = "shop-strike-guest-id";
+const ORDERS_KEY = "shop-strike-orders";
+const MAX_LOCAL_ORDERS = 20;
+
+function safeGet(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
 
 function load<T>(key: string, fallback: T): T {
   try {
@@ -48,22 +80,62 @@ function load<T>(key: string, fallback: T): T {
   }
 }
 
+function newGuestId(): string {
+  try {
+    if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+      return `guest_${crypto.randomUUID()}`;
+    }
+  } catch {
+    /* fall through to the fallback below */
+  }
+  return `guest_${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+const cartKey = (i: CartItem) => `${i.id}|${i.color ?? ""}|${i.size ?? ""}`;
+
 export function StoreProvider({ children }: { children: ReactNode }) {
+  const { user } = useAuth();
   const [cart, setCart] = useState<CartItem[]>([]);
   const [wishlist, setWishlist] = useState<string[]>([]);
+  const [orders, setOrders] = useState<LocalOrder[]>([]);
+  const [guestId, setGuestId] = useState<string | null>(null);
+  const [storageAvailable, setStorageAvailable] = useState(true);
   const [toast, setToast] = useState<string | null>(null);
   // Hydration guard: the persist effects must not run before the initial
   // load has read localStorage, or they would overwrite saved state
   // with empty arrays.
   const [hydrated, setHydrated] = useState(false);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const cartRef = useRef<CartItem[]>([]);
+  const wishlistRef = useRef<string[]>([]);
+  const syncedUserRef = useRef<string | null>(null);
+  const migratingRef = useRef(false);
+
+  useEffect(() => {
+    cartRef.current = cart;
+  }, [cart]);
+  useEffect(() => {
+    wishlistRef.current = wishlist;
+  }, [wishlist]);
 
   // Hydration-safe: server renders empty, client loads persisted state
   // after mount (deferred so it is not a synchronous setState-in-effect).
+  // Also creates the persistent guest id on first visit.
   useEffect(() => {
     const t = setTimeout(() => {
+      let id = safeGet(GUEST_KEY);
+      if (!id) {
+        id = newGuestId();
+        try {
+          localStorage.setItem(GUEST_KEY, id);
+        } catch {
+          setTimeout(() => setStorageAvailable(false), 0);
+        }
+      }
+      setGuestId(id);
       setCart(load<CartItem[]>(CART_KEY, []));
       setWishlist(load<string[]>(WISH_KEY, []));
+      setOrders(load<LocalOrder[]>(ORDERS_KEY, []));
       setHydrated(true);
     }, 0);
     return () => clearTimeout(t);
@@ -74,7 +146,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     try {
       localStorage.setItem(CART_KEY, JSON.stringify(cart));
     } catch {
-      /* storage unavailable */
+      setTimeout(() => setStorageAvailable(false), 0);
     }
   }, [cart, hydrated]);
 
@@ -83,15 +155,101 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     try {
       localStorage.setItem(WISH_KEY, JSON.stringify(wishlist));
     } catch {
-      /* storage unavailable */
+      setTimeout(() => setStorageAvailable(false), 0);
     }
   }, [wishlist, hydrated]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
+    } catch {
+      setTimeout(() => setStorageAvailable(false), 0);
+    }
+  }, [orders, hydrated]);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
     if (toastTimer.current) clearTimeout(toastTimer.current);
     toastTimer.current = setTimeout(() => setToast(null), 2500);
   }, []);
+
+  const recordOrder = useCallback((order: LocalOrder) => {
+    setOrders((prev) => [order, ...prev].slice(0, MAX_LOCAL_ORDERS));
+  }, []);
+
+  // Guest → Google migration: when a signed-in user appears, merge the
+  // guest's local cart/wishlist with the account's server rows (union;
+  // cart quantities summed for the same product/variant) and push the
+  // merged set to /api/sync. The account's existing items are NEVER
+  // overwritten with the guest set — the merged set is what is sent.
+  // If the backend is not reachable (migration not applied), this does
+  // nothing at all: the session keeps using local storage, nothing is
+  // cleared, and no sync is claimed. If the push fails, all guest data
+  // stays local and an error toast is shown.
+  useEffect(() => {
+    if (!hydrated) return;
+    if (!user) {
+      syncedUserRef.current = null;
+      return;
+    }
+    if (syncedUserRef.current === user.email || migratingRef.current) return;
+    syncedUserRef.current = user.email;
+    migratingRef.current = true;
+    (async () => {
+      try {
+        const getRes = await fetch("/api/sync");
+        if (!getRes.ok) return; // backend not configured — local-only mode
+        const server = (await getRes.json()) as {
+          cart?: CartItem[];
+          wishlist?: string[];
+        };
+        const localCart = cartRef.current;
+        const localWish = wishlistRef.current;
+        const serverCart = Array.isArray(server.cart) ? server.cart : [];
+        const serverWish = Array.isArray(server.wishlist) ? server.wishlist : [];
+
+        const mergedMap = new Map<string, CartItem>();
+        for (const item of [...localCart, ...serverCart]) {
+          const key = cartKey(item);
+          const prev = mergedMap.get(key);
+          mergedMap.set(
+            key,
+            prev
+              ? { ...prev, qty: Math.min(prev.qty + item.qty, 99) }
+              : { ...item, qty: Math.min(item.qty, 99) },
+          );
+        }
+        const mergedCart = [...mergedMap.values()];
+        const mergedWish = Array.from(new Set([...localWish, ...serverWish]));
+
+        const changed =
+          JSON.stringify(mergedCart) !== JSON.stringify(localCart) ||
+          JSON.stringify(mergedWish) !== JSON.stringify(localWish);
+        const hasAnything = mergedCart.length > 0 || mergedWish.length > 0;
+        if (!hasAnything && serverCart.length === 0 && serverWish.length === 0) return;
+
+        const postRes = await fetch("/api/sync", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ cart: mergedCart, wishlist: mergedWish }),
+        });
+        if (!postRes.ok) {
+          showToast("Couldn't sync your guest items — they're still saved on this device.");
+          return;
+        }
+        if (changed || hasAnything) {
+          setCart(mergedCart);
+          setWishlist(mergedWish);
+          showToast("Your guest cart and wishlist were saved to your Google account.");
+        }
+      } catch {
+        showToast("Couldn't sync your guest items — they're still saved on this device.");
+      } finally {
+        migratingRef.current = false;
+      }
+    })();
+  }, [user, hydrated, showToast]);
 
   const addToCart = useCallback(
     (id: string, qty = 1, color?: string, size?: string) => {
@@ -179,6 +337,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     isWishlisted,
     toast,
     showToast,
+    guestId,
+    orders,
+    recordOrder,
+    storageAvailable,
   };
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;

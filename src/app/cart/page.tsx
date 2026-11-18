@@ -1,22 +1,48 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import { CheckCircle2, Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import { formatBDT, getProduct } from "@/data/products";
 import { useStore } from "@/context/StoreContext";
+import { useAuth } from "@/context/AuthContext";
 
 const FREE_DELIVERY_OVER = 3000;
 const DELIVERY_FEE = 80;
+const PROFILE_KEY = "shop-strike-profile";
+
+function newIdempotencyKey(): string {
+  try {
+    if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+      return crypto.randomUUID();
+    }
+  } catch {
+    /* fall through */
+  }
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+}
 
 export default function CartPage() {
-  const { cart, setQty, removeFromCart, cartSubtotal, clearCart, showToast } = useStore();
+  const { cart, setQty, removeFromCart, cartSubtotal, clearCart, showToast, guestId, orders, recordOrder } = useStore();
+  const { user } = useAuth();
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [orderNo, setOrderNo] = useState<string | null>(null);
+  const [serverOrder, setServerOrder] = useState(false);
   const [form, setForm] = useState({ name: "", phone: "", address: "" });
   const [formError, setFormError] = useState("");
+  const [placing, setPlacing] = useState(false);
+  // OTP (guest orders, only when the SMS provider is configured — see
+  // GET /api/otp/send). When it is not configured there is no OTP step
+  // at all and the order proceeds with phone_verified=false.
+  const [otpConfigured, setOtpConfigured] = useState<boolean | null>(null);
+  const [otpSent, setOtpSent] = useState(false);
+  const [otpCode, setOtpCode] = useState("");
+  const [otpVerified, setOtpVerified] = useState(false);
+  const [verificationId, setVerificationId] = useState<string | null>(null);
+  const [otpError, setOtpError] = useState("");
+  const [otpBusy, setOtpBusy] = useState(false);
 
   const delivery = cartSubtotal >= FREE_DELIVERY_OVER || cartSubtotal === 0 ? 0 : DELIVERY_FEE;
   const total = cartSubtotal + delivery;
@@ -29,16 +55,275 @@ export default function CartPage() {
     [cart],
   );
 
-  const placeOrder = () => {
+  // Prefill the checkout form so nobody re-enters the same details:
+  // signed-in name, saved profile, then the last order's details.
+  useEffect(() => {
+    const t = setTimeout(() => {
+      let phone = "";
+      let address = "";
+      try {
+        const raw = localStorage.getItem(PROFILE_KEY);
+        if (raw) {
+          const p = JSON.parse(raw) as { phone?: string; address?: string };
+          phone = p.phone ?? "";
+          address = p.address ?? "";
+        }
+      } catch {
+        /* storage unavailable */
+      }
+      const last = orders[0];
+      setForm({
+        name: user?.name ?? last?.name ?? "",
+        phone: phone || last?.phone || "",
+        address: address || last?.address || "",
+      });
+      if (user) {
+        fetch("/api/profile")
+          .then((res) => (res.ok ? res.json() : null))
+          .then((data) => {
+            if (!data?.profile) return;
+            setForm((prev) => ({
+              name: prev.name || user.name,
+              phone: data.profile.phone || prev.phone,
+              address:
+                (Array.isArray(data.profile.addresses) && data.profile.addresses[0]) ||
+                prev.address,
+            }));
+          })
+          .catch(() => {
+            /* server profile unavailable — local values stay */
+          });
+      }
+    }, 0);
+    return () => clearTimeout(t);
+  }, [user, orders]);
+
+  // When the checkout opens, find out whether SMS OTP exists (guests
+  // only). Reset the OTP state for a fresh attempt each time.
+  useEffect(() => {
+    if (!checkoutOpen) return;
+    // Reset the OTP state for a fresh attempt each time (deferred, as
+    // elsewhere in the app — no synchronous setState-in-effect).
+    const t = setTimeout(() => {
+      setOtpSent(false);
+      setOtpCode("");
+      setOtpVerified(false);
+      setVerificationId(null);
+      setOtpError("");
+      setOtpConfigured(null);
+    }, 0);
+    if (user) {
+      const u = setTimeout(() => setOtpConfigured(false), 0);
+      return () => {
+        clearTimeout(t);
+        clearTimeout(u);
+      };
+    }
+    let cancelled = false;
+    fetch("/api/otp/send")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!cancelled) setOtpConfigured(data?.smsConfigured === true);
+      })
+      .catch(() => {
+        if (!cancelled) setOtpConfigured(false);
+      });
+    return () => {
+      clearTimeout(t);
+      cancelled = true;
+    };
+  }, [checkoutOpen, user]);
+
+  const sendOtp = async () => {
+    if (!form.phone.trim()) {
+      setOtpError("Enter your phone number first.");
+      return;
+    }
+    setOtpBusy(true);
+    setOtpError("");
+    try {
+      const res = await fetch("/api/otp/send", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone: form.phone.trim() }),
+      });
+      const data = (await res.json().catch(() => null)) as { error?: string; message?: string } | null;
+      if (!res.ok) {
+        setOtpError(data?.message ?? "The code could not be sent — please try again.");
+        return;
+      }
+      setOtpSent(true);
+      showToast("Verification code sent");
+    } catch {
+      setOtpError("The code could not be sent — please try again.");
+    } finally {
+      setOtpBusy(false);
+    }
+  };
+
+  const verifyOtp = async () => {
+    if (!/^\d{6}$/.test(otpCode.trim())) {
+      setOtpError("Enter the 6-digit code sent to your phone.");
+      return;
+    }
+    setOtpBusy(true);
+    setOtpError("");
+    try {
+      const res = await fetch("/api/otp/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone: form.phone.trim(), code: otpCode.trim() }),
+      });
+      const data = (await res.json().catch(() => null)) as {
+        verified?: boolean;
+        verificationId?: string;
+        message?: string;
+      } | null;
+      if (!res.ok || !data?.verified) {
+        setOtpError(data?.message ?? "Wrong code — please try again.");
+        return;
+      }
+      setOtpVerified(true);
+      setVerificationId(data.verificationId ?? null);
+      showToast("Phone verified");
+    } catch {
+      setOtpError("Verification failed — please try again.");
+    } finally {
+      setOtpBusy(false);
+    }
+  };
+
+  const saveDetailsForNextTime = () => {
+    try {
+      localStorage.setItem(
+        PROFILE_KEY,
+        JSON.stringify({ phone: form.phone.trim(), address: form.address.trim() }),
+      );
+    } catch {
+      /* storage unavailable */
+    }
+    if (user) {
+      fetch("/api/profile", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          full_name: form.name.trim(),
+          phone: form.phone.trim(),
+          addresses: form.address.trim() ? [form.address.trim()] : [],
+        }),
+      }).catch(() => {
+        /* server profile unavailable — local copy is saved */
+      });
+    }
+  };
+
+  const placeOrder = async () => {
+    if (placing) return;
     if (!form.name.trim() || !form.phone.trim() || !form.address.trim()) {
       setFormError("Please fill in your name, phone and delivery address.");
       return;
     }
+    if (otpConfigured && !user && !otpVerified) {
+      setFormError("Please verify your phone number with the SMS code first.");
+      return;
+    }
     setFormError("");
+    setPlacing(true);
+
+    const items = lines.map(({ item }) => ({
+      id: item.id,
+      qty: item.qty,
+      color: item.color,
+      size: item.size,
+    }));
+    const orderItems = lines.map(({ item, product }) => ({
+      id: item.id,
+      name: product.name,
+      price: product.price,
+      qty: item.qty,
+      color: item.color,
+      size: item.size,
+    }));
+
+    // Try the server order first: prices/totals are recomputed from the
+    // catalog server-side, so the browser can never change what an order
+    // costs. Any failure to reach the backend falls back to the local
+    // order flow below — never a fake server confirmation.
+    try {
+      const res = await fetch("/api/orders", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Idempotency-Key": newIdempotencyKey(),
+        },
+        body: JSON.stringify({
+          customer_name: form.name.trim(),
+          phone: form.phone.trim(),
+          address: form.address.trim(),
+          items,
+          guest_id: user ? undefined : guestId,
+          verification_id: verificationId ?? undefined,
+        }),
+      });
+      const data = (await res.json().catch(() => null)) as {
+        orderId?: string;
+        orderNumber?: string;
+        total?: number;
+        phoneVerified?: boolean;
+        error?: string;
+        message?: string;
+      } | null;
+
+      if (res.ok && data?.orderNumber) {
+        recordOrder({
+          orderNo: data.orderNumber,
+          serverOrderId: data.orderId ?? null,
+          date: new Date().toISOString(),
+          items: orderItems,
+          total: typeof data.total === "number" ? data.total : total,
+          name: form.name.trim(),
+          phone: form.phone.trim(),
+          address: form.address.trim(),
+          phoneVerified: data.phoneVerified === true,
+        });
+        saveDetailsForNextTime();
+        setOrderNo(data.orderNumber);
+        setServerOrder(true);
+        clearCart();
+        setCheckoutOpen(false);
+        setPlacing(false);
+        return;
+      }
+      if (res.status !== 503) {
+        // A real validation/duplicate/rate-limit error: show it, keep
+        // the cart and the form so the user can fix and retry.
+        setFormError(data?.message ?? "The order could not be placed — please try again.");
+        setPlacing(false);
+        return;
+      }
+      // 503 = backend not configured → fall through to the local order.
+    } catch {
+      // Network error → fall through to the local order.
+    }
+
     const no = `SS-${Math.floor(10000 + Math.random() * 90000)}`;
+    recordOrder({
+      orderNo: no,
+      serverOrderId: null,
+      date: new Date().toISOString(),
+      items: orderItems,
+      total,
+      name: form.name.trim(),
+      phone: form.phone.trim(),
+      address: form.address.trim(),
+      phoneVerified: false,
+    });
+    saveDetailsForNextTime();
     setOrderNo(no);
+    setServerOrder(false);
     clearCart();
     setCheckoutOpen(false);
+    setPlacing(false);
   };
 
   if (orderNo) {
@@ -52,7 +337,10 @@ export default function CartPage() {
         </h1>
         <p className="mt-2 text-sm text-muted">
           Your order number is <strong className="text-chocolate">{orderNo}</strong>. Pay
-          cash on delivery — we will call you to confirm shortly.
+          cash on delivery
+          {serverOrder
+            ? " — we will call you to confirm shortly."
+            : " — this order is saved on this device. The shop's order system isn't connected yet, so it hasn't been sent to the shop."}
         </p>
         <Link
           href="/shop"
@@ -80,7 +368,7 @@ export default function CartPage() {
           href="/shop"
           className="mt-6 inline-block rounded-full bg-chocolate px-6 py-3 text-sm font-semibold text-white transition hover:bg-cocoa"
         >
-          Shop Now
+          Continue Shopping
         </Link>
       </div>
     );
@@ -268,17 +556,78 @@ export default function CartPage() {
                     className="mt-1 w-full resize-none rounded-xl border border-line bg-cream px-4 py-3 text-sm focus:border-cocoa focus:outline-none"
                   />
                 </label>
+
+                {otpConfigured && !user && (
+                  <div className="rounded-2xl bg-cream p-4 ring-1 ring-line">
+                    {otpVerified ? (
+                      <p className="flex items-center gap-2 text-sm font-semibold text-[#2E7D32]">
+                        <CheckCircle2 className="h-4 w-4" />
+                        Phone verified — you can place the order.
+                      </p>
+                    ) : (
+                      <>
+                        <p className="text-sm font-semibold text-ink">
+                          Verify your phone number
+                        </p>
+                        <p className="mt-0.5 text-xs leading-relaxed text-muted">
+                          We&apos;ll text a 6-digit code to the number above to confirm your
+                          order.
+                        </p>
+                        {!otpSent ? (
+                          <button
+                            type="button"
+                            onClick={sendOtp}
+                            disabled={otpBusy}
+                            className="mt-3 w-full rounded-full bg-chocolate py-2.5 text-sm font-semibold text-white transition hover:bg-cocoa disabled:opacity-70"
+                          >
+                            {otpBusy ? "Sending…" : "Send verification code"}
+                          </button>
+                        ) : (
+                          <div className="mt-3 flex gap-2">
+                            <input
+                              value={otpCode}
+                              onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                              placeholder="6-digit code"
+                              inputMode="numeric"
+                              className="min-w-0 flex-1 rounded-xl border border-line bg-white px-4 py-2.5 text-sm tracking-widest focus:border-cocoa focus:outline-none"
+                            />
+                            <button
+                              type="button"
+                              onClick={verifyOtp}
+                              disabled={otpBusy}
+                              className="shrink-0 rounded-full bg-chocolate px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-cocoa disabled:opacity-70"
+                            >
+                              {otpBusy ? "Checking…" : "Verify"}
+                            </button>
+                          </div>
+                        )}
+                        {otpSent && (
+                          <button
+                            type="button"
+                            onClick={sendOtp}
+                            disabled={otpBusy}
+                            className="mt-2 text-xs font-medium text-cocoa underline-offset-4 hover:underline disabled:opacity-70"
+                          >
+                            Resend code
+                          </button>
+                        )}
+                      </>
+                    )}
+                    {otpError && <p className="mt-2 text-sm text-[#A33327]">{otpError}</p>}
+                  </div>
+                )}
+
                 {formError && <p className="text-sm text-[#A33327]">{formError}</p>}
                 <button
                   type="button"
                   onClick={placeOrder}
-                  className="w-full rounded-full bg-chocolate py-3.5 text-sm font-semibold text-white transition hover:bg-cocoa"
+                  disabled={placing}
+                  className="w-full rounded-full bg-chocolate py-3.5 text-sm font-semibold text-white transition hover:bg-cocoa disabled:opacity-70"
                 >
-                  Place Order — {formatBDT(total)}
+                  {placing ? "Placing order…" : `Place Order — ${formatBDT(total)}`}
                 </button>
                 <p className="text-center text-xs text-muted">
-                  This is a frontend demo checkout — no payment is taken and no order is
-                  sent to a server yet.
+                  Cash on delivery — no payment is taken online.
                 </p>
               </div>
             </motion.div>

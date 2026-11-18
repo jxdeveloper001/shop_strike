@@ -5,8 +5,8 @@ import Link from "next/link";
 import Image from "next/image";
 import {
   Heart,
+  LogIn,
   LogOut,
-  MapPin,
   Minus,
   Package,
   Plus,
@@ -19,12 +19,13 @@ import { formatBDT, getProduct } from "@/data/products";
 import { useStore } from "@/context/StoreContext";
 import { useAuth } from "@/context/AuthContext";
 
-type Tab = "profile" | "wishlist" | "cart" | "settings";
+type Tab = "profile" | "wishlist" | "cart" | "orders" | "settings";
 
 const TABS: { key: Tab; label: string; icon: typeof User }[] = [
   { key: "profile", label: "Profile", icon: User },
   { key: "wishlist", label: "Wishlist", icon: Heart },
   { key: "cart", label: "Cart", icon: ShoppingBag },
+  { key: "orders", label: "Orders", icon: Package },
   { key: "settings", label: "Settings", icon: Settings },
 ];
 
@@ -45,25 +46,47 @@ function load<T>(key: string, fallback: T): T {
   }
 }
 
+// Guests shop without an account: the profile shows "Guest User" with
+// the same sidebar design, the guest's cart/wishlist and the orders
+// placed from this browser. No registration is required to see it.
 export default function AccountPage() {
   const { user, logout, openLoginModal, supabaseConfigured } = useAuth();
-  const { wishlist, toggleWishlist, addToCart, cart, setQty, removeFromCart, cartSubtotal, cartCount, showToast } =
+  const { wishlist, toggleWishlist, addToCart, cart, setQty, removeFromCart, cartSubtotal, cartCount, showToast, orders, storageAvailable } =
     useStore();
   const [tab, setTab] = useState<Tab>("profile");
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
   const [prefs, setPrefs] = useState<Prefs>(DEFAULT_PREFS);
+  // null = unknown yet, true = saved to the Google account, false = device only.
+  const [profileSynced, setProfileSynced] = useState<boolean | null>(null);
 
   // Hydration-safe: load device-saved profile + prefs after mount.
+  // Signed-in users also try the server profile (/api/profile); when it
+  // answers, its phone/address win over the device copy.
   useEffect(() => {
     const t = setTimeout(() => {
       const p = load<ProfileExtras>(PROFILE_KEY, { phone: "", address: "" });
       setPhone(p.phone);
       setAddress(p.address);
       setPrefs(load<Prefs>(SETTINGS_KEY, DEFAULT_PREFS));
+      if (user) {
+        fetch("/api/profile")
+          .then((res) => (res.ok ? res.json() : null))
+          .then((data) => {
+            if (!data?.profile) return;
+            if (data.profile.phone) setPhone(data.profile.phone);
+            if (Array.isArray(data.profile.addresses) && data.profile.addresses[0]) {
+              setAddress(data.profile.addresses[0]);
+            }
+            setProfileSynced(true);
+          })
+          .catch(() => {
+            /* server profile unavailable — device copy stays */
+          });
+      }
     }, 0);
     return () => clearTimeout(t);
-  }, []);
+  }, [user]);
 
   const savedItems = wishlist
     .map((id) => getProduct(id))
@@ -75,13 +98,37 @@ export default function AccountPage() {
       Boolean(l.product),
     );
 
-  const saveProfile = () => {
+  const saveProfile = async () => {
     try {
       localStorage.setItem(PROFILE_KEY, JSON.stringify({ phone, address }));
     } catch {
       /* storage unavailable */
     }
-    showToast("Profile saved on this device");
+    if (!user) {
+      showToast("Profile saved on this device");
+      return;
+    }
+    try {
+      const res = await fetch("/api/profile", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          full_name: user.name,
+          phone,
+          addresses: address.trim() ? [address.trim()] : [],
+        }),
+      });
+      if (res.ok) {
+        setProfileSynced(true);
+        showToast("Profile saved to your account");
+      } else {
+        setProfileSynced(false);
+        showToast("Profile saved on this device");
+      }
+    } catch {
+      setProfileSynced(false);
+      showToast("Profile saved on this device");
+    }
   };
 
   const setPref = (key: keyof Prefs) => {
@@ -94,55 +141,8 @@ export default function AccountPage() {
     }
   };
 
-  if (!user) {
-    return (
-      <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
-        <div className="flex flex-col items-center rounded-3xl bg-white p-8 text-center ring-1 ring-line">
-          <span className="flex h-20 w-20 items-center justify-center rounded-full bg-cream-deep ring-1 ring-line">
-            <User className="h-9 w-9 text-chocolate" />
-          </span>
-          <h1 className="mt-4 font-display text-3xl font-semibold text-chocolate">
-            You&apos;re browsing as a guest
-          </h1>
-          <p className="mt-2 max-w-md text-sm leading-relaxed text-muted">
-            {supabaseConfigured
-              ? "Sign in with Google to sync your wishlist, track orders and save addresses."
-              : "Sign in to sync your wishlist, track orders and save addresses. Google sign-in will be connected in the next phase."}
-          </p>
-          <button
-            type="button"
-            onClick={openLoginModal}
-            className="mt-5 rounded-full bg-chocolate px-6 py-3 text-sm font-semibold text-white transition hover:bg-cocoa"
-          >
-            Sign In
-          </button>
-          <Link
-            href="/login"
-            className="mt-3 text-sm font-semibold text-cocoa hover:underline"
-          >
-            Go to the sign-in page →
-          </Link>
-        </div>
-
-        <div className="mt-6 grid gap-4 sm:grid-cols-2">
-          <div className="rounded-2xl bg-white p-5 ring-1 ring-line">
-            <Package className="h-5 w-5 text-chocolate" />
-            <h2 className="mt-3 font-semibold text-ink">My Orders</h2>
-            <p className="mt-1 text-sm leading-relaxed text-muted">
-              Sign in to see your orders and delivery status.
-            </p>
-          </div>
-          <div className="rounded-2xl bg-white p-5 ring-1 ring-line">
-            <MapPin className="h-5 w-5 text-chocolate" />
-            <h2 className="mt-3 font-semibold text-ink">Addresses</h2>
-            <p className="mt-1 text-sm leading-relaxed text-muted">
-              Save delivery addresses for faster checkout.
-            </p>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  const displayName = user ? user.name : "Guest User";
+  const displayEmail = user ? user.email : "Not signed in";
 
   const tabButton = (t: (typeof TABS)[number], vertical: boolean) => (
     <button
@@ -178,15 +178,28 @@ export default function AccountPage() {
           {cartCount}
         </span>
       )}
+      {t.key === "orders" && orders.length > 0 && (
+        <span
+          className={`ml-auto rounded-full px-2 py-0.5 text-xs font-semibold ${
+            tab === t.key ? "bg-white/20 text-white" : "bg-cream-deep text-cocoa"
+          }`}
+        >
+          {orders.length}
+        </span>
+      )}
     </button>
   );
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
       <h1 className="font-display text-3xl font-semibold text-chocolate sm:text-4xl">
-        My Account
+        {user ? "My Account" : "Guest Account"}
       </h1>
-      <p className="mt-1 text-sm text-muted">Manage your profile, wishlist, cart and settings.</p>
+      <p className="mt-1 text-sm text-muted">
+        {user
+          ? "Manage your profile, wishlist, cart and settings."
+          : "You're shopping as a guest — your cart, wishlist and orders on this device, no account needed."}
+      </p>
 
       {/* Mobile: pill tabs */}
       <div className="mt-6 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] lg:hidden [&::-webkit-scrollbar]:hidden">
@@ -199,24 +212,35 @@ export default function AccountPage() {
           <div className="sticky top-36 rounded-3xl bg-white p-4 ring-1 ring-line">
             <div className="flex items-center gap-3 px-2 pt-2 pb-4">
               <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-chocolate text-xl font-bold text-white">
-                {user.name.charAt(0)}
+                {displayName.charAt(0)}
               </span>
               <span className="min-w-0">
-                <span className="block truncate font-semibold text-ink">{user.name}</span>
-                <span className="block truncate text-xs text-muted">{user.email}</span>
+                <span className="block truncate font-semibold text-ink">{displayName}</span>
+                <span className="block truncate text-xs text-muted">{displayEmail}</span>
               </span>
             </div>
             <nav className="space-y-2" aria-label="Account">
               {TABS.map((t) => tabButton(t, true))}
             </nav>
-            <button
-              type="button"
-              onClick={logout}
-              className="mt-4 flex w-full items-center gap-2.5 rounded-full px-4 py-2.5 text-sm font-medium text-[#A33327] transition hover:bg-cream-deep"
-            >
-              <LogOut className="h-4 w-4" />
-              Log out
-            </button>
+            {user ? (
+              <button
+                type="button"
+                onClick={logout}
+                className="mt-4 flex w-full items-center gap-2.5 rounded-full px-4 py-2.5 text-sm font-medium text-[#A33327] transition hover:bg-cream-deep"
+              >
+                <LogOut className="h-4 w-4" />
+                Log out
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={openLoginModal}
+                className="mt-4 flex w-full items-center gap-2.5 rounded-full bg-chocolate px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-cocoa"
+              >
+                <LogIn className="h-4 w-4" />
+                Sign in with Google
+              </button>
+            )}
           </div>
         </aside>
 
@@ -226,16 +250,24 @@ export default function AccountPage() {
             <section className="rounded-3xl bg-white p-6 ring-1 ring-line sm:p-8">
               <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
                 <span className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-chocolate text-3xl font-bold text-white">
-                  {user.name.charAt(0)}
+                  {displayName.charAt(0)}
                 </span>
                 <div>
-                  <h2 className="font-display text-2xl font-semibold text-chocolate">{user.name}</h2>
-                  <p className="mt-0.5 text-sm text-muted">{user.email}</p>
+                  <h2 className="font-display text-2xl font-semibold text-chocolate">{displayName}</h2>
+                  <p className="mt-0.5 text-sm text-muted">{displayEmail}</p>
                   <span className="mt-2 inline-block rounded-full bg-cream-deep px-3 py-1 text-xs font-semibold text-cocoa ring-1 ring-line">
-                    Signed in with Google
+                    {user ? "Signed in with Google" : "Guest"}
                   </span>
                 </div>
               </div>
+
+              {!user && (
+                <p className="mt-6 rounded-2xl bg-cream px-4 py-3 text-sm leading-relaxed text-muted ring-1 ring-line">
+                  {supabaseConfigured
+                    ? "Sign in with Google to sync your cart and wishlist across devices and save addresses to your account — your guest items move with you."
+                    : "Google sign-in will be connected soon. Until then, everything works as a guest on this device."}
+                </p>
+              )}
 
               <div className="mt-8 grid gap-5 sm:grid-cols-2">
                 <div>
@@ -244,7 +276,7 @@ export default function AccountPage() {
                   </label>
                   <input
                     id="profile-name"
-                    value={user.name}
+                    value={displayName}
                     readOnly
                     className="mt-1.5 w-full rounded-xl border border-line bg-cream px-4 py-2.5 text-sm text-muted focus:outline-none"
                   />
@@ -255,7 +287,7 @@ export default function AccountPage() {
                   </label>
                   <input
                     id="profile-email"
-                    value={user.email}
+                    value={displayEmail}
                     readOnly
                     className="mt-1.5 w-full rounded-xl border border-line bg-cream px-4 py-2.5 text-sm text-muted focus:outline-none"
                   />
@@ -297,8 +329,29 @@ export default function AccountPage() {
                   Save Profile
                 </button>
                 <p className="text-xs text-muted">
-                  Saved on this device only — no database connected yet.
+                  {!storageAvailable
+                    ? "Browser storage is unavailable, so this is kept only until you leave the page."
+                    : user
+                      ? profileSynced
+                        ? "Saved to your Google account."
+                        : "Saved on this device — account sync isn't connected yet."
+                      : "Saved on this device only — sign in with Google to sync it to your account."}
                 </p>
+              </div>
+
+              <div className="mt-8 grid gap-4 border-t border-line pt-6 sm:grid-cols-2">
+                <div className="rounded-2xl bg-cream p-4 ring-1 ring-line">
+                  <p className="text-xs font-semibold tracking-wide text-muted uppercase">Cart</p>
+                  <p className="mt-1 text-lg font-bold text-chocolate">
+                    {cartCount} item{cartCount === 1 ? "" : "s"} · {formatBDT(cartSubtotal)}
+                  </p>
+                </div>
+                <div className="rounded-2xl bg-cream p-4 ring-1 ring-line">
+                  <p className="text-xs font-semibold tracking-wide text-muted uppercase">Wishlist</p>
+                  <p className="mt-1 text-lg font-bold text-chocolate">
+                    {savedItems.length} saved item{savedItems.length === 1 ? "" : "s"}
+                  </p>
+                </div>
               </div>
             </section>
           )}
@@ -468,6 +521,70 @@ export default function AccountPage() {
             </section>
           )}
 
+          {tab === "orders" && (
+            <section className="rounded-3xl bg-white p-6 ring-1 ring-line sm:p-8">
+              <h2 className="flex items-center gap-2 font-display text-2xl font-semibold text-chocolate">
+                <Package className="h-5 w-5" />
+                My Orders
+                <span className="text-base font-normal text-muted">({orders.length})</span>
+              </h2>
+              <p className="mt-1 text-sm text-muted">
+                Orders placed from this browser. Signed-in orders are also stored on your
+                account once the order system is connected.
+              </p>
+              {orders.length === 0 ? (
+                <div className="mt-6 rounded-2xl bg-cream p-8 text-center">
+                  <p className="text-sm text-muted">No orders yet.</p>
+                  <Link
+                    href="/shop"
+                    className="mt-4 inline-block rounded-full bg-chocolate px-6 py-3 text-sm font-semibold text-white transition hover:bg-cocoa"
+                  >
+                    Browse Products
+                  </Link>
+                </div>
+              ) : (
+                <ul className="mt-5 space-y-3">
+                  {orders.map((o) => (
+                    <li key={o.orderNo} className="rounded-2xl bg-cream p-4 ring-1 ring-line">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-sm font-bold text-chocolate">{o.orderNo}</span>
+                        <span className="text-xs text-muted">
+                          {new Date(o.date).toLocaleDateString("en-GB", {
+                            day: "numeric",
+                            month: "short",
+                            year: "numeric",
+                          })}
+                        </span>
+                      </div>
+                      <ul className="mt-2 space-y-0.5 text-sm text-ink">
+                        {o.items.map((it, idx) => (
+                          <li key={`${it.id}-${idx}`}>
+                            {it.name} × {it.qty} — {formatBDT(it.price * it.qty)}
+                          </li>
+                        ))}
+                      </ul>
+                      <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2">
+                        <span className="text-sm font-bold text-chocolate">
+                          Total {formatBDT(o.total)}
+                        </span>
+                        <span className="flex gap-2">
+                          {o.phoneVerified && (
+                            <span className="rounded-full bg-[#E8F5E9] px-2.5 py-1 text-xs font-semibold text-[#2E7D32]">
+                              Phone verified
+                            </span>
+                          )}
+                          <span className="rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-muted ring-1 ring-line">
+                            {o.serverOrderId ? "Confirmed by the shop" : "Saved on this device"}
+                          </span>
+                        </span>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          )}
+
           {tab === "settings" && (
             <section className="rounded-3xl bg-white p-6 ring-1 ring-line sm:p-8">
               <h2 className="flex items-center gap-2 font-display text-2xl font-semibold text-chocolate">
@@ -475,7 +592,7 @@ export default function AccountPage() {
                 Settings
               </h2>
               <p className="mt-1 text-sm text-muted">
-                Preferences are saved on this device only — no database connected yet.
+                Preferences are saved on this device only.
               </p>
               <ul className="mt-6 space-y-3">
                 {(

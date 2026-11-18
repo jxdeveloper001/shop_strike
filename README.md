@@ -220,8 +220,10 @@ npm start        # production server
 
 ## Supabase Auth (Google OAuth, 2026-11-18)
 
-Google sign-in via Supabase Auth (`@supabase/ssr`). No database tables,
-no backend features — auth only. The demo login was removed on 2026-11-18 —
+Google sign-in via Supabase Auth (`@supabase/ssr`). The backend (tables +
+server order/OTP/profile APIs) was added 2026-11-18 — see "Guest + Google
+Auth" below; the migration must still be applied in the Supabase dashboard
+before the backend is live. The demo login was removed on 2026-11-18 —
 Google sign-in is now the only sign-in method.
 
 - Browser client: `src/lib/supabase/client.ts` (lazy, null when unconfigured)
@@ -250,9 +252,17 @@ Google sign-in is now the only sign-in method.
    `http://localhost:3000/auth/callback` for local dev).
 3. Site URL: `https://shopstrike.vercel.app`.
 
-Live Google sign-in is unverified until those steps are done — without the
-env vars, Google sign-in shows the not-connected notice and the site runs
-signed-out (guest browsing only).
+Live Google click-through VERIFIED 2026-11-18 18:30 Dhaka: clicking
+"Continue with Google" on live /login redirects to accounts.google.com
+sign-in ("to continue to syjgzrljjntidlfndndc.supabase.co", scope
+email+profile) with no fallback notice and no error — this also proves the
+Google provider is enabled in Supabase. NOT yet verified: completing a
+sign-in with a real Google account and landing back on the site with a
+session (needs the user's own Google sign-in). The earlier fallback
+("Google sign-in isn't connected yet") was caused by the serving deployment
+having been built before the anon-key var was added to Vercel
+(`NEXT_PUBLIC_*` vars inline at build time); the demo-removal redeploy
+picked the key up.
 
 ## Demo login removed (2026-11-18)
 
@@ -267,8 +277,10 @@ in now.
   session is gone after reload).
 - `src/components/LoginModal.tsx` and `src/app/login/page.tsx`: the
   "Continue with demo account" buttons and demo copy are removed; the modal
-  is Google-only, the login page is Google + email. The "No account is
-  created in this preview phase." line is gone too.
+  is Google-only. The login page was Google + email until the email section
+  was removed 2026-11-18 (see "Guest + Google Auth" below) — it is now
+  Google-only too. The "No account is created in this preview phase." line
+  is gone too.
 - `src/app/account/page.tsx`: the badge is now always "Signed in with
   Google" for a signed-in user; the guest view is unchanged.
 - Kept intentionally: the cart checkout line "This is a frontend demo
@@ -279,3 +291,150 @@ in now.
   mobile 390 (modal, /login, /account guest view) show zero "demo" text.
   This push triggers a Vercel redeploy, which also picks up the Supabase
   env vars set for Production.
+
+## Guest + Google Auth (2026-11-18)
+
+Automatic guest shopping + Google-only sign-in + server orders API.
+No email/password auth anywhere; no "Continue as Guest" button — guest
+mode is automatic.
+
+### Guest system
+
+- Every browser gets a persistent guest id (`shop-strike-guest-id`,
+  `guest_<uuid>`, created on first visit) exposed via `StoreContext`.
+  It links guest orders made before sign-in and is kept after migration.
+- Cart + wishlist persist in localStorage (same hydrated-guard pattern as
+  before) and survive reload and browser reopen — verified with a real
+  browser: add → reload → still there; add → clean browser close →
+  reopen → still there. All localStorage access is try/catch; when
+  storage is unavailable (e.g. private mode) state lives in memory and
+  the profile says so.
+- The product detail page no longer gates Add to Cart / Buy Now /
+  Wishlist behind sign-in (it used to open the login modal for guests).
+  Guests can do everything except sync across devices.
+- Local order history (`shop-strike-orders`, newest 20) is recorded at
+  checkout and shown on the account page.
+
+### Guest profile
+
+- `/account` when logged out is now the full Guest profile (same sidebar
+  design): Name "Guest User", Account type "Guest", editable phone +
+  address, cart/wishlist summary cards, and an Orders tab listing this
+  browser's orders. No registration required. The sidebar offers
+  "Sign in with Google" instead of "Log out".
+
+### Google-only sign-in
+
+- Email input + "Continue" button + email notices removed from `/login`
+  (the modal was already Google-only). Google is the only sign-in method.
+- OAuth client code unchanged (`src/lib/supabase/*`, `/auth/callback`,
+  `src/proxy.ts`).
+
+### Guest → Google migration
+
+- On sign-in, `StoreContext` merges the guest's local cart/wishlist with
+  the account's server rows (cart: union by product/variant, quantities
+  summed; wishlist: union) and POSTs the merged set to `/api/sync`.
+  The account's existing items are never overwritten with the guest set.
+- If the backend is unreachable (migration not applied): nothing is
+  cleared, the session keeps using local storage, no sync is claimed.
+- If the sync POST fails: all guest data stays local and an error toast
+  is shown. On success a confirmation toast is shown.
+
+### Checkout
+
+- COD modal unchanged in design. Guest checkout asks for full name,
+  phone, full delivery address. The form prefills from the saved profile
+  (server profile for signed-in users, device profile otherwise) and the
+  last order, so details are not re-entered.
+- Placing an order tries `POST /api/orders` first; on 503 (backend not
+  configured) or a network error it falls back to the local order flow
+  (SS-XXXXX number) and the confirmation says plainly the order is saved
+  on this device and hasn't been sent to the shop. Validation errors
+  (400/409/429) keep the cart and show the message.
+- Saving details at checkout updates the device profile and, for
+  signed-in users, `PUT /api/profile` when the backend exists.
+- OTP: when Twilio is configured, guest checkout shows a "Verify your
+  phone number" step (send 6-digit code → verify) and the order requires
+  the verified token. When it is not configured there is no OTP step at
+  all and guest orders proceed with `phone_verified=false` — the UI never
+  claims a phone was verified.
+
+### Server API routes (`src/app/api/`)
+
+- `POST /api/orders` — server-side validation only: every product id
+  must exist in the server catalog, qty integer 1–99, total RECOMPUTED
+  from catalog prices (client totals ignored), name/phone/address
+  required. Rate limit 5 orders / 10 min / IP (in-memory, per-instance —
+  best-effort, not distributed). `Idempotency-Key` header required; a
+  repeat key returns the existing order. Duplicate detection: same owner
+  + same items + same total within 15 min → 409. Turnstile verified
+  server-side only when `TURNSTILE_SECRET_KEY` is set. Without
+  `SUPABASE_SERVICE_ROLE_KEY` or the tables → 503
+  `order_backend_not_configured`.
+- `GET/POST /api/otp/send`, `POST /api/otp/verify` — 6-digit SMS code
+  via Twilio REST API (no extra SDK); only the SHA-256 hash is stored,
+  10-minute expiry, 5-attempt limit. Without Twilio →
+  `sms_provider_not_configured` (503); the code is never invented,
+  never auto-verified, never returned to the client.
+- `GET/PUT /api/profile` — signed-in user's saved profile (RLS-enforced
+  via the session cookie). 503 when the table is missing.
+- `GET/POST /api/sync` — cart/wishlist sync for signed-in users (GET
+  returns server rows, POST replaces them with the merged set). 503 when
+  the tables are missing.
+
+### Database migration (NOT applied — needs the user)
+
+- `supabase/migrations/0001_shop_strike_backend.sql` — `profiles`,
+  `cart_items`, `wishlist_items`, `orders`, `otp_verifications`; RLS on
+  all tables; users can only touch their own rows; guest orders are
+  service-role only; `orders` has NO insert policy for browser clients;
+  `otp_verifications` has no policies at all (service-role only).
+- `supabase/README.md` — exact apply steps (Dashboard SQL Editor or
+  `supabase db push`) + env var table + what works without each piece.
+
+### New environment variables (Vercel Production, server only)
+
+| Variable | Purpose |
+| --- | --- |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server orders/OTP/sync. **Never** `NEXT_PUBLIC_*`, never in browser code. From Supabase Dashboard → Project Settings → API → `service_role` secret key. |
+| `TWILIO_ACCOUNT_SID` / `TWILIO_AUTH_TOKEN` / `TWILIO_PHONE_NUMBER` (or `TWILIO_MESSAGING_SERVICE_SID`) | SMS OTP. Optional — without them guest orders proceed unverified. |
+| `TURNSTILE_SECRET_KEY` + `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Cloudflare Turnstile bot check. Optional — not wired into the checkout UI yet (no widget renders); the orders route verifies the token only when the secret is set. |
+
+### What is NOT operational yet
+
+- **SMS OTP: NOT operational.** No Twilio credentials are configured;
+  `GET /api/otp/send` returns `{"smsConfigured": false}` and the
+  checkout shows no OTP step. Guest orders proceed with
+  `phone_verified=false`.
+- **Backend sync / server orders: NOT operational until the migration is
+  applied AND `SUPABASE_SERVICE_ROLE_KEY` is set in Vercel.** Until
+  then every order is the local SS-XXXXX flow and cart/wishlist sync is
+  local-only (verified: `/api/orders` returns 503
+  `order_backend_not_configured` for valid orders).
+- **Guest→Google merge against the real backend: code-only, NOT tested
+  live** — it needs a signed-in session plus the applied migration.
+  The local-only path (merge skipped, nothing lost) is what runs today.
+- **Turnstile: not configured and no widget renders.**
+
+### Verified 2026-11-18 (local, port 3100)
+
+- Build green (67 pages + 5 dynamic API routes), lint clean.
+- Curl: 200 on /, /shop, /login, /account, /cart, /category/belts;
+  `GET /api/otp/send` → `{"smsConfigured": false}`; `POST /api/otp/send`
+  → 503 `sms_provider_not_configured`; `POST /api/orders` empty items →
+  400 `invalid_items`, unknown product → 400 `unknown_product`, valid
+  order → 503 `order_backend_not_configured`; `GET /api/profile` and
+  `GET /api/sync` logged out → 401.
+- Real browser (headless Chrome, desktop 1440 + mobile 390): guest adds
+  a product to cart + wishlist from the shop card and the product page,
+  reloads → items persist; guest profile shows "Guest User" / "Guest"
+  with cart (2 items · ৳13,700) and wishlist (1 item); `/login` and the
+  modal show Google only, zero email inputs; checkout shows name/phone/
+  address with no OTP section; guest order SS-74684 placed, confirmation
+  shows the honest "saved on this device" line, cart cleared, order
+  listed in the Orders tab with "Saved on this device"; after a clean
+  browser close + reopen (same profile) guest id, cart and wishlist are
+  all still there. One test artifact noted: killing Chrome with SIGTERM
+  (instead of a clean close) lost the last localStorage writes — a clean
+  close preserves everything, which is the real-world close path.

@@ -7,13 +7,11 @@ import { useRouter } from "next/navigation";
 import { Heart, Minus, Plus, RotateCcw, ShieldCheck, Star, Truck } from "lucide-react";
 import { formatBDT, getProduct, relatedProducts } from "@/data/products";
 import { useStore } from "@/context/StoreContext";
-import { useAuth } from "@/context/AuthContext";
 import ProductCard from "@/components/ProductCard";
 
 export default function ProductDetail({ id }: { id: string }) {
   const product = getProduct(id);
   const { addToCart, toggleWishlist, isWishlisted, showToast } = useStore();
-  const { user, openLoginModal } = useAuth();
   const router = useRouter();
 
   const [imageIdx, setImageIdx] = useState(0);
@@ -43,30 +41,19 @@ export default function ProductDetail({ id }: { id: string }) {
   const saved = isWishlisted(product.id);
   const related = relatedProducts(product, 5);
 
-  // Cart, Buy Now and Wishlist on this page require sign-in.
+  // Guests shop without an account: cart, Buy Now and Wishlist work
+  // for everyone, signed in or not — no login prompt here.
   const handleAddToCart = () => {
-    if (!user) {
-      openLoginModal();
-      return;
-    }
     addToCart(product.id, qty, color, size);
   };
 
   const handleBuyNow = () => {
-    if (!user) {
-      openLoginModal();
-      return;
-    }
     addToCart(product.id, qty, color, size);
     showToast("Added to cart — heading to checkout");
     router.push("/cart");
   };
 
   const handleWishlist = () => {
-    if (!user) {
-      openLoginModal();
-      return;
-    }
     toggleWishlist(product.id);
   };
 

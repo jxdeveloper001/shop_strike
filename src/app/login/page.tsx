@@ -28,9 +28,11 @@ function GoogleG() {
   );
 }
 
+// Google is the ONLY sign-in method. There is no email/password sign-in
+// and no separate guest button — browsing, cart and wishlist work
+// automatically as a guest.
 export default function LoginPage() {
-  const [loading, setLoading] = useState<"google" | "email" | null>(null);
-  const [email, setEmail] = useState("");
+  const [loading, setLoading] = useState(false);
   const [notice, setNotice] = useState("");
   const { signInWithGoogle } = useAuth();
 
@@ -46,36 +48,22 @@ export default function LoginPage() {
   }, []);
 
   const googleClick = async () => {
-    setLoading("google");
+    setLoading(true);
     setNotice("");
     const result = await signInWithGoogle();
     // A successful sign-in redirects the browser to Google, so this
     // only runs when Supabase is not configured or the call failed.
     if (!result.configured) {
-      setLoading(null);
+      setLoading(false);
       setNotice(
-        "Google sign-in isn't connected yet — OAuth credentials will be added in the next phase. This page is integration-ready.",
+        "Google sign-in isn't connected yet — please try again later. You can still shop as a guest.",
       );
       return;
     }
     if (result.error) {
-      setLoading(null);
+      setLoading(false);
       setNotice(`Google sign-in failed: ${result.error}`);
     }
-  };
-
-  const emailClick = () => {
-    if (!email.trim()) {
-      setNotice("Please enter your email address first.");
-      return;
-    }
-    setLoading("email");
-    setTimeout(() => {
-      setLoading(null);
-      setNotice(
-        "Email sign-in isn't connected yet either — Google OAuth will be the sign-in method once credentials are added in the next phase.",
-      );
-    }, 900);
   };
 
   return (
@@ -86,49 +74,21 @@ export default function LoginPage() {
         </p>
         <h1 className="mt-4 text-center text-xl font-semibold text-ink">Welcome back</h1>
         <p className="mt-1 text-center text-sm text-muted">
-          Sign in to track orders, save your wishlist and check out faster.
+          Sign in with Google to sync your cart and wishlist and track your orders.
         </p>
 
         <button
           type="button"
           onClick={googleClick}
-          disabled={loading !== null}
+          disabled={loading}
           className="mt-6 flex w-full items-center justify-center gap-3 rounded-full border border-line bg-white py-3.5 text-sm font-semibold text-ink shadow-sm transition hover:bg-cream disabled:opacity-70"
         >
-          {loading === "google" ? (
+          {loading ? (
             <Loader2 className="h-5 w-5 animate-spin text-chocolate" />
           ) : (
             <GoogleG />
           )}
           Continue with Google
-        </button>
-
-        <div className="my-6 flex items-center gap-3 text-xs text-muted">
-          <span className="h-px flex-1 bg-line" />
-          or continue with email
-          <span className="h-px flex-1 bg-line" />
-        </div>
-
-        <label className="block">
-          <span className="text-xs font-semibold tracking-wide text-muted uppercase">
-            Email address
-          </span>
-          <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="you@example.com"
-            className="mt-1 w-full rounded-xl border border-line bg-cream px-4 py-3 text-sm focus:border-cocoa focus:outline-none"
-          />
-        </label>
-        <button
-          type="button"
-          onClick={emailClick}
-          disabled={loading !== null}
-          className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-chocolate py-3.5 text-sm font-semibold text-white transition hover:bg-cocoa disabled:opacity-70"
-        >
-          {loading === "email" && <Loader2 className="h-4 w-4 animate-spin" />}
-          Continue
         </button>
 
         {notice && (
