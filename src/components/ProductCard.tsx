@@ -12,7 +12,7 @@ function Stars({ rating }: { rating: number }) {
       {[1, 2, 3, 4, 5].map((n) => (
         <Star
           key={n}
-          className={`h-3.5 w-3.5 ${
+          className={`h-3 w-3 ${
             n <= Math.round(rating) ? "fill-gold text-gold" : "fill-sand text-sand"
           }`}
         />
@@ -35,7 +35,7 @@ export default function ProductCard({ product }: { product: Product }) {
             src={product.images[0]}
             alt={product.name}
             fill
-            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
             className="object-cover transition duration-500 group-hover:scale-105"
           />
         </Link>
@@ -46,22 +46,22 @@ export default function ProductCard({ product }: { product: Product }) {
         )}
       </div>
 
-      <div className="flex flex-1 flex-col p-4">
+      <div className="flex flex-1 flex-col p-3">
         <div className="flex items-center justify-between gap-2">
           <Stars rating={product.rating} />
           <span className="text-xs text-muted">({product.reviews})</span>
         </div>
         <Link
           href={`/product/${product.id}`}
-          className="mt-2 line-clamp-1 text-[15px] font-semibold text-ink transition hover:text-chocolate"
+          className="mt-1.5 line-clamp-1 text-sm font-semibold text-ink transition hover:text-chocolate"
         >
           {product.name}
         </Link>
         <div className="mt-1 flex items-baseline gap-2">
-          <span className="text-base font-bold text-chocolate">{formatBDT(product.price)}</span>
+          <span className="text-[15px] font-bold text-chocolate">{formatBDT(product.price)}</span>
           {product.oldPrice && (
             <>
-              <span className="text-sm text-muted line-through">{formatBDT(product.oldPrice)}</span>
+              <span className="text-[13px] text-muted line-through">{formatBDT(product.oldPrice)}</span>
               <span className="text-xs font-semibold text-[#2E7D32]">-{discount}%</span>
             </>
           )}
@@ -69,7 +69,7 @@ export default function ProductCard({ product }: { product: Product }) {
         <button
           type="button"
           onClick={() => addToCart(product.id, 1, product.colors[0]?.name, product.sizes[0])}
-          className="mt-3 w-full rounded-full bg-chocolate py-2.5 text-sm font-semibold text-white transition hover:bg-cocoa active:scale-[0.98]"
+          className="mt-2.5 w-full rounded-full bg-chocolate py-2 text-[13px] font-semibold text-white transition hover:bg-cocoa active:scale-[0.98]"
         >
           Add to Cart
         </button>

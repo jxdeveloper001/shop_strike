@@ -26,37 +26,8 @@ export default function Header() {
   const [open, setOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
-  // Shutter nav: slides up (closes) on scroll down, slides back down
-  // (opens) on scroll up. Always open near the top of the page.
-  // After a flip, scroll events are ignored for 400ms: collapsing the
-  // nav shifts the page and scroll-anchoring fires extra scroll events,
-  // which would otherwise flip the nav straight back (feedback loop).
-  const [navHidden, setNavHidden] = useState(false);
-  const navHiddenRef = useRef(false);
-  const lastYRef = useRef(0);
-  const lockUntilRef = useRef(0);
   const boxRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    lastYRef.current = window.scrollY;
-    const setHidden = (v: boolean) => {
-      if (navHiddenRef.current === v) return;
-      navHiddenRef.current = v;
-      lockUntilRef.current = Date.now() + 400;
-      setNavHidden(v);
-    };
-    const onScroll = () => {
-      const y = window.scrollY;
-      const dy = y - lastYRef.current;
-      lastYRef.current = y;
-      if (Date.now() < lockUntilRef.current) return;
-      if (y < 80) setHidden(false);
-      else if (dy > 8) setHidden(true);
-      else if (dy < -8) setHidden(false);
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  const headerRef = useRef<HTMLElement>(null);
 
   const results = query.trim() ? searchProducts(query).slice(0, 6) : [];
 
@@ -69,6 +40,22 @@ export default function Header() {
     document.addEventListener("mousedown", onClick);
     return () => document.removeEventListener("mousedown", onClick);
   }, []);
+
+  // Mobile menu: tapping anywhere outside the header closes it.
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onOutside = (e: MouseEvent | TouchEvent) => {
+      if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
+        setMobileOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onOutside);
+    document.addEventListener("touchstart", onOutside);
+    return () => {
+      document.removeEventListener("mousedown", onOutside);
+      document.removeEventListener("touchstart", onOutside);
+    };
+  }, [mobileOpen]);
 
   const submitSearch = () => {
     if (!query.trim()) return;
@@ -156,12 +143,13 @@ export default function Header() {
   );
 
   return (
-    <header className="sticky top-0 z-40">
+    <header ref={headerRef} className="sticky top-0 z-40">
       <div className="border-b border-line bg-cream/95 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:gap-6 sm:px-6">
+        <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:gap-5 sm:px-6">
           <button
             type="button"
-            aria-label="Open menu"
+            aria-label={mobileOpen ? "Close menu" : "Open menu"}
+            aria-expanded={mobileOpen}
             onClick={() => setMobileOpen((v) => !v)}
             className="rounded-full p-2 text-chocolate transition hover:bg-cream-deep lg:hidden"
           >
@@ -179,7 +167,25 @@ export default function Header() {
             />
           </Link>
 
-          <div className="hidden flex-1 md:block">{searchBox("search-desktop", boxRef)}</div>
+          <div className="hidden w-56 md:block lg:w-64 xl:w-72">
+            {searchBox("search-desktop", boxRef)}
+          </div>
+
+          {/* Nav letters live in the header now, right of the search bar
+              (desktop only — on mobile they live in the hamburger menu). */}
+          <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Categories">
+            {NAV_LINKS.map((l) => (
+              <Link
+                key={l.label}
+                href={l.href}
+                className={`rounded-full px-3 py-2 text-[13px] font-medium tracking-wide whitespace-nowrap transition hover:bg-cream-deep hover:text-chocolate ${
+                  l.label === "Offer" ? "text-[#A33327]" : "text-ink/80"
+                }`}
+              >
+                {l.label}
+              </Link>
+            ))}
+          </nav>
 
           <div className="ml-auto flex items-center gap-0.5 sm:gap-1">
             <button
@@ -225,49 +231,33 @@ export default function Header() {
           </div>
         </div>
 
-        {/* Secondary nav — shutter: collapses upward on scroll down,
-            slides back down on scroll up. Main header row stays put. */}
+        {/* Mobile (hamburger) menu — slides open with a smooth
+            grid-rows + fade animation; tapping outside the header
+            closes it (see the outside-tap effect above). */}
         <div
-          className={`grid border-t border-line/70 transition-[grid-template-rows] duration-300 ease-in-out ${
-            navHidden ? "grid-rows-[0fr]" : "grid-rows-[1fr]"
+          className={`grid transition-[grid-template-rows] duration-300 ease-in-out lg:hidden ${
+            mobileOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
           }`}
         >
           <nav
-            className="overflow-hidden"
-            aria-label="Categories"
-            aria-hidden={navHidden || undefined}
-            inert={navHidden}
+            className={`overflow-hidden bg-cream ${
+              mobileOpen ? "border-t border-line" : ""
+            }`}
+            aria-label="Mobile categories"
+            aria-hidden={!mobileOpen || undefined}
+            inert={!mobileOpen}
           >
             <ul
-              className={`mx-auto flex max-w-7xl items-center gap-1 overflow-x-auto px-4 transition-opacity duration-300 [scrollbar-width:none] sm:px-6 lg:justify-center [&::-webkit-scrollbar]:hidden ${
-                navHidden ? "pointer-events-none opacity-0" : "opacity-100"
+              className={`px-4 py-2 transition-opacity duration-300 ${
+                mobileOpen ? "opacity-100" : "opacity-0"
               }`}
             >
-              {NAV_LINKS.map((l) => (
-                <li key={l.label} className="shrink-0">
-                  <Link
-                    href={l.href}
-                    tabIndex={navHidden ? -1 : undefined}
-                    className={`block rounded-full px-4 py-2.5 text-[13px] font-medium tracking-wide whitespace-nowrap transition hover:bg-cream-deep hover:text-chocolate ${
-                      l.label === "Offer" ? "text-[#A33327]" : "text-ink/80"
-                    }`}
-                  >
-                    {l.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        </div>
-
-        {mobileOpen && (
-          <nav className="border-t border-line bg-cream px-4 py-2 lg:hidden" aria-label="Mobile categories">
-            <ul>
               {NAV_LINKS.map((l) => (
                 <li key={l.label}>
                   <Link
                     href={l.href}
                     onClick={() => setMobileOpen(false)}
+                    tabIndex={mobileOpen ? undefined : -1}
                     className={`block rounded-xl px-3 py-3 text-sm font-medium transition hover:bg-cream-deep ${
                       l.label === "Offer" ? "text-[#A33327]" : "text-ink"
                     }`}
@@ -278,7 +268,7 @@ export default function Header() {
               ))}
             </ul>
           </nav>
-        )}
+        </div>
       </div>
 
       <MobileSearchOverlay

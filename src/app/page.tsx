@@ -33,9 +33,9 @@ function SectionHeading({
 }
 
 export default function HomePage() {
-  const featured = products.filter((p) => p.badge === "Best Seller").slice(0, 8);
-  const bestSellers = [...products].sort((a, b) => b.reviews - a.reviews).slice(0, 4);
-  const newArrivals = products.filter((p) => p.isNew).slice(0, 4);
+  const featured = products.filter((p) => p.badge === "Best Seller").slice(0, 10);
+  const bestSellers = [...products].sort((a, b) => b.reviews - a.reviews).slice(0, 5);
+  const newArrivals = products.filter((p) => p.isNew).slice(0, 5);
 
   return (
     <>
@@ -50,7 +50,7 @@ export default function HomePage() {
             href="/shop"
           />
         </Reveal>
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
           {featured.map((p) => (
             <ProductCard key={p.id} product={p} />
           ))}
@@ -65,7 +65,7 @@ export default function HomePage() {
             href="/shop?sort=rating"
           />
         </Reveal>
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
           {bestSellers.map((p) => (
             <ProductCard key={p.id} product={p} />
           ))}
@@ -80,7 +80,7 @@ export default function HomePage() {
             href="/shop?sort=new"
           />
         </Reveal>
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
           {newArrivals.map((p) => (
             <ProductCard key={p.id} product={p} />
           ))}

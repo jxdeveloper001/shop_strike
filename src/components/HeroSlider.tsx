@@ -49,7 +49,6 @@ export default function HeroSlider() {
   // pos is the track position: 0 = clone of last, 1..n = real slides, n+1 = clone of first.
   const [pos, setPos] = useState(1);
   const [noTransition, setNoTransition] = useState(false);
-  const [paused, setPaused] = useState(false);
   const [hoverSide, setHoverSide] = useState<"left" | "right" | null>(null);
   const sectionRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -112,13 +111,14 @@ export default function HeroSlider() {
     return () => clearTimeout(t);
   }, [pos, n]);
 
-  // Auto-advance; re-runs whenever the slide or pause state changes,
-  // so any manual navigation resets the timer.
+  // Auto-advance; re-runs whenever the slide changes, so any manual
+  // navigation resets the timer. It deliberately does NOT pause on
+  // hover — the carousel keeps sliding even while the mouse stays
+  // over the hero; hovering only reveals the per-side arrows.
   useEffect(() => {
-    if (paused) return;
     const t = setTimeout(next, AUTO_ADVANCE_MS);
     return () => clearTimeout(t);
-  }, [pos, paused, next]);
+  }, [pos, next]);
 
   const onMouseMove = (e: React.MouseEvent) => {
     const el = sectionRef.current;
@@ -148,9 +148,7 @@ export default function HeroSlider() {
       aria-label="Featured collections"
       aria-roledescription="carousel"
       className="group relative overflow-hidden bg-cream-deep"
-      onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => {
-        setPaused(false);
         setHoverSide(null);
       }}
       onMouseMove={onMouseMove}

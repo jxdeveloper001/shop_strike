@@ -54,7 +54,7 @@ export const categories: Category[] = [
     slug: "belts",
     name: "BELTS",
     tagline: "The finishing touch",
-    image: u(BELT, 800),
+    image: "/belts/belt-tan-classic.jpg",
   },
   {
     slug: "bags",
@@ -99,6 +99,9 @@ const BEIGE = { name: "Beige", hex: "#D9C7A7" };
 // Local photos the user sent — real Shop Strike shoe photography.
 // Idempotent: callers pass the filename with or without ".jpg".
 const SHOE = (name: string) => `/shoes/${name.replace(/\.jpg$/, "")}.jpg`;
+
+// Local belt photos the user sent — real Shop Strike belt photography.
+const BELT_IMG = (name: string) => `/belts/${name}`;
 
 const shoeSpecs = (extra: { label: string; value: string }[] = []) => [
   { label: "Material", value: "Full-grain leather upper" },
@@ -195,7 +198,7 @@ export const products: Product[] = [
     id: "black-leather-sandals",
     name: "Black Leather Sandals",
     category: "shoes",
-    gender: "women",
+    gender: "unisex",
     price: 2950,
     rating: 4.6,
     reviews: 143,
@@ -214,13 +217,13 @@ export const products: Product[] = [
     id: "two-tone-penny-loafers",
     name: "Two-Tone Penny Loafers",
     category: "shoes",
-    gender: "men",
+    gender: "women",
     price: 5950,
     rating: 4.8,
     reviews: 112,
     isNew: true,
     colors: [BLACK, WHITE],
-    sizes: EU,
+    sizes: EU_WOMEN,
     description:
       "Bold black-and-white two-tone penny loafers in polished leather on a chunky sole. A statement pair that still goes with everything.",
     specs: shoeSpecs([{ label: "Sole", value: "Chunky rubber, lugged" }]),
@@ -452,6 +455,192 @@ export const products: Product[] = [
     images: [`${u(BELT, 900)}&crop=right`, `${u(BELT)}&crop=top`],
   },
 
+  // ---- Real Belts (user's photos) ----
+  {
+    id: "belt-tan-classic",
+    name: "Tan Classic Buckle Belt",
+    category: "belts",
+    gender: "men",
+    price: 2450,
+    rating: 4.8,
+    reviews: 96,
+    badge: "New",
+    isNew: true,
+    colors: [TAN, DARK],
+    sizes: ["S", "M", "L", "XL"],
+    description:
+      "A warm tan belt in full-grain leather with a brushed silver buckle and neat contrast stitching. The everyday classic, made to last.",
+    specs: leatherSpecs([
+      { label: "Width", value: "35 mm" },
+      { label: "Buckle", value: "Brushed steel" },
+    ]),
+    images: [BELT_IMG("belt-tan-classic.jpg")],
+  },
+  {
+    id: "belt-gold-oval",
+    name: "Tan Gold Oval Buckle Belt",
+    category: "belts",
+    gender: "women",
+    price: 2950,
+    rating: 4.8,
+    reviews: 64,
+    colors: [TAN],
+    sizes: ["S", "M", "L"],
+    description:
+      "A slim tan belt with a polished gold oval buckle and tonal stitching. Soft, light and made to finish an outfit.",
+    specs: leatherSpecs([
+      { label: "Width", value: "25 mm" },
+      { label: "Buckle", value: "Gold-tone oval" },
+    ]),
+    images: [BELT_IMG("belt-gold-oval.jpg")],
+  },
+  {
+    id: "belt-dark-gold",
+    name: "Dark Brown Gold Buckle Belt",
+    category: "belts",
+    gender: "men",
+    price: 2750,
+    rating: 4.9,
+    reviews: 88,
+    colors: [DARK],
+    sizes: ["S", "M", "L", "XL"],
+    description:
+      "A deep dark-brown belt in smooth full-grain leather with a polished gold buckle. Dressy, rich and quietly confident.",
+    specs: leatherSpecs([
+      { label: "Width", value: "35 mm" },
+      { label: "Buckle", value: "Polished gold-tone" },
+    ]),
+    images: [BELT_IMG("belt-dark-gold.jpg")],
+  },
+  {
+    id: "belt-check-plaque",
+    name: "Check Plaque Leather Belt",
+    category: "belts",
+    gender: "men",
+    price: 3450,
+    rating: 4.7,
+    reviews: 52,
+    colors: [TAN, DARK],
+    sizes: ["S", "M", "L", "XL"],
+    description:
+      "A tan belt with a classic check lining peeking at the tip and a gold plaque buckle. Heritage character, modern finish.",
+    specs: leatherSpecs([
+      { label: "Width", value: "35 mm" },
+      { label: "Buckle", value: "Gold-tone plaque" },
+    ]),
+    images: [BELT_IMG("belt-check-plaque.jpg")],
+  },
+  {
+    id: "belt-polo-gold",
+    name: "Gold Plaque Leather Belt",
+    category: "belts",
+    gender: "men",
+    price: 3950,
+    rating: 4.8,
+    reviews: 73,
+    colors: [DARK],
+    sizes: ["S", "M", "L", "XL"],
+    description:
+      "A rich dark-brown belt with a large gold plaque buckle. A statement piece for days when the details do the talking.",
+    specs: leatherSpecs([
+      { label: "Width", value: "35 mm" },
+      { label: "Buckle", value: "Gold-tone plaque" },
+    ]),
+    images: [BELT_IMG("belt-polo-gold.jpg")],
+  },
+  {
+    id: "belt-octagon-gold",
+    name: "Octagon Buckle Leather Belt",
+    category: "belts",
+    gender: "men",
+    price: 3250,
+    rating: 4.8,
+    reviews: 61,
+    colors: [DARK, BLACK],
+    sizes: ["S", "M", "L", "XL"],
+    description:
+      "A dark-brown belt with a bold gold octagon buckle and clean stitching. Sharp lines, serious craft.",
+    specs: leatherSpecs([
+      { label: "Width", value: "35 mm" },
+      { label: "Buckle", value: "Gold-tone octagon" },
+    ]),
+    images: [BELT_IMG("belt-octagon-gold.jpg")],
+  },
+  {
+    id: "belt-black-saffiano",
+    name: "Black Saffiano Leather Belt",
+    category: "belts",
+    gender: "men",
+    price: 2950,
+    rating: 4.9,
+    reviews: 112,
+    colors: [BLACK],
+    sizes: ["S", "M", "L", "XL"],
+    description:
+      "A black belt in fine cross-grain saffiano leather with a silver buckle. Scratch-resistant, sharp and made for the boardroom.",
+    specs: leatherSpecs([
+      { label: "Width", value: "35 mm" },
+      { label: "Buckle", value: "Silver-tone" },
+    ]),
+    images: [BELT_IMG("belt-black-saffiano.jpg")],
+  },
+  {
+    id: "belt-black-horseshoe",
+    name: "Black Horseshoe Buckle Belt",
+    category: "belts",
+    gender: "men",
+    price: 3450,
+    rating: 4.7,
+    reviews: 47,
+    colors: [BLACK],
+    sizes: ["S", "M", "L", "XL"],
+    description:
+      "A sleek black belt with a matte black horseshoe buckle. Understated, modern and made to disappear into the outfit — in a good way.",
+    specs: leatherSpecs([
+      { label: "Width", value: "35 mm" },
+      { label: "Buckle", value: "Matte black horseshoe" },
+    ]),
+    images: [BELT_IMG("belt-black-horseshoe.jpg")],
+  },
+  {
+    id: "belt-vintage-brown",
+    name: "Vintage Brown Leather Belt",
+    category: "belts",
+    gender: "men",
+    price: 2650,
+    rating: 4.8,
+    reviews: 79,
+    colors: [COGNAC, DARK],
+    sizes: ["S", "M", "L", "XL"],
+    description:
+      "A vintage-wash brown belt with a brushed silver buckle and a lived-in patina. Looks like it has stories — because it will.",
+    specs: leatherSpecs([
+      { label: "Width", value: "35 mm" },
+      { label: "Buckle", value: "Brushed steel" },
+    ]),
+    images: [BELT_IMG("belt-vintage-brown.jpg")],
+  },
+  {
+    id: "belt-croc-burgundy",
+    name: "Burgundy Croc Leather Belt",
+    category: "belts",
+    gender: "men",
+    price: 4450,
+    rating: 4.9,
+    reviews: 58,
+    badge: "New",
+    isNew: true,
+    colors: [BURGUNDY],
+    sizes: ["S", "M", "L", "XL"],
+    description:
+      "A deep burgundy belt in croc-embossed leather with a gold octagon buckle. Our most luxurious belt — rich texture, serious shine.",
+    specs: leatherSpecs([
+      { label: "Width", value: "35 mm" },
+      { label: "Buckle", value: "Gold-tone octagon" },
+    ]),
+    images: [BELT_IMG("belt-croc-burgundy.jpg")],
+  },
+
   // ---- Leather Wallets ----
   {
     id: "wallet-bifold",
@@ -636,7 +825,7 @@ export const products: Product[] = [
     id: "moneybag-voyager",
     name: "Voyager Money Bag",
     category: "bags",
-    gender: "women",
+    gender: "unisex",
     price: 5450,
     rating: 4.8,
     reviews: 143,
@@ -676,7 +865,7 @@ export const products: Product[] = [
     id: "moneybag-doc",
     name: "Document Money Bag",
     category: "bags",
-    gender: "women",
+    gender: "unisex",
     price: 3950,
     oldPrice: 4700,
     rating: 4.8,

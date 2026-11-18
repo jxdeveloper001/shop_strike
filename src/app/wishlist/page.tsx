@@ -42,7 +42,7 @@ export default function WishlistPage() {
       <p className="mt-1 text-sm text-muted">
         {items.length} saved {items.length === 1 ? "item" : "items"}
       </p>
-      <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+      <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
         {items.map((p) => (
           <article
             key={p.id}

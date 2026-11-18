@@ -173,7 +173,7 @@ banner — adapted to a warm off-white / wood-brown / chocolate / gold leather p
 ```bash
 npm install
 npm run dev      # http://localhost:3000
-npm run build    # production build (40 static pages)
+npm run build    # production build (61 static pages)
 npm start        # production server
 ```
 
@@ -196,6 +196,24 @@ npm start        # production server
   private-IP SSRF refusal, then an EPROTO TLS error). On a normal network /
   Vercel, optimization can be re-enabled by removing that one flag.
 - Next.js 16 `cacheComponents` note: dynamic routes use `generateStaticParams`
-  (6 categories, 24 products) and the shop page wraps `useSearchParams` in
+  (6 categories, 44 products) and the shop page wraps `useSearchParams` in
   `<Suspense>`; the footer year renders via a client component (no `new Date()`
   during prerender).
+
+## Round 6 (2026-11-18)
+
+- 10 real belt photos (`public/belts/*.jpg`) as 10 new BELTS products
+  (৳2,450–4,450, generic names only); BELTS = 14 products, 44 total.
+- Header: secondary nav section deleted (shutter code gone with it); the 5
+  nav links (Shop All, Offer, Mens, Womens, Fresh Collection) live in the
+  header right of the narrower search bar on desktop; mobile keeps the
+  hamburger menu only (smooth open animation + closes on outside tap).
+- Hero autoplay no longer pauses on hover — it keeps sliding every ~4.5s;
+  per-side hover arrows unchanged.
+- Product grids are 5 per row on desktop (2 mobile, 3 tablet); cards and
+  category circles slightly smaller.
+- Footer shortened (basic info only); product details page shortened with a
+  square product image.
+- Mens/Womens reviewed against the real photos: Two-Tone Penny Loafers are
+  women's, Black Leather Sandals + both money bags are unisex; Mens = 35,
+  Womens = 25 products.

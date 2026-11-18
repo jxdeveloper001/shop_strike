@@ -41,7 +41,7 @@ export default function ProductDetail({ id }: { id: string }) {
   }
 
   const saved = isWishlisted(product.id);
-  const related = relatedProducts(product, 4);
+  const related = relatedProducts(product, 5);
 
   // Cart, Buy Now and Wishlist on this page require sign-in.
   const handleAddToCart = () => {
@@ -71,8 +71,8 @@ export default function ProductDetail({ id }: { id: string }) {
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
-      <nav className="mb-6 text-sm text-muted" aria-label="Breadcrumb">
+    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+      <nav className="mb-4 text-sm text-muted" aria-label="Breadcrumb">
         <Link href="/" className="hover:text-chocolate">
           Home
         </Link>
@@ -84,9 +84,9 @@ export default function ProductDetail({ id }: { id: string }) {
         <span className="text-ink">{product.name}</span>
       </nav>
 
-      <div className="grid gap-10 lg:grid-cols-2">
+      <div className="grid gap-6 lg:grid-cols-2 lg:gap-8">
         <div>
-          <div className="relative aspect-[4/5] overflow-hidden rounded-3xl bg-cream-deep ring-1 ring-line">
+          <div className="relative aspect-square overflow-hidden rounded-3xl bg-cream-deep ring-1 ring-line">
             <Image
               src={product.images[imageIdx]}
               alt={product.name}
@@ -101,14 +101,14 @@ export default function ProductDetail({ id }: { id: string }) {
               </span>
             )}
           </div>
-          <div className="mt-3 flex gap-3">
+          <div className="mt-2.5 flex gap-3">
             {product.images.map((src, i) => (
               <button
                 key={src}
                 type="button"
                 onClick={() => setImageIdx(i)}
                 aria-label={`View image ${i + 1}`}
-                className={`relative h-20 w-20 overflow-hidden rounded-xl ring-2 transition ${
+                className={`relative h-16 w-16 overflow-hidden rounded-xl ring-2 transition ${
                   imageIdx === i ? "ring-chocolate" : "ring-line hover:ring-cocoa"
                 }`}
               >
@@ -119,7 +119,7 @@ export default function ProductDetail({ id }: { id: string }) {
         </div>
 
         <div>
-          <h1 className="font-display text-3xl font-semibold text-chocolate sm:text-4xl">
+          <h1 className="font-display text-2xl font-semibold text-chocolate sm:text-3xl">
             {product.name}
           </h1>
           <p className="mt-2 flex items-center gap-2 text-sm text-muted">
@@ -138,13 +138,13 @@ export default function ProductDetail({ id }: { id: string }) {
             {product.rating} · {product.reviews} reviews
           </p>
 
-          <div className="mt-4 flex items-baseline gap-3">
-            <span className="text-3xl font-bold text-chocolate">
+          <div className="mt-3 flex items-baseline gap-3">
+            <span className="text-2xl font-bold text-chocolate">
               {formatBDT(product.price)}
             </span>
             {product.oldPrice && (
               <>
-                <span className="text-lg text-muted line-through">
+                <span className="text-base text-muted line-through">
                   {formatBDT(product.oldPrice)}
                 </span>
                 <span className="rounded-full bg-[#E8F5E9] px-2.5 py-1 text-xs font-semibold text-[#2E7D32]">
@@ -154,9 +154,9 @@ export default function ProductDetail({ id }: { id: string }) {
             )}
           </div>
 
-          <p className="mt-4 leading-relaxed text-ink/80">{product.description}</p>
+          <p className="mt-3 leading-relaxed text-ink/80">{product.description}</p>
 
-          <div className="mt-6">
+          <div className="mt-5">
             <span className="text-xs font-semibold tracking-wide text-muted uppercase">
               Colour — {color}
             </span>
@@ -178,7 +178,7 @@ export default function ProductDetail({ id }: { id: string }) {
           </div>
 
           {product.sizes.length > 1 && (
-            <div className="mt-5">
+            <div className="mt-4">
               <span className="text-xs font-semibold tracking-wide text-muted uppercase">
                 Size — {size}
               </span>
@@ -202,7 +202,7 @@ export default function ProductDetail({ id }: { id: string }) {
             </div>
           )}
 
-          <div className="mt-6 flex flex-wrap items-center gap-3">
+          <div className="mt-5 flex flex-wrap items-center gap-3">
             <div className="flex items-center rounded-full bg-white ring-1 ring-line">
               <button
                 type="button"
@@ -225,7 +225,7 @@ export default function ProductDetail({ id }: { id: string }) {
             <button
               type="button"
               onClick={handleAddToCart}
-              className="flex-1 rounded-full bg-chocolate px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-cocoa active:scale-[0.98]"
+              className="flex-1 rounded-full bg-chocolate px-6 py-3 text-sm font-semibold text-white transition hover:bg-cocoa active:scale-[0.98]"
             >
               Add to Cart
             </button>
@@ -244,12 +244,12 @@ export default function ProductDetail({ id }: { id: string }) {
           <button
             type="button"
             onClick={handleBuyNow}
-            className="mt-3 w-full rounded-full bg-tan py-3.5 text-sm font-semibold text-chocolate transition hover:bg-gold"
+            className="mt-2.5 w-full rounded-full bg-tan py-3 text-sm font-semibold text-chocolate transition hover:bg-gold"
           >
             Buy Now
           </button>
 
-          <div className="mt-6 space-y-2.5 rounded-2xl bg-cream-deep p-4 text-sm ring-1 ring-line">
+          <div className="mt-5 space-y-2 rounded-2xl bg-cream-deep p-3.5 text-sm ring-1 ring-line">
             <p className="flex items-center gap-2 text-ink/80">
               <Truck className="h-4 w-4 text-chocolate" /> Free delivery on orders over ৳3,000
             </p>
@@ -261,13 +261,13 @@ export default function ProductDetail({ id }: { id: string }) {
             </p>
           </div>
 
-          <div className="mt-8">
+          <div className="mt-6">
             <h2 className="text-sm font-semibold tracking-wide text-chocolate uppercase">
               Specifications
             </h2>
             <dl className="mt-3 divide-y divide-line rounded-2xl bg-white ring-1 ring-line">
               {product.specs.map((s) => (
-                <div key={s.label} className="flex gap-4 px-4 py-3 text-sm">
+                <div key={s.label} className="flex gap-4 px-4 py-2.5 text-sm">
                   <dt className="w-32 shrink-0 font-medium text-muted">{s.label}</dt>
                   <dd className="text-ink">{s.value}</dd>
                 </div>
@@ -277,11 +277,11 @@ export default function ProductDetail({ id }: { id: string }) {
         </div>
       </div>
 
-      <section className="mt-16">
+      <section className="mt-12">
         <h2 className="font-display text-2xl font-semibold text-chocolate sm:text-3xl">
           You May Also Like
         </h2>
-        <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+        <div className="mt-5 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
           {related.map((p) => (
             <ProductCard key={p.id} product={p} />
           ))}
