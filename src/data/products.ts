@@ -14,6 +14,7 @@ export type Product = {
   rating: number;
   reviews: number;
   badge?: string;
+  isNew?: boolean;
   colors: { name: string; hex: string }[];
   sizes: string[];
   description: string;
@@ -32,39 +33,39 @@ export const formatBDT = (n: number) => `৳${n.toLocaleString("en-US")}`;
 export const categories: Category[] = [
   {
     slug: "shoes",
-    name: "Leather Shoes",
+    name: "SHOES",
     tagline: "Hand-finished footwear",
-    image: u("photo-1449505278894-297fdb3edbc1", 800),
-  },
-  {
-    slug: "bags",
-    name: "Women's Leather Bags",
-    tagline: "Carry it beautifully",
-    image: u("photo-1548036328-c9fa89d128fa", 800),
-  },
-  {
-    slug: "belts",
-    name: "Leather Belts",
-    tagline: "The finishing touch",
-    image: u(BELT, 800),
+    image: "/shoes/tan-captoe-oxford.jpg",
   },
   {
     slug: "wallets",
-    name: "Leather Wallets",
+    name: "WALLETS",
     tagline: "Slim, structured, timeless",
     image: u("photo-1627123424574-724758594e93", 800),
   },
   {
-    slug: "money-bags",
-    name: "Money Bags",
-    tagline: "Secure in style",
-    image: u("photo-1553062407-98eeb64c6a62", 800),
+    slug: "watch",
+    name: "WATCH",
+    tagline: "Time, beautifully kept",
+    image: u("photo-1523170335258-f5ed11844a49", 800),
   },
   {
-    slug: "accessories",
-    name: "Leather Accessories",
-    tagline: "Small details, big craft",
-    image: u("photo-1523170335258-f5ed11844a49", 800),
+    slug: "belts",
+    name: "BELTS",
+    tagline: "The finishing touch",
+    image: u(BELT, 800),
+  },
+  {
+    slug: "bags",
+    name: "BAGS",
+    tagline: "Carry it beautifully",
+    image: u("photo-1548036328-c9fa89d128fa", 800),
+  },
+  {
+    slug: "fresh-collection",
+    name: "FRESH COLLECTION",
+    tagline: "Just landed, just for you",
+    image: "/shoes/bow-detail-loafers.jpg",
   },
 ];
 
@@ -90,87 +91,198 @@ const BLACK = { name: "Black", hex: "#1C1917" };
 const COGNAC = { name: "Cognac", hex: "#7A4A21" };
 const CREAM = { name: "Cream", hex: "#E8DDCB" };
 const NAVY = { name: "Navy", hex: "#2E3A4A" };
+const BURGUNDY = { name: "Burgundy", hex: "#6E1423" };
+const WHITE = { name: "White", hex: "#F5F2EC" };
+const BEIGE = { name: "Beige", hex: "#D9C7A7" };
+
+// Local photos the user sent — real Shop Strike shoe photography.
+// Idempotent: callers pass the filename with or without ".jpg".
+const SHOE = (name: string) => `/shoes/${name.replace(/\.jpg$/, "")}.jpg`;
+
+const shoeSpecs = (extra: { label: string; value: string }[] = []) => [
+  { label: "Material", value: "Full-grain leather upper" },
+  { label: "Lining", value: "Soft leather lining" },
+  { label: "Insole", value: "Cushioned, breathable" },
+  { label: "Care", value: "Wipe clean, condition monthly" },
+  ...extra,
+];
+
+const EU = ["EU 39", "EU 40", "EU 41", "EU 42", "EU 43", "EU 44", "EU 45"];
+const EU_WOMEN = ["EU 36", "EU 37", "EU 38", "EU 39", "EU 40", "EU 41"];
 
 export const products: Product[] = [
-  // ---- Leather Shoes ----
+  // ---- Shoes (real photos from the user) ----
   {
     id: "oxford-classic",
-    name: "Classic Oxford Shoes",
+    name: "Tan Cap-Toe Oxford",
     category: "shoes",
     price: 6850,
     oldPrice: 8200,
     rating: 4.9,
     reviews: 214,
     badge: "Best Seller",
-    colors: [DARK, BLACK, TAN],
-    sizes: ["EU 39", "EU 40", "EU 41", "EU 42", "EU 43", "EU 44", "EU 45"],
+    isNew: true,
+    colors: [TAN, DARK, BLACK],
+    sizes: EU,
     description:
-      "A timeless cap-toe Oxford in full-grain leather, hand-burnished for a deep shine. Goodyear-welted so it can be resoled for years of wear.",
-    specs: leatherSpecs([
+      "A timeless tan cap-toe Oxford in full-grain leather, hand-burnished for a deep shine. Goodyear-welted so it can be resoled for years of wear.",
+    specs: shoeSpecs([
       { label: "Sole", value: "Leather, Goodyear welt" },
       { label: "Origin", value: "Handcrafted in Bangladesh" },
     ]),
-    images: [
-      u("photo-1449505278894-297fdb3edbc1"),
-      u("photo-1549298916-b41d501d3772"),
-    ],
+    images: [SHOE("tan-captoe-oxford.jpg"), SHOE("black-captoe-oxford.jpg")],
+  },
+  {
+    id: "black-captoe-oxford",
+    name: "Black Cap-Toe Oxford",
+    category: "shoes",
+    price: 7250,
+    oldPrice: 8600,
+    rating: 4.9,
+    reviews: 186,
+    badge: "Best Seller",
+    isNew: true,
+    colors: [BLACK, DARK],
+    sizes: EU,
+    description:
+      "A polished black cap-toe Oxford in full-grain calf leather with a mirror shine. The boardroom essential, made to be resoled again and again.",
+    specs: shoeSpecs([
+      { label: "Sole", value: "Leather, Goodyear welt" },
+      { label: "Origin", value: "Handcrafted in Bangladesh" },
+    ]),
+    images: [SHOE("black-captoe-oxford.jpg"), SHOE("tan-captoe-oxford.jpg")],
   },
   {
     id: "derby-heritage",
-    name: "Heritage Derby Shoes",
+    name: "Tan Brogue Oxford",
     category: "shoes",
-    price: 5950,
+    price: 7450,
     rating: 4.8,
     reviews: 132,
+    isNew: true,
     colors: [TAN, DARK],
-    sizes: ["EU 39", "EU 40", "EU 41", "EU 42", "EU 43", "EU 44"],
+    sizes: EU,
     description:
-      "A versatile Derby with a softly rounded toe and cushioned insole. Dresses up with a suit, dresses down with denim.",
-    specs: leatherSpecs([{ label: "Sole", value: "Rubber-leather blend" }]),
-    images: [
-      u("photo-1560343090-f0409e92791a"),
-      u("photo-1549298916-b41d501d3772"),
-    ],
-  },
-  {
-    id: "loafers-milano",
-    name: "Milano Leather Loafers",
-    category: "shoes",
-    price: 5450,
-    oldPrice: 6400,
-    rating: 4.7,
-    reviews: 98,
-    badge: "-15%",
-    colors: [COGNAC, BLACK],
-    sizes: ["EU 39", "EU 40", "EU 41", "EU 42", "EU 43", "EU 44"],
-    description:
-      "Slip-on loafers in buttery calf leather with a flexible sole. The easy pair for warm days and long evenings.",
-    specs: leatherSpecs([{ label: "Sole", value: "Flexible rubber" }]),
-    images: [
-      u("photo-1549298916-b41d501d3772"),
-      u("photo-1560343090-f0409e92791a"),
-    ],
+      "A rich tan brogue Oxford with hand-finished perforations and a burnished toe. Classic craft with a warm, lived-in character.",
+    specs: shoeSpecs([{ label: "Sole", value: "Leather, stitched welt" }]),
+    images: [SHOE("tan-brogue-oxford.jpg"), SHOE("tan-captoe-oxford.jpg")],
   },
   {
     id: "boots-trail",
-    name: "Trail Leather Boots",
+    name: "Tan Leather Work Boots",
     category: "shoes",
     price: 8950,
     rating: 4.9,
     reviews: 167,
     badge: "New",
-    colors: [DARK, TAN],
+    isNew: true,
+    colors: [TAN, DARK],
     sizes: ["EU 40", "EU 41", "EU 42", "EU 43", "EU 44", "EU 45"],
     description:
-      "Rugged ankle boots in oiled full-grain leather with a grippy lug sole. Built for the road, broken in for comfort.",
-    specs: leatherSpecs([
+      "Rugged tan work boots in oiled full-grain leather with a grippy lug sole and padded collar. Built for the road, broken in for comfort.",
+    specs: shoeSpecs([
       { label: "Sole", value: "Lug rubber, oil-resistant" },
       { label: "Water resistance", value: "Water-repellent finish" },
     ]),
-    images: [
-      u("photo-1610398752800-146f269dfcc8"),
-      u("photo-1449505278894-297fdb3edbc1", 900),
-    ],
+    images: [SHOE("tan-leather-boots.jpg")],
+  },
+  {
+    id: "black-leather-sandals",
+    name: "Black Leather Sandals",
+    category: "shoes",
+    price: 2950,
+    rating: 4.6,
+    reviews: 143,
+    isNew: true,
+    colors: [BLACK, TAN],
+    sizes: EU_WOMEN,
+    description:
+      "Easy two-strap leather sandals with adjustable buckles and a contoured cork footbed. All-day comfort, from morning errands to evening walks.",
+    specs: shoeSpecs([
+      { label: "Sole", value: "Moulded cork footbed" },
+      { label: "Closure", value: "Adjustable buckle straps" },
+    ]),
+    images: [SHOE("black-leather-sandals.jpg")],
+  },
+  {
+    id: "two-tone-penny-loafers",
+    name: "Two-Tone Penny Loafers",
+    category: "shoes",
+    price: 5950,
+    rating: 4.8,
+    reviews: 112,
+    isNew: true,
+    colors: [BLACK, WHITE],
+    sizes: EU,
+    description:
+      "Bold black-and-white two-tone penny loafers in polished leather on a chunky sole. A statement pair that still goes with everything.",
+    specs: shoeSpecs([{ label: "Sole", value: "Chunky rubber, lugged" }]),
+    images: [SHOE("two-tone-penny-loafers.jpg")],
+  },
+  {
+    id: "bow-detail-loafers",
+    name: "Bow Detail Loafers",
+    category: "shoes",
+    price: 5650,
+    oldPrice: 6700,
+    rating: 4.7,
+    reviews: 89,
+    badge: "-16%",
+    isNew: true,
+    colors: [BLACK, BEIGE, BURGUNDY],
+    sizes: EU_WOMEN,
+    description:
+      "Glossy patent loafers with a sweet bow and gold-tone detail, on a chunky comfort sole. Dressy, playful and made to be noticed.",
+    specs: shoeSpecs([{ label: "Sole", value: "Chunky rubber, lugged" }]),
+    images: [SHOE("bow-detail-loafers.jpg")],
+  },
+  {
+    id: "loafers-milano",
+    name: "Brown Horsebit Loafers",
+    category: "shoes",
+    price: 6450,
+    oldPrice: 7600,
+    rating: 4.7,
+    reviews: 98,
+    badge: "-15%",
+    isNew: true,
+    colors: [DARK, BLACK],
+    sizes: EU,
+    description:
+      "Slip-on horsebit loafers in dark brown calf leather with a gold-tone bit and a chunky sole. Effortless polish, every single day.",
+    specs: shoeSpecs([{ label: "Sole", value: "Chunky rubber, lugged" }]),
+    images: [SHOE("brown-horsebit-loafers.jpg")],
+  },
+  {
+    id: "white-pointed-flats",
+    name: "White Pointed Flats",
+    category: "shoes",
+    price: 3450,
+    rating: 4.8,
+    reviews: 156,
+    isNew: true,
+    colors: [WHITE, CREAM],
+    sizes: EU_WOMEN,
+    description:
+      "Crisp white pointed flats in smooth leather with a gold-tone buckle. Light, elegant and made for long days on your feet.",
+    specs: shoeSpecs([{ label: "Sole", value: "Flexible rubber" }]),
+    images: [SHOE("white-pointed-flats.jpg")],
+  },
+  {
+    id: "burgundy-horsebit-loafers",
+    name: "Burgundy Horsebit Loafers",
+    category: "shoes",
+    price: 6950,
+    rating: 4.9,
+    reviews: 121,
+    badge: "New",
+    isNew: true,
+    colors: [BURGUNDY, BLACK],
+    sizes: EU,
+    description:
+      "Deep burgundy patent horsebit loafers with a gold-tone bit and a chunky sole. Rich colour, serious shine, instant outfit upgrade.",
+    specs: shoeSpecs([{ label: "Sole", value: "Chunky rubber, lugged" }]),
+    images: [SHOE("burgundy-horsebit-loafers.jpg")],
   },
 
   // ---- Women's Leather Bags ----
@@ -221,6 +333,7 @@ export const products: Product[] = [
     rating: 4.7,
     reviews: 121,
     badge: "New",
+    isNew: true,
     colors: [BLACK, TAN, NAVY],
     sizes: ["One Size"],
     description:
@@ -311,6 +424,7 @@ export const products: Product[] = [
     rating: 4.6,
     reviews: 78,
     badge: "New",
+    isNew: true,
     colors: [BLACK, TAN],
     sizes: ["M", "L", "XL"],
     description:
@@ -364,6 +478,7 @@ export const products: Product[] = [
     rating: 4.7,
     reviews: 118,
     badge: "New",
+    isNew: true,
     colors: [TAN, DARK],
     sizes: ["One Size"],
     description:
@@ -394,11 +509,106 @@ export const products: Product[] = [
     images: [u(WALLET, 900), `${u(WALLET)}&crop=entropy`],
   },
 
-  // ---- Money Bags ----
+  // ---- Watches (placeholder photos — swap when the user sends real ones) ----
+  {
+    id: "watch-classic",
+    name: "Classic Leather Strap Watch",
+    category: "watch",
+    price: 8500,
+    rating: 4.9,
+    reviews: 132,
+    badge: "Best Seller",
+    colors: [TAN, BLACK, DARK],
+    sizes: ["One Size"],
+    description:
+      "A timeless dress watch with a clean white dial and a hand-stitched full-grain leather strap. Quietly elegant, every single day.",
+    specs: [
+      { label: "Movement", value: "Japanese quartz" },
+      { label: "Strap", value: "Full-grain leather, 20 mm" },
+      { label: "Case", value: "40 mm stainless steel" },
+      { label: "Water resistance", value: "5 ATM" },
+    ],
+    images: [
+      u("photo-1523170335258-f5ed11844a49"),
+      u("photo-1524592094714-0f0654e20314"),
+    ],
+  },
+  {
+    id: "watch-chrono",
+    name: "Chronograph Leather Watch",
+    category: "watch",
+    price: 12500,
+    oldPrice: 14900,
+    rating: 4.8,
+    reviews: 98,
+    badge: "-16%",
+    colors: [BLACK, DARK],
+    sizes: ["One Size"],
+    description:
+      "A sporty chronograph with three sub-dials and a rugged oiled-leather strap. Built for the road, finished for the evening.",
+    specs: [
+      { label: "Movement", value: "Japanese quartz chronograph" },
+      { label: "Strap", value: "Oiled full-grain leather, 22 mm" },
+      { label: "Case", value: "43 mm stainless steel" },
+      { label: "Water resistance", value: "10 ATM" },
+    ],
+    images: [
+      u("photo-1547996160-81dfa63595aa"),
+      u("photo-1523170335258-f5ed11844a49", 900),
+    ],
+  },
+  {
+    id: "watch-minimal",
+    name: "Minimal Dial Watch",
+    category: "watch",
+    price: 6500,
+    rating: 4.7,
+    reviews: 87,
+    badge: "New",
+    isNew: true,
+    colors: [TAN, BLACK, NAVY],
+    sizes: ["One Size"],
+    description:
+      "A minimal dial with slim hands and a slim vegetable-tanned strap. Less, but better — the everyday watch that goes with everything.",
+    specs: [
+      { label: "Movement", value: "Japanese quartz" },
+      { label: "Strap", value: "Vegetable-tanned leather, 20 mm" },
+      { label: "Case", value: "38 mm stainless steel" },
+      { label: "Water resistance", value: "5 ATM" },
+    ],
+    images: [
+      u("photo-1524592094714-0f0654e20314"),
+      u("photo-1434056886845-dac89ffe9b56", 900),
+    ],
+  },
+  {
+    id: "watch-vintage",
+    name: "Vintage Leather Watch",
+    category: "watch",
+    price: 18500,
+    rating: 4.9,
+    reviews: 76,
+    colors: [DARK, TAN],
+    sizes: ["One Size"],
+    description:
+      "A vintage-inspired watch with a domed crystal, aged dial and a hand-burnished leather strap. Old soul, modern movement.",
+    specs: [
+      { label: "Movement", value: "Automatic, 21 jewels" },
+      { label: "Strap", value: "Hand-burnished leather, 20 mm" },
+      { label: "Case", value: "40 mm stainless steel" },
+      { label: "Water resistance", value: "5 ATM" },
+    ],
+    images: [
+      u("photo-1434056886845-dac89ffe9b56"),
+      u("photo-1547996160-81dfa63595aa", 900),
+    ],
+  },
+
+  // ---- More Bags & Wallets (ex Money Bags) ----
   {
     id: "moneybag-voyager",
     name: "Voyager Money Bag",
-    category: "money-bags",
+    category: "bags",
     price: 5450,
     rating: 4.8,
     reviews: 143,
@@ -419,7 +629,7 @@ export const products: Product[] = [
   {
     id: "moneybag-pouch",
     name: "Leather Coin Pouch",
-    category: "money-bags",
+    category: "wallets",
     price: 1450,
     rating: 4.7,
     reviews: 196,
@@ -436,7 +646,7 @@ export const products: Product[] = [
   {
     id: "moneybag-doc",
     name: "Document Money Bag",
-    category: "money-bags",
+    category: "bags",
     price: 3950,
     oldPrice: 4700,
     rating: 4.8,
@@ -458,11 +668,12 @@ export const products: Product[] = [
   {
     id: "moneybag-travel",
     name: "Travel Cash Organiser",
-    category: "money-bags",
+    category: "wallets",
     price: 4750,
     rating: 4.9,
     reviews: 112,
     badge: "New",
+    isNew: true,
     colors: [TAN, NAVY],
     sizes: ["One Size"],
     description:
@@ -477,11 +688,11 @@ export const products: Product[] = [
     ],
   },
 
-  // ---- Leather Accessories ----
+  // ---- More Bags, Watch & Wallets (ex Accessories) ----
   {
     id: "acc-backpack",
     name: "Heritage Leather Backpack",
-    category: "accessories",
+    category: "bags",
     price: 12900,
     oldPrice: 14900,
     rating: 5.0,
@@ -503,7 +714,7 @@ export const products: Product[] = [
   {
     id: "acc-watchstrap",
     name: "Leather Watch Strap",
-    category: "accessories",
+    category: "watch",
     price: 1850,
     rating: 4.8,
     reviews: 167,
@@ -523,11 +734,12 @@ export const products: Product[] = [
   {
     id: "acc-cardholder",
     name: "Slim Leather Card Holder",
-    category: "accessories",
+    category: "wallets",
     price: 1450,
     rating: 4.7,
     reviews: 154,
     badge: "New",
+    isNew: true,
     colors: [TAN, BLACK, COGNAC],
     sizes: ["One Size"],
     description:
@@ -541,7 +753,7 @@ export const products: Product[] = [
   {
     id: "acc-satchel",
     name: "Mini Leather Satchel",
-    category: "accessories",
+    category: "bags",
     price: 3250,
     oldPrice: 3900,
     rating: 4.9,

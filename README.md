@@ -4,10 +4,29 @@
 - **Live:** not yet deployed — Vercel deploy blocked 2026-11-18 (Vercel connection lost access to the JNX team scope `jnx5`, 403 on all calls; needs disconnect + reconnect of the Vercel connector, then create project `shop-strike` linked to this repo).
 
 A complete, responsive, frontend-only e-commerce storefront for **Shop Strike**, a
-premium leather brand (shoes, women's bags, belts, wallets, money bags, accessories).
+premium leather brand (shoes, wallets, watches, belts, bags, fresh collection).
 Built with the ASTERA reference layout in mind: clean white header, big image-only
 hero, round category circles, promo cards, Best Sellers grid, dark
 banner — adapted to a warm off-white / wood-brown / chocolate / gold leather palette.
+
+## Revisions — 18 Nov 2026 (round 3)
+- Hero is now a TRUE seamless infinite loop (clone technique): the track renders
+  [clone-of-last, ...slides, clone-of-first] and instantly resets on clones, so
+  it keeps sliding right-to-left forever with no visible jump-back. Hovering the
+  LEFT half fades in the left arrow, hovering the RIGHT half fades in the right
+  arrow — each side independently. Dots, swipe, pause-on-hover as before.
+- Categories renamed + reordered: SHOES, WALLETS, WATCH, BELTS, BAGS, FRESH
+  COLLECTION (same circle design). Old `money-bags` / `accessories` retired;
+  their products were reassigned (money bags → bags, coin pouch / travel
+  organiser / card holder → wallets, backpack + satchel → bags, watch strap → watch).
+- SHOES now use the user's 10 real photos (`public/shoes/*.jpg`, 10 products:
+  tan/black cap-toe oxfords, tan brogue oxford, tan work boots, black sandals,
+  two-tone penny loafers, bow detail loafers, brown + burgundy horsebit loafers,
+  white pointed flats). No Unsplash shoe photos anymore.
+- WATCH is a new category with 4 products — **PLACEHOLDER PHOTOS (Unsplash)**
+  to be swapped when the user sends real watch photos.
+- FRESH COLLECTION is virtual: it lists every product flagged `isNew`
+  (the 10 shoes + other "New" products, 16 total).
 
 ## Revisions — 18 Nov 2026
 - Hero is now a Bata-style discrete carousel: one image at a time, auto-advances

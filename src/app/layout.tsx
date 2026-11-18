@@ -24,7 +24,7 @@ const playfair = Playfair_Display({
 export const metadata: Metadata = {
   title: "Shop Strike — Premium Leather Goods",
   description:
-    "Premium leather shoes, women's bags, belts, wallets, money bags and accessories. Full-grain leather, handcrafted in Bangladesh. Cash on delivery available.",
+    "Premium leather shoes, wallets, watches, belts and bags. Full-grain leather, handcrafted in Bangladesh. Cash on delivery available.",
 };
 
 export default function RootLayout({

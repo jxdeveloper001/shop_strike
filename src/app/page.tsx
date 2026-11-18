@@ -37,7 +37,7 @@ function SectionHeading({
 export default function HomePage() {
   const featured = products.filter((p) => p.badge === "Best Seller").slice(0, 8);
   const bestSellers = [...products].sort((a, b) => b.reviews - a.reviews).slice(0, 4);
-  const newArrivals = products.filter((p) => p.badge === "New").slice(0, 4);
+  const newArrivals = products.filter((p) => p.isNew).slice(0, 4);
 
   return (
     <>

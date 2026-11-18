@@ -26,7 +26,7 @@ function sortProducts(list: typeof products, sort: SortKey) {
     case "rating":
       return arr.sort((a, b) => b.rating - a.rating || b.reviews - a.reviews);
     case "new":
-      return arr.sort((a, b) => (b.badge === "New" ? 1 : 0) - (a.badge === "New" ? 1 : 0));
+      return arr.sort((a, b) => (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0));
     default:
       return arr;
   }

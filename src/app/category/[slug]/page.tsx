@@ -16,7 +16,11 @@ export default async function CategoryPage({
   const category = getCategory(slug);
   if (!category) notFound();
 
-  const items = products.filter((p) => p.category === slug);
+  // FRESH COLLECTION is virtual: it lists every product flagged isNew.
+  const items =
+    slug === "fresh-collection"
+      ? products.filter((p) => p.isNew)
+      : products.filter((p) => p.category === slug);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">

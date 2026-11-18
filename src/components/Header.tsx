@@ -13,12 +13,12 @@ import MobileSearchOverlay from "@/components/MobileSearchOverlay";
 const NAV_LINKS = [
   { label: "New In", href: "/shop?sort=new" },
   { label: "Shop All", href: "/shop" },
-  { label: "Shoes", href: "/category/shoes" },
-  { label: "Bags", href: "/category/bags" },
-  { label: "Belts", href: "/category/belts" },
-  { label: "Wallets", href: "/category/wallets" },
-  { label: "Money Bags", href: "/category/money-bags" },
-  { label: "Accessories", href: "/category/accessories" },
+  { label: "SHOES", href: "/category/shoes" },
+  { label: "WALLETS", href: "/category/wallets" },
+  { label: "WATCH", href: "/category/watch" },
+  { label: "BELTS", href: "/category/belts" },
+  { label: "BAGS", href: "/category/bags" },
+  { label: "FRESH COLLECTION", href: "/category/fresh-collection" },
   { label: "Sale", href: "/shop?sale=1" },
 ];
 
