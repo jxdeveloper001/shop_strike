@@ -1,8 +1,6 @@
 // Guest persistence with a CLEAN browser close: add items, close Chrome
 // via CDP Browser.close (clean shutdown, flushes storage), relaunch with
 // the same profile and check everything survived.
-import fs from "fs";
-
 const BASE = "http://localhost:3100";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 

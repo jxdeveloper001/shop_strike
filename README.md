@@ -368,8 +368,9 @@ mode is automatic.
   required. Rate limit 5 orders / 10 min / IP (in-memory, per-instance —
   best-effort, not distributed). `Idempotency-Key` header required; a
   repeat key returns the existing order. Duplicate detection: same owner
-  + same items + same total within 15 min → 409. Turnstile verified
-  server-side only when `TURNSTILE_SECRET_KEY` is set. Without
+  + same items + same total within 15 min → 409. Turnstile: a token is
+  verified server-side only when one is sent and `TURNSTILE_SECRET_KEY`
+  is set — no widget renders yet, so Turnstile is dormant. Without
   `SUPABASE_SERVICE_ROLE_KEY` or the tables → 503
   `order_backend_not_configured`.
 - `GET/POST /api/otp/send`, `POST /api/otp/verify` — 6-digit SMS code
@@ -399,7 +400,7 @@ mode is automatic.
 | --- | --- |
 | `SUPABASE_SERVICE_ROLE_KEY` | Server orders/OTP/sync. **Never** `NEXT_PUBLIC_*`, never in browser code. From Supabase Dashboard → Project Settings → API → `service_role` secret key. |
 | `TWILIO_ACCOUNT_SID` / `TWILIO_AUTH_TOKEN` / `TWILIO_PHONE_NUMBER` (or `TWILIO_MESSAGING_SERVICE_SID`) | SMS OTP. Optional — without them guest orders proceed unverified. |
-| `TURNSTILE_SECRET_KEY` + `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Cloudflare Turnstile bot check. Optional — not wired into the checkout UI yet (no widget renders); the orders route verifies the token only when the secret is set. |
+| `TURNSTILE_SECRET_KEY` + `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Cloudflare Turnstile bot check. Optional — no widget is rendered in the checkout yet, so no token is ever sent; the orders route verifies a token only if one is sent and the secret is set. Turnstile is dormant until a widget is added. |
 
 ### What is NOT operational yet
 

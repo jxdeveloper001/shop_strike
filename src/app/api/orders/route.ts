@@ -31,8 +31,10 @@ import {
  *    order REQUIRES that token only when the SMS provider (Twilio) is
  *    configured; otherwise it proceeds unverified and the response says
  *    so — the UI never claims a phone was verified when it wasn't.
- *  - Cloudflare Turnstile: verified server-side only when
- *    TURNSTILE_SECRET_KEY is configured (then the token is required).
+ *  - Cloudflare Turnstile: a token is verified server-side only when
+ *    one is sent AND TURNSTILE_SECRET_KEY is configured. No widget is
+ *    rendered in the checkout yet, so no token is ever sent and
+ *    Turnstile is dormant until the widget is added.
  *
  * Without SUPABASE_SERVICE_ROLE_KEY (or when the tables don't exist
  * yet), this returns 503 { error: "order_backend_not_configured" } and
@@ -165,9 +167,13 @@ export async function POST(req: Request) {
     return jsonError(400, "missing_owner", "A guest_id is required for guest orders.");
   }
 
-  // Turnstile (only when the secret is configured — then the token is required).
-  if (process.env.TURNSTILE_SECRET_KEY) {
-    if (!turnstileToken || !(await verifyTurnstile(turnstileToken))) {
+  // Turnstile: verify a token only when one is actually sent AND the
+  // secret is configured. No Turnstile widget is rendered in the
+  // checkout yet, so no token is ever sent — requiring one here would
+  // break every order the moment the secret is set. Until the widget
+  // is added, Turnstile is dormant by design.
+  if (turnstileToken && process.env.TURNSTILE_SECRET_KEY) {
+    if (!(await verifyTurnstile(turnstileToken))) {
       return jsonError(400, "captcha_failed", "Bot check failed — please try again.");
     }
   }

@@ -55,8 +55,9 @@ runtime, but a fresh deployment is the reliable way to pick them up.
 - **+ Twilio:** guest checkout requires a 6-digit SMS OTP before the
   order is confirmed; verified orders are stored with
   `phone_verified = true`.
-- **+ Turnstile keys:** the checkout shows the Turnstile widget and the
-  orders route verifies the token server-side.
+- **+ Turnstile keys:** no widget is rendered yet, so no token is ever
+  sent; the orders route will verify a token if one is sent and the
+  secret is set. Turnstile is dormant until the widget is added.
 
 ## 4. Tables created by 0001
 
