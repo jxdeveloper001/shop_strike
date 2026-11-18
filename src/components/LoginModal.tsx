@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Loader2, X } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
-import { useStore } from "@/context/StoreContext";
 
 function GoogleG() {
   return (
@@ -30,8 +29,7 @@ function GoogleG() {
 }
 
 export default function LoginModal() {
-  const { loginModalOpen, closeLoginModal, loginDemo, signInWithGoogle } = useAuth();
-  const { showToast } = useStore();
+  const { loginModalOpen, closeLoginModal, signInWithGoogle } = useAuth();
   const [loading, setLoading] = useState(false);
   const [notice, setNotice] = useState("");
 
@@ -71,11 +69,6 @@ export default function LoginModal() {
       setLoading(false);
       setNotice(`Google sign-in failed: ${result.error}`);
     }
-  };
-
-  const demoClick = () => {
-    loginDemo();
-    showToast("Signed in as Demo Shopper");
   };
 
   return (
@@ -141,22 +134,6 @@ export default function LoginModal() {
               </p>
             )}
 
-            <div className="my-5 flex items-center gap-3 text-xs text-muted">
-              <span className="h-px flex-1 bg-line" />
-              or
-              <span className="h-px flex-1 bg-line" />
-            </div>
-
-            <button
-              type="button"
-              onClick={demoClick}
-              className="w-full rounded-full bg-chocolate py-3.5 text-sm font-semibold text-white transition hover:bg-cocoa"
-            >
-              Continue with demo account
-            </button>
-            <p className="mt-2 text-center text-xs leading-relaxed text-muted">
-              Demo only — try the signed-in experience, no real account.
-            </p>
           </motion.div>
         </motion.div>
       )}

@@ -41,13 +41,13 @@ banner — adapted to a warm off-white / wood-brown / chocolate / gold leather p
   effects (image zoom, shadow) unchanged.
 - Account page rebuilt as a sidebar layout: Profile, Wishlist, Cart, Settings
   (desktop left sidebar with counts + Log out; mobile pill tabs). Profile shows
-  Name/Email (read-only, from demo account) + editable Phone/Address saved to
+  Name/Email (read-only, from Google account) + editable Phone/Address saved to
   localStorage (`shop-strike-profile`). Wishlist = compact saved-product rows.
   Cart = cart lines with qty steppers + subtotal + Go to Cart. Settings = 3
   toggles (order email / order SMS / newsletter) saved to localStorage
   (`shop-strike-settings`). No database — everything is device-only for now.
 - Header profile icon (logged out) now opens the LoginModal directly
-  (blurred backdrop, Continue with Google + demo account); logged in it still
+  (blurred backdrop, Continue with Google only); logged in it still
   links to /account.
 - Footer "Developed by JNX" line removed (user will add it back later).
 - BUG FIX found during verification: the demo login, cart and wishlist did NOT
@@ -221,8 +221,8 @@ npm start        # production server
 ## Supabase Auth (Google OAuth, 2026-11-18)
 
 Google sign-in via Supabase Auth (`@supabase/ssr`). No database tables,
-no backend features — auth only. The demo login stays as the offline
-fallback and keeps working when Supabase is not configured.
+no backend features — auth only. The demo login was removed on 2026-11-18 —
+Google sign-in is now the only sign-in method.
 
 - Browser client: `src/lib/supabase/client.ts` (lazy, null when unconfigured)
 - Server client: `src/lib/supabase/server.ts`
@@ -251,4 +251,31 @@ fallback and keeps working when Supabase is not configured.
 3. Site URL: `https://shopstrike.vercel.app`.
 
 Live Google sign-in is unverified until those steps are done — without the
-env vars the site runs exactly as before (demo login only).
+env vars, Google sign-in shows the not-connected notice and the site runs
+signed-out (guest browsing only).
+
+## Demo login removed (2026-11-18)
+
+The demo account is gone entirely — Google sign-in is the only way to sign
+in now.
+
+- `src/context/AuthContext.tsx`: DEMO_USER, `loginDemo`, the demo localStorage
+  persistence (`shop-strike-auth`) and the `hydrated` guard are removed; the
+  signed-in user comes only from the Supabase session. `ShopUser` no longer
+  has a `source` field. A one-time mount effect clears any legacy
+  `shop-strike-auth` key left in browsers (verified live: a seeded old demo
+  session is gone after reload).
+- `src/components/LoginModal.tsx` and `src/app/login/page.tsx`: the
+  "Continue with demo account" buttons and demo copy are removed; the modal
+  is Google-only, the login page is Google + email. The "No account is
+  created in this preview phase." line is gone too.
+- `src/app/account/page.tsx`: the badge is now always "Signed in with
+  Google" for a signed-in user; the guest view is unchanged.
+- Kept intentionally: the cart checkout line "This is a frontend demo
+  checkout" — it describes the payment-less checkout (no payment backend
+  yet), not the demo account.
+- Verified: build green, lint clean (0 errors, 0 warnings), curl 200 on
+  /, /login, /account, /cart, /shop; live CDP checks on desktop 1440 +
+  mobile 390 (modal, /login, /account guest view) show zero "demo" text.
+  This push triggers a Vercel redeploy, which also picks up the Supabase
+  env vars set for Production.

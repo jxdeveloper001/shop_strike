@@ -232,9 +232,7 @@ export default function AccountPage() {
                   <h2 className="font-display text-2xl font-semibold text-chocolate">{user.name}</h2>
                   <p className="mt-0.5 text-sm text-muted">{user.email}</p>
                   <span className="mt-2 inline-block rounded-full bg-cream-deep px-3 py-1 text-xs font-semibold text-cocoa ring-1 ring-line">
-                    {user.source === "supabase"
-                      ? "Signed in with Google"
-                      : "Demo account — no real sign-in yet"}
+                    Signed in with Google
                   </span>
                 </div>
               </div>

@@ -5,8 +5,8 @@
  * (NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_ANON_KEY) — they are
  * never hardcoded. Until the user adds them (Vercel env vars), every
  * Supabase helper in this folder degrades gracefully: clients return
- * null, the proxy passes requests through, and the login UI keeps the
- * existing demo login working.
+ * null, the proxy passes requests through, and the login UI keeps
+ * working for guests.
  */
 export function isSupabaseConfigured(): boolean {
   return Boolean(

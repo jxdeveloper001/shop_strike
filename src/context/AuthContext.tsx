@@ -14,25 +14,19 @@ import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 
 /**
- * Unified signed-in user. `source` tells the two sign-in paths apart:
- * "supabase" = real Google sign-in via Supabase Auth, "demo" = the
- * local demo account (offline fallback, unchanged from before).
+ * Signed-in user — comes only from a real Google sign-in via
+ * Supabase Auth. There is no demo account anymore.
  */
 export type ShopUser = {
   name: string;
   email: string;
-  source: "supabase" | "demo";
   avatarUrl?: string | null;
 };
-
-// Backwards-compatible alias for the old demo-only user type.
-export type DemoUser = ShopUser;
 
 type AuthContextValue = {
   user: ShopUser | null;
   /** True once NEXT_PUBLIC_SUPABASE_URL + ANON_KEY are set. */
   supabaseConfigured: boolean;
-  loginDemo: () => void;
   signInWithGoogle: () => Promise<{ configured: boolean; error?: string }>;
   logout: () => Promise<void>;
   loginModalOpen: boolean;
@@ -42,13 +36,9 @@ type AuthContextValue = {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
+// Legacy demo-session key — removed on mount (see below) so old demo
+// sessions left in browsers don't linger.
 const AUTH_KEY = "shop-strike-auth";
-
-const DEMO_USER: ShopUser = {
-  name: "Demo Shopper",
-  email: "demo@shopstrike.local",
-  source: "demo",
-};
 
 function toShopUser(u: SupabaseUser): ShopUser {
   const meta = (u.user_metadata ?? {}) as Record<string, unknown>;
@@ -57,49 +47,29 @@ function toShopUser(u: SupabaseUser): ShopUser {
   return {
     name: pick("full_name") ?? pick("name") ?? u.email?.split("@")[0] ?? "Shopper",
     email: u.email ?? "",
-    source: "supabase",
     avatarUrl: pick("avatar_url") ?? pick("picture"),
   };
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [demoUser, setDemoUser] = useState<ShopUser | null>(null);
-  const [supabaseUser, setSupabaseUser] = useState<ShopUser | null>(null);
+  const [user, setUser] = useState<ShopUser | null>(null);
   const [loginModalOpen, setLoginModalOpen] = useState(false);
-  // Hydration guard: the persist effect must not run before the initial
-  // load has read localStorage, or it would delete the saved session.
-  const [hydrated, setHydrated] = useState(false);
   const supabaseListenerRef = useRef<{ unsubscribe: () => void } | null>(null);
 
-  // A real Google session takes priority over the demo account.
-  const user = supabaseUser ?? demoUser;
   const supabaseConfigured = isSupabaseConfigured();
 
-  // Hydration-safe: server renders logged-out, client loads persisted
-  // demo session after mount (deferred so it is not a synchronous
-  // setState-in-effect).
+  // One-time cleanup: drop any legacy demo session left in the browser
+  // from before the demo account was removed (deferred, as elsewhere).
   useEffect(() => {
     const t = setTimeout(() => {
       try {
-        const raw = localStorage.getItem(AUTH_KEY);
-        if (raw) setDemoUser(JSON.parse(raw) as ShopUser);
+        localStorage.removeItem(AUTH_KEY);
       } catch {
         /* storage unavailable */
       }
-      setHydrated(true);
     }, 0);
     return () => clearTimeout(t);
   }, []);
-
-  useEffect(() => {
-    if (!hydrated) return;
-    try {
-      if (demoUser) localStorage.setItem(AUTH_KEY, JSON.stringify(demoUser));
-      else localStorage.removeItem(AUTH_KEY);
-    } catch {
-      /* storage unavailable */
-    }
-  }, [demoUser, hydrated]);
 
   // Supabase session: pick up an existing session, then stay in sync via
   // onAuthStateChange. No-op entirely when Supabase is not configured.
@@ -110,13 +80,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       supabase.auth
         .getSession()
         .then(({ data }) => {
-          if (data.session?.user) setSupabaseUser(toShopUser(data.session.user));
+          if (data.session?.user) setUser(toShopUser(data.session.user));
         })
         .catch(() => {
           /* auth unavailable */
         });
       const { data } = supabase.auth.onAuthStateChange((_event, session) => {
-        setSupabaseUser(session?.user ? toShopUser(session.user) : null);
+        setUser(session?.user ? toShopUser(session.user) : null);
       });
       supabaseListenerRef.current = data.subscription;
     }, 0);
@@ -125,11 +95,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       supabaseListenerRef.current?.unsubscribe();
       supabaseListenerRef.current = null;
     };
-  }, []);
-
-  const loginDemo = useCallback(() => {
-    setDemoUser(DEMO_USER);
-    setLoginModalOpen(false);
   }, []);
 
   const signInWithGoogle = useCallback(async () => {
@@ -144,8 +109,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const logout = useCallback(async () => {
-    setDemoUser(null);
-    setSupabaseUser(null);
+    setUser(null);
     const supabase = getSupabaseBrowserClient();
     if (supabase) {
       try {
@@ -164,7 +128,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       value={{
         user,
         supabaseConfigured,
-        loginDemo,
         signInWithGoogle,
         logout,
         loginModalOpen,

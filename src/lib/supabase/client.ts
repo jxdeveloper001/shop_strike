@@ -6,7 +6,7 @@ let browserClient: SupabaseClient | null = null;
 
 /**
  * Lazily-created browser Supabase client. Returns null when the env vars
- * are not set, so the site keeps working (demo login) before Supabase is
+ * are not set, so the site keeps working for guests before Supabase is
  * configured. Never throws at import/build time.
  */
 export function getSupabaseBrowserClient(): SupabaseClient | null {
