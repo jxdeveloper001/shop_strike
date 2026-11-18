@@ -217,3 +217,38 @@ npm start        # production server
 - Mens/Womens reviewed against the real photos: Two-Tone Penny Loafers are
   women's, Black Leather Sandals + both money bags are unisex; Mens = 35,
   Womens = 25 products.
+
+## Supabase Auth (Google OAuth, 2026-11-18)
+
+Google sign-in via Supabase Auth (`@supabase/ssr`). No database tables,
+no backend features — auth only. The demo login stays as the offline
+fallback and keeps working when Supabase is not configured.
+
+- Browser client: `src/lib/supabase/client.ts` (lazy, null when unconfigured)
+- Server client: `src/lib/supabase/server.ts`
+- Session refresh: `src/proxy.ts` + `src/lib/supabase/proxy.ts` (Next.js 16
+  renamed `middleware.ts` to `proxy.ts`; a `middleware.ts` file would not run)
+- OAuth callback: `src/app/auth/callback/route.ts` (exchanges `?code=` for a
+  session, redirects to `next` or `/`; missing/invalid code → `/login`)
+- Login UI: the existing Google buttons (modal + `/login` page) call
+  `supabase.auth.signInWithOAuth({ provider: "google" })`; logout calls
+  `supabase.auth.signOut()` for Google sessions.
+
+### Environment variables (Vercel → Project → Settings → Environment Variables)
+
+| Variable | Value |
+| --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | `https://syjgzrljjntidlfndndc.supabase.co` |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | anon public key — Supabase Dashboard → Project Settings → API → Project API keys → **anon public** |
+
+### Manual setup remaining (Supabase dashboard)
+
+1. Enable the Google provider: Authentication → Providers → Google →
+   enable, with a Google Cloud OAuth Client ID + Secret.
+2. Redirect URLs: Authentication → URL Configuration → Redirect URLs — add
+   `https://shopstrike.vercel.app/auth/callback` (and
+   `http://localhost:3000/auth/callback` for local dev).
+3. Site URL: `https://shopstrike.vercel.app`.
+
+Live Google sign-in is unverified until those steps are done — without the
+env vars the site runs exactly as before (demo login only).

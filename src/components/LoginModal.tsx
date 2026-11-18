@@ -30,7 +30,7 @@ function GoogleG() {
 }
 
 export default function LoginModal() {
-  const { loginModalOpen, closeLoginModal, loginDemo } = useAuth();
+  const { loginModalOpen, closeLoginModal, loginDemo, signInWithGoogle } = useAuth();
   const { showToast } = useStore();
   const [loading, setLoading] = useState(false);
   const [notice, setNotice] = useState("");
@@ -54,15 +54,23 @@ export default function LoginModal() {
     return () => clearTimeout(t);
   }, [loginModalOpen]);
 
-  const googleClick = () => {
+  const googleClick = async () => {
     setLoading(true);
     setNotice("");
-    setTimeout(() => {
+    const result = await signInWithGoogle();
+    // A successful sign-in redirects the browser to Google, so this
+    // only runs when Supabase is not configured or the call failed.
+    if (!result.configured) {
       setLoading(false);
       setNotice(
         "Google sign-in isn't connected yet — it will be added in a later phase.",
       );
-    }, 1200);
+      return;
+    }
+    if (result.error) {
+      setLoading(false);
+      setNotice(`Google sign-in failed: ${result.error}`);
+    }
   };
 
   const demoClick = () => {

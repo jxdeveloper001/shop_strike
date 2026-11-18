@@ -46,7 +46,7 @@ function load<T>(key: string, fallback: T): T {
 }
 
 export default function AccountPage() {
-  const { user, logout, openLoginModal } = useAuth();
+  const { user, logout, openLoginModal, supabaseConfigured } = useAuth();
   const { wishlist, toggleWishlist, addToCart, cart, setQty, removeFromCart, cartSubtotal, cartCount, showToast } =
     useStore();
   const [tab, setTab] = useState<Tab>("profile");
@@ -105,8 +105,9 @@ export default function AccountPage() {
             You&apos;re browsing as a guest
           </h1>
           <p className="mt-2 max-w-md text-sm leading-relaxed text-muted">
-            Sign in to sync your wishlist, track orders and save addresses.
-            Google sign-in will be connected in the next phase.
+            {supabaseConfigured
+              ? "Sign in with Google to sync your wishlist, track orders and save addresses."
+              : "Sign in to sync your wishlist, track orders and save addresses. Google sign-in will be connected in the next phase."}
           </p>
           <button
             type="button"
@@ -231,7 +232,9 @@ export default function AccountPage() {
                   <h2 className="font-display text-2xl font-semibold text-chocolate">{user.name}</h2>
                   <p className="mt-0.5 text-sm text-muted">{user.email}</p>
                   <span className="mt-2 inline-block rounded-full bg-cream-deep px-3 py-1 text-xs font-semibold text-cocoa ring-1 ring-line">
-                    Demo account — no real sign-in yet
+                    {user.source === "supabase"
+                      ? "Signed in with Google"
+                      : "Demo account — no real sign-in yet"}
                   </span>
                 </div>
               </div>

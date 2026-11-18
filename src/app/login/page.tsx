@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
@@ -33,23 +33,42 @@ export default function LoginPage() {
   const [loading, setLoading] = useState<"google" | "email" | null>(null);
   const [email, setEmail] = useState("");
   const [notice, setNotice] = useState("");
-  const { loginDemo } = useAuth();
+  const { loginDemo, signInWithGoogle } = useAuth();
   const router = useRouter();
+
+  // A failed OAuth callback redirects back here with ?error=... — show
+  // it in the existing notice box (deferred, as elsewhere in the app).
+  useEffect(() => {
+    const t = setTimeout(() => {
+      if (new URLSearchParams(window.location.search).get("error") === "auth_callback_error") {
+        setNotice("Google sign-in didn't complete — please try again.");
+      }
+    }, 0);
+    return () => clearTimeout(t);
+  }, []);
 
   const demoClick = () => {
     loginDemo();
     router.push("/account");
   };
 
-  const googleClick = () => {
+  const googleClick = async () => {
     setLoading("google");
     setNotice("");
-    setTimeout(() => {
+    const result = await signInWithGoogle();
+    // A successful sign-in redirects the browser to Google, so this
+    // only runs when Supabase is not configured or the call failed.
+    if (!result.configured) {
       setLoading(null);
       setNotice(
         "Google sign-in isn't connected yet — OAuth credentials will be added in the next phase. This page is integration-ready.",
       );
-    }, 1200);
+      return;
+    }
+    if (result.error) {
+      setLoading(null);
+      setNotice(`Google sign-in failed: ${result.error}`);
+    }
   };
 
   const emailClick = () => {
