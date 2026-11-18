@@ -1,10 +1,31 @@
 # Shop Strike — Premium Leather E-Commerce (Frontend)
 
+- **GitHub:** https://github.com/jxdeveloper001/shop_strike (private, `main`, commit `3af7caf`)
+- **Live:** not yet deployed — Vercel deploy blocked 2026-11-18 (Vercel connection lost access to the JNX team scope `jnx5`, 403 on all calls; needs disconnect + reconnect of the Vercel connector, then create project `shop-strike` linked to this repo).
+
 A complete, responsive, frontend-only e-commerce storefront for **Shop Strike**, a
 premium leather brand (shoes, women's bags, belts, wallets, money bags, accessories).
 Built with the ASTERA reference layout in mind: clean white header, big image-only
-hero, round category circles, promo cards, Best Sellers grid, trust strip, dark
+hero, round category circles, promo cards, Best Sellers grid, dark
 banner — adapted to a warm off-white / wood-brown / chocolate / gold leather palette.
+
+## Revisions — 18 Nov 2026
+- Hero is now a Bata-style discrete carousel: one image at a time, auto-advances
+  every ~4.5s with a smooth right-to-left slide, infinite loop, pauses on hover;
+  round prev/next arrows appear on hover, clickable dots, touch swipe on mobile.
+  Same size/shape as before (h-[380px] / sm:460px / lg:560px), image-only.
+- Announcement bar removed; TrustStrip section removed.
+- Header wishlist icon removed — wishlist lives inside the profile/account area.
+  Header icons are now: search (desktop centre bar), cart, profile.
+- Product details page (only) gates Add to Cart / Buy Now / Wishlist behind
+  sign-in: logged-out users get a sign-in popup. Sign-in is a local demo
+  session only — Google OAuth is NOT connected yet and nothing claims it is.
+  Demo account: "Demo Shopper" (demo@shopstrike.local).
+- Product cards no longer show a wishlist heart; wishlist stays on the
+  product details page and QuickView.
+- Mobile header has a search icon left of the cart; tapping it opens a
+  blurred-backdrop search overlay with the same live search as desktop.
+  The full-width mobile search bar is gone.
 
 ## Stack
 

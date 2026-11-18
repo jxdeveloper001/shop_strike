@@ -6,7 +6,9 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Icon } from "@iconify/react";
 import { useStore } from "@/context/StoreContext";
+import { useAuth } from "@/context/AuthContext";
 import { categories, formatBDT, searchProducts } from "@/data/products";
+import MobileSearchOverlay from "@/components/MobileSearchOverlay";
 
 const NAV_LINKS = [
   { label: "New In", href: "/shop?sort=new" },
@@ -21,24 +23,20 @@ const NAV_LINKS = [
 ];
 
 export default function Header() {
-  const { cartCount, wishlist } = useStore();
+  const { cartCount } = useStore();
+  const { user } = useAuth();
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const boxRef = useRef<HTMLDivElement>(null);
-  const mobileBoxRef = useRef<HTMLDivElement>(null);
 
   const results = query.trim() ? searchProducts(query).slice(0, 6) : [];
 
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
-      if (
-        boxRef.current &&
-        !boxRef.current.contains(e.target as Node) &&
-        mobileBoxRef.current &&
-        !mobileBoxRef.current.contains(e.target as Node)
-      ) {
+      if (boxRef.current && !boxRef.current.contains(e.target as Node)) {
         setOpen(false);
       }
     };
@@ -133,10 +131,6 @@ export default function Header() {
 
   return (
     <header className="sticky top-0 z-40">
-      <div className="bg-chocolate px-4 py-2 text-center text-[11px] font-medium tracking-[0.14em] text-cream uppercase sm:text-xs">
-        Free delivery on orders over ৳3,000 &nbsp;•&nbsp; Cash on delivery available
-      </div>
-
       <div className="border-b border-line bg-cream/95 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:gap-6 sm:px-6">
           <button
@@ -158,6 +152,14 @@ export default function Header() {
           <div className="hidden flex-1 md:block">{searchBox("search-desktop", boxRef)}</div>
 
           <div className="ml-auto flex items-center gap-0.5 sm:gap-1">
+            <button
+              type="button"
+              aria-label="Search"
+              onClick={() => setMobileSearchOpen(true)}
+              className="rounded-full p-2.5 text-chocolate transition hover:bg-cream-deep md:hidden"
+            >
+              <Icon icon="solar:magnifer-linear" width={23} height={23} />
+            </button>
             <Link
               href="/cart"
               aria-label={`Cart, ${cartCount} items`}
@@ -171,28 +173,20 @@ export default function Header() {
               )}
             </Link>
             <Link
-              href="/wishlist"
-              aria-label={`Wishlist, ${wishlist.length} items`}
-              className="relative rounded-full p-2.5 text-chocolate transition hover:bg-cream-deep"
-            >
-              <Icon icon="solar:heart-linear" width={23} height={23} />
-              {wishlist.length > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-chocolate px-1 text-[11px] font-semibold text-white">
-                  {wishlist.length}
-                </span>
-              )}
-            </Link>
-            <Link
-              href="/login"
-              aria-label="Account"
+              href="/account"
+              aria-label={user ? `Account, signed in as ${user.name}` : "Account"}
               className="rounded-full p-2.5 text-chocolate transition hover:bg-cream-deep"
             >
-              <Icon icon="solar:user-linear" width={23} height={23} />
+              {user ? (
+                <span className="flex h-[23px] w-[23px] items-center justify-center rounded-full bg-chocolate text-sm font-bold text-white">
+                  {user.name.charAt(0)}
+                </span>
+              ) : (
+                <Icon icon="solar:user-linear" width={23} height={23} />
+              )}
             </Link>
           </div>
         </div>
-
-        <div className="px-4 pb-3 md:hidden">{searchBox("search-mobile", mobileBoxRef)}</div>
 
         <nav className="hidden border-t border-line/70 lg:block" aria-label="Categories">
           <ul className="mx-auto flex max-w-7xl items-center justify-center gap-1 px-6">
@@ -231,6 +225,11 @@ export default function Header() {
           </nav>
         )}
       </div>
+
+      <MobileSearchOverlay
+        open={mobileSearchOpen}
+        onClose={() => setMobileSearchOpen(false)}
+      />
     </header>
   );
 }

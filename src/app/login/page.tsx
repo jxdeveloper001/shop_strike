@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
 
 function GoogleG() {
   return (
@@ -31,6 +33,13 @@ export default function LoginPage() {
   const [loading, setLoading] = useState<"google" | "email" | null>(null);
   const [email, setEmail] = useState("");
   const [notice, setNotice] = useState("");
+  const { loginDemo } = useAuth();
+  const router = useRouter();
+
+  const demoClick = () => {
+    loginDemo();
+    router.push("/account");
+  };
 
   const googleClick = () => {
     setLoading("google");
@@ -118,6 +127,23 @@ export default function LoginPage() {
             {notice}
           </p>
         )}
+
+        <div className="my-6 flex items-center gap-3 text-xs text-muted">
+          <span className="h-px flex-1 bg-line" />
+          or
+          <span className="h-px flex-1 bg-line" />
+        </div>
+
+        <button
+          type="button"
+          onClick={demoClick}
+          className="w-full rounded-full bg-chocolate py-3.5 text-sm font-semibold text-white transition hover:bg-cocoa"
+        >
+          Continue with demo account
+        </button>
+        <p className="mt-2 text-center text-xs leading-relaxed text-muted">
+          Demo only — try the signed-in experience, no real account.
+        </p>
 
         <p className="mt-6 text-center text-xs leading-relaxed text-muted">
           By continuing you agree to Shop Strike&apos;s Terms of Service and Privacy Policy.

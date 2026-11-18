@@ -7,11 +7,13 @@ import { useRouter } from "next/navigation";
 import { Heart, Minus, Plus, RotateCcw, ShieldCheck, Star, Truck } from "lucide-react";
 import { formatBDT, getProduct, relatedProducts } from "@/data/products";
 import { useStore } from "@/context/StoreContext";
+import { useAuth } from "@/context/AuthContext";
 import ProductCard from "@/components/ProductCard";
 
 export default function ProductDetail({ id }: { id: string }) {
   const product = getProduct(id);
   const { addToCart, toggleWishlist, isWishlisted, showToast } = useStore();
+  const { user, openLoginModal } = useAuth();
   const router = useRouter();
 
   const [imageIdx, setImageIdx] = useState(0);
@@ -40,6 +42,33 @@ export default function ProductDetail({ id }: { id: string }) {
 
   const saved = isWishlisted(product.id);
   const related = relatedProducts(product, 4);
+
+  // Cart, Buy Now and Wishlist on this page require sign-in.
+  const handleAddToCart = () => {
+    if (!user) {
+      openLoginModal();
+      return;
+    }
+    addToCart(product.id, qty, color, size);
+  };
+
+  const handleBuyNow = () => {
+    if (!user) {
+      openLoginModal();
+      return;
+    }
+    addToCart(product.id, qty, color, size);
+    showToast("Added to cart — heading to checkout");
+    router.push("/cart");
+  };
+
+  const handleWishlist = () => {
+    if (!user) {
+      openLoginModal();
+      return;
+    }
+    toggleWishlist(product.id);
+  };
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
@@ -195,14 +224,14 @@ export default function ProductDetail({ id }: { id: string }) {
             </div>
             <button
               type="button"
-              onClick={() => addToCart(product.id, qty, color, size)}
+              onClick={handleAddToCart}
               className="flex-1 rounded-full bg-chocolate px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-cocoa active:scale-[0.98]"
             >
               Add to Cart
             </button>
             <button
               type="button"
-              onClick={() => toggleWishlist(product.id)}
+              onClick={handleWishlist}
               aria-label={saved ? "Remove from wishlist" : "Save to wishlist"}
               aria-pressed={saved}
               className="rounded-full p-3.5 ring-1 ring-line transition hover:bg-cream"
@@ -214,11 +243,7 @@ export default function ProductDetail({ id }: { id: string }) {
           </div>
           <button
             type="button"
-            onClick={() => {
-              addToCart(product.id, qty, color, size);
-              showToast("Added to cart — heading to checkout");
-              router.push("/cart");
-            }}
+            onClick={handleBuyNow}
             className="mt-3 w-full rounded-full bg-tan py-3.5 text-sm font-semibold text-chocolate transition hover:bg-gold"
           >
             Buy Now

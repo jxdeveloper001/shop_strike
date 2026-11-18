@@ -4,7 +4,6 @@ import HeroSlider from "@/components/HeroSlider";
 import CategoryGrid from "@/components/CategoryGrid";
 import PromoCards from "@/components/PromoCards";
 import ProductCard from "@/components/ProductCard";
-import TrustStrip from "@/components/TrustStrip";
 import Reveal from "@/components/Reveal";
 import { products } from "@/data/products";
 
@@ -90,8 +89,6 @@ export default function HomePage() {
           ))}
         </div>
       </section>
-
-      <TrustStrip />
 
       <section className="mx-auto max-w-7xl px-4 pb-14 sm:px-6">
         <div className="relative overflow-hidden rounded-3xl bg-chocolate">

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { Heart, Star } from "lucide-react";
+import { Star } from "lucide-react";
 import { formatBDT, type Product } from "@/data/products";
 import { useStore } from "@/context/StoreContext";
 
@@ -22,8 +22,7 @@ function Stars({ rating }: { rating: number }) {
 }
 
 export default function ProductCard({ product }: { product: Product }) {
-  const { addToCart, toggleWishlist, isWishlisted, openQuickView } = useStore();
-  const saved = isWishlisted(product.id);
+  const { addToCart, openQuickView } = useStore();
   const discount = product.oldPrice
     ? Math.round((1 - product.price / product.oldPrice) * 100)
     : 0;
@@ -45,17 +44,6 @@ export default function ProductCard({ product }: { product: Product }) {
             {product.badge}
           </span>
         )}
-        <button
-          type="button"
-          onClick={() => toggleWishlist(product.id)}
-          aria-label={saved ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`}
-          aria-pressed={saved}
-          className="absolute top-3 right-3 rounded-full bg-white/95 p-2 shadow-sm ring-1 ring-line transition hover:scale-110"
-        >
-          <Heart
-            className={`h-4 w-4 ${saved ? "fill-[#A33327] text-[#A33327]" : "text-chocolate"}`}
-          />
-        </button>
         <button
           type="button"
           onClick={() => openQuickView(product.id)}
