@@ -100,17 +100,6 @@ export default function Footer() {
           <p>
             © <FooterYear /> Shop Strike. All rights reserved.
           </p>
-          <p>
-            Developed by{" "}
-            <a
-              href="https://jnx-dev.vercel.app/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-semibold text-tan transition hover:text-white"
-            >
-              JNX
-            </a>
-          </p>
         </div>
       </div>
     </footer>

@@ -32,9 +32,6 @@ type StoreContextValue = {
   isWishlisted: (id: string) => boolean;
   toast: string | null;
   showToast: (msg: string) => void;
-  quickViewId: string | null;
-  openQuickView: (id: string) => void;
-  closeQuickView: () => void;
 };
 
 const StoreContext = createContext<StoreContextValue | null>(null);
@@ -55,7 +52,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [wishlist, setWishlist] = useState<string[]>([]);
   const [toast, setToast] = useState<string | null>(null);
-  const [quickViewId, setQuickViewId] = useState<string | null>(null);
+  // Hydration guard: the persist effects must not run before the initial
+  // load has read localStorage, or they would overwrite saved state
+  // with empty arrays.
+  const [hydrated, setHydrated] = useState(false);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Hydration-safe: server renders empty, client loads persisted state
@@ -64,25 +64,28 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const t = setTimeout(() => {
       setCart(load<CartItem[]>(CART_KEY, []));
       setWishlist(load<string[]>(WISH_KEY, []));
+      setHydrated(true);
     }, 0);
     return () => clearTimeout(t);
   }, []);
 
   useEffect(() => {
+    if (!hydrated) return;
     try {
       localStorage.setItem(CART_KEY, JSON.stringify(cart));
     } catch {
       /* storage unavailable */
     }
-  }, [cart]);
+  }, [cart, hydrated]);
 
   useEffect(() => {
+    if (!hydrated) return;
     try {
       localStorage.setItem(WISH_KEY, JSON.stringify(wishlist));
     } catch {
       /* storage unavailable */
     }
-  }, [wishlist]);
+  }, [wishlist, hydrated]);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -176,9 +179,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     isWishlisted,
     toast,
     showToast,
-    quickViewId,
-    openQuickView: setQuickViewId,
-    closeQuickView: () => setQuickViewId(null),
   };
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;

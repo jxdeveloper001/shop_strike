@@ -4,7 +4,6 @@ import { StoreProvider } from "@/context/StoreContext";
 import { AuthProvider } from "@/context/AuthContext";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import QuickView from "@/components/QuickView";
 import LoginModal from "@/components/LoginModal";
 import Toast from "@/components/Toast";
 import "./globals.css";
@@ -38,7 +37,6 @@ export default function RootLayout({
             <Header />
             <main className="min-h-[60vh]">{children}</main>
             <Footer />
-            <QuickView />
             <LoginModal />
             <Toast />
           </StoreProvider>

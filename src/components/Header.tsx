@@ -11,26 +11,52 @@ import { categories, formatBDT, searchProducts } from "@/data/products";
 import MobileSearchOverlay from "@/components/MobileSearchOverlay";
 
 const NAV_LINKS = [
-  { label: "New In", href: "/shop?sort=new" },
   { label: "Shop All", href: "/shop" },
-  { label: "SHOES", href: "/category/shoes" },
-  { label: "WALLETS", href: "/category/wallets" },
-  { label: "WATCH", href: "/category/watch" },
-  { label: "BELTS", href: "/category/belts" },
-  { label: "BAGS", href: "/category/bags" },
-  { label: "FRESH COLLECTION", href: "/category/fresh-collection" },
-  { label: "Sale", href: "/shop?sale=1" },
+  { label: "Offer", href: "/shop?sale=1" },
+  { label: "Mens", href: "/shop?gender=mens" },
+  { label: "Womens", href: "/shop?gender=womens" },
+  { label: "Fresh Collection", href: "/category/fresh-collection" },
 ];
 
 export default function Header() {
   const { cartCount } = useStore();
-  const { user } = useAuth();
+  const { user, openLoginModal } = useAuth();
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+  // Shutter nav: slides up (closes) on scroll down, slides back down
+  // (opens) on scroll up. Always open near the top of the page.
+  // After a flip, scroll events are ignored for 400ms: collapsing the
+  // nav shifts the page and scroll-anchoring fires extra scroll events,
+  // which would otherwise flip the nav straight back (feedback loop).
+  const [navHidden, setNavHidden] = useState(false);
+  const navHiddenRef = useRef(false);
+  const lastYRef = useRef(0);
+  const lockUntilRef = useRef(0);
   const boxRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    lastYRef.current = window.scrollY;
+    const setHidden = (v: boolean) => {
+      if (navHiddenRef.current === v) return;
+      navHiddenRef.current = v;
+      lockUntilRef.current = Date.now() + 400;
+      setNavHidden(v);
+    };
+    const onScroll = () => {
+      const y = window.scrollY;
+      const dy = y - lastYRef.current;
+      lastYRef.current = y;
+      if (Date.now() < lockUntilRef.current) return;
+      if (y < 80) setHidden(false);
+      else if (dy > 8) setHidden(true);
+      else if (dy < -8) setHidden(false);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   const results = query.trim() ? searchProducts(query).slice(0, 6) : [];
 
@@ -176,38 +202,63 @@ export default function Header() {
                 </span>
               )}
             </Link>
-            <Link
-              href="/account"
-              aria-label={user ? `Account, signed in as ${user.name}` : "Account"}
-              className="rounded-full p-2.5 text-chocolate transition hover:bg-cream-deep"
-            >
-              {user ? (
+            {user ? (
+              <Link
+                href="/account"
+                aria-label={`Account, signed in as ${user.name}`}
+                className="rounded-full p-2.5 text-chocolate transition hover:bg-cream-deep"
+              >
                 <span className="flex h-[23px] w-[23px] items-center justify-center rounded-full bg-chocolate text-sm font-bold text-white">
                   {user.name.charAt(0)}
                 </span>
-              ) : (
+              </Link>
+            ) : (
+              <button
+                type="button"
+                onClick={openLoginModal}
+                aria-label="Account — sign in"
+                className="rounded-full p-2.5 text-chocolate transition hover:bg-cream-deep"
+              >
                 <Icon icon="solar:user-linear" width={23} height={23} />
-              )}
-            </Link>
+              </button>
+            )}
           </div>
         </div>
 
-        <nav className="hidden border-t border-line/70 lg:block" aria-label="Categories">
-          <ul className="mx-auto flex max-w-7xl items-center justify-center gap-1 px-6">
-            {NAV_LINKS.map((l) => (
-              <li key={l.label}>
-                <Link
-                  href={l.href}
-                  className={`block rounded-full px-4 py-2.5 text-[13px] font-medium tracking-wide transition hover:bg-cream-deep hover:text-chocolate ${
-                    l.label === "Sale" ? "text-[#A33327]" : "text-ink/80"
-                  }`}
-                >
-                  {l.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        {/* Secondary nav — shutter: collapses upward on scroll down,
+            slides back down on scroll up. Main header row stays put. */}
+        <div
+          className={`grid border-t border-line/70 transition-[grid-template-rows] duration-300 ease-in-out ${
+            navHidden ? "grid-rows-[0fr]" : "grid-rows-[1fr]"
+          }`}
+        >
+          <nav
+            className="overflow-hidden"
+            aria-label="Categories"
+            aria-hidden={navHidden || undefined}
+            inert={navHidden}
+          >
+            <ul
+              className={`mx-auto flex max-w-7xl items-center gap-1 overflow-x-auto px-4 transition-opacity duration-300 [scrollbar-width:none] sm:px-6 lg:justify-center [&::-webkit-scrollbar]:hidden ${
+                navHidden ? "pointer-events-none opacity-0" : "opacity-100"
+              }`}
+            >
+              {NAV_LINKS.map((l) => (
+                <li key={l.label} className="shrink-0">
+                  <Link
+                    href={l.href}
+                    tabIndex={navHidden ? -1 : undefined}
+                    className={`block rounded-full px-4 py-2.5 text-[13px] font-medium tracking-wide whitespace-nowrap transition hover:bg-cream-deep hover:text-chocolate ${
+                      l.label === "Offer" ? "text-[#A33327]" : "text-ink/80"
+                    }`}
+                  >
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
 
         {mobileOpen && (
           <nav className="border-t border-line bg-cream px-4 py-2 lg:hidden" aria-label="Mobile categories">
@@ -218,7 +269,7 @@ export default function Header() {
                     href={l.href}
                     onClick={() => setMobileOpen(false)}
                     className={`block rounded-xl px-3 py-3 text-sm font-medium transition hover:bg-cream-deep ${
-                      l.label === "Sale" ? "text-[#A33327]" : "text-ink"
+                      l.label === "Offer" ? "text-[#A33327]" : "text-ink"
                     }`}
                   >
                     {l.label}

@@ -38,14 +38,19 @@ function ShopContent() {
   const q = params.get("q") ?? "";
   const cat = params.get("cat") ?? "all";
   const sale = params.get("sale") === "1";
+  const gender = params.get("gender") ?? "";
   const sort = (params.get("sort") as SortKey) || "featured";
 
   const filtered = useMemo(() => {
     let list = q ? searchProducts(q) : products;
     if (cat !== "all") list = list.filter((p) => p.category === cat);
     if (sale) list = list.filter((p) => p.oldPrice !== undefined);
+    if (gender === "mens")
+      list = list.filter((p) => p.gender === "men" || p.gender === "unisex");
+    if (gender === "womens")
+      list = list.filter((p) => p.gender === "women" || p.gender === "unisex");
     return sortProducts(list, sort);
-  }, [q, cat, sale, sort]);
+  }, [q, cat, sale, gender, sort]);
 
   const setParam = (key: string, value: string | null) => {
     const next = new URLSearchParams(params.toString());
@@ -57,12 +62,22 @@ function ShopContent() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
       <h1 className="font-display text-3xl font-semibold text-chocolate sm:text-4xl">
-        {q ? `Results for “${q}”` : sale ? "Sale" : "All Products"}
+        {q
+          ? `Results for “${q}”`
+          : gender === "mens"
+            ? "Mens"
+            : gender === "womens"
+              ? "Womens"
+              : sale
+                ? "Offer"
+                : "All Products"}
       </h1>
       <p className="mt-1 text-sm text-muted">
         {filtered.length} {filtered.length === 1 ? "product" : "products"}
         {cat !== "all" &&
           ` in ${categories.find((c) => c.slug === cat)?.name ?? cat}`}
+        {gender === "mens" && " for men"}
+        {gender === "womens" && " for women"}
       </p>
 
       <div className="mt-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">

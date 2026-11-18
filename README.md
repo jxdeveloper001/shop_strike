@@ -3,13 +3,62 @@
 - **GitHub:** https://github.com/jxdeveloper001/shop_strike (private, `main`)
 - **Live:** not yet deployed — Vercel deploy blocked 2026-11-18 (Vercel connection lost access to the JNX team scope `jnx5`, 403 on all calls; needs disconnect + reconnect of the Vercel connector, then create project `shop-strike` linked to this repo).
 - **Shoe photos:** the 10 real shoe jpgs ARE in the repo (`public/shoes/*.jpg`, commit `6c46a21`, uploaded via the GitHub website — the MCP tools reject binaries).
-- **⚠️ Hero banners + logo are NOT in the repo yet** (`public/hero/*.jpg` ×5, `public/logo.png`, `src/app/icon.png` are local-only — same binary limitation). Upload them via the GitHub website before deploying: repo → Add file → Upload files → drag the files → Commit. Until then the hero will be broken on any Vercel deploy.
+- **Hero banners + logo ARE in the repo now** (`public/hero/*.jpg` ×5 commit `7617cc5`, `public/logo.png` `b7c55eb`, `src/app/icon.png` `936a7b2` — all uploaded via the GitHub website 2026-11-18 ~14:44 and verified present).
 
 A complete, responsive, frontend-only e-commerce storefront for **Shop Strike**, a
 premium leather brand (shoes, wallets, watches, belts, bags, fresh collection).
 Built with the ASTERA reference layout in mind: clean white header, big image-only
 hero, round category circles, promo cards, Best Sellers grid, dark
 banner — adapted to a warm off-white / wood-brown / chocolate / gold leather palette.
+
+## Revisions — 18 Nov 2026 (round 5)
+- Homepage removals: the three promo tiles (New Arrivals / Crafted for Work /
+  Weekend Carry) are gone (`PromoCards.tsx` deleted) and the bottom
+  "Crafted to Last" brand section is gone. Homepage is now hero, categories,
+  Featured / Best Sellers / New Arrivals grids only.
+- Secondary nav is now EXACTLY 5 items: Shop All (`/shop`), Offer
+  (`/shop?sale=1`), Mens (`/shop?gender=mens`), Womens (`/shop?gender=womens`),
+  Fresh Collection (`/category/fresh-collection`). It is also visible on mobile
+  now (horizontal scroll row, no visible scrollbar).
+- Shutter animation: scrolling DOWN slides the secondary nav up and closes it;
+  scrolling UP slides it back down and opens it (300ms ease, main header stays
+  put). First version flickered — collapsing the nav shifted the page and
+  scroll-anchoring fired extra scroll events that flipped it straight back.
+  Fix: a 400ms settle lock after each flip (ref-mirrored state, no re-render
+  loops). Proven with REAL wheel scrolling + settle detection, desktop 1440px
+  and mobile 390px, two full cycles each: top open (nav 39.5px desktop /
+  47.5px mobile) → wheel-down settled closed (0px, opacity 0, aria-hidden)
+  → wheel-up settled open again (39.5px / 47.5px), including a mid-page
+  reopen (scrollY ~1493, not just at the top).
+- Mens/Womens: new `gender` field on products (`men` | `women` | `unisex`).
+  Mens = men + unisex (24 products), Womens = women + unisex (23 products).
+  Men: 7 men's shoes (oxfords, brogue, boots, loafers) + 4 belts. Women: 3
+  women's shoes (sandals, bow loafers, white flats) + 7 bags. Unisex: 7
+  wallets + 5 watches + backpack. Offer = the 13 products with `oldPrice`
+  (existing discounts, no new prices invented); shop heading shows "Offer".
+- "Quick View" removed from product cards (button + trigger wiring gone);
+  `QuickView.tsx` deleted, removed from layout + StoreContext. Other hover
+  effects (image zoom, shadow) unchanged.
+- Account page rebuilt as a sidebar layout: Profile, Wishlist, Cart, Settings
+  (desktop left sidebar with counts + Log out; mobile pill tabs). Profile shows
+  Name/Email (read-only, from demo account) + editable Phone/Address saved to
+  localStorage (`shop-strike-profile`). Wishlist = compact saved-product rows.
+  Cart = cart lines with qty steppers + subtotal + Go to Cart. Settings = 3
+  toggles (order email / order SMS / newsletter) saved to localStorage
+  (`shop-strike-settings`). No database — everything is device-only for now.
+- Header profile icon (logged out) now opens the LoginModal directly
+  (blurred backdrop, Continue with Google + demo account); logged in it still
+  links to /account.
+- Footer "Developed by JNX" line removed (user will add it back later).
+- BUG FIX found during verification: the demo login, cart and wishlist did NOT
+  survive a page reload — the persist effects ran on mount with empty state
+  and wiped localStorage before the deferred load read it. Both contexts now
+  have a `hydrated` guard (persist only after the initial load). Verified:
+  seeded auth/cart/wishlist survive reload and the account page renders
+  logged-in with the saved phone/address.
+- Verified: build green (51 pages), lint clean, curl 200 on all routes
+  (/, /shop, /shop?sale=1, /shop?gender=mens|womens, /category/*, /account,
+  /login, /cart, /wishlist). Screenshots in `preview/` (`r5-*`).
 
 ## Revisions — 18 Nov 2026 (round 4)
 - Hero banners are now the user's 5 real banners (`public/hero/banner-{shoes,bags,wallets,watches,belts}.jpg`,
@@ -87,14 +136,14 @@ banner — adapted to a warm off-white / wood-brown / chocolate / gold leather p
 
 | Route | Page |
 |---|---|
-| `/` | Home — image-only hero slider, categories, promo cards, Featured / Best Sellers / New Arrivals, trust strip, dark banner |
-| `/shop` | All products — live search (`?q=`), category chips (`?cat=`), sale filter (`?sale=1`), sort (featured / price / rating / newest) |
-| `/category/[slug]` | Category listing (shoes, bags, belts, wallets, money-bags, accessories) |
+| `/` | Home — image-only hero slider, categories, Featured / Best Sellers / New Arrivals |
+| `/shop` | All products — live search (`?q=`), category chips (`?cat=`), sale filter (`?sale=1` = Offer), gender filter (`?gender=mens|womens`), sort (featured / price / rating / newest) |
+| `/category/[slug]` | Category listing (shoes, bags, belts, wallets, watch, fresh-collection) |
 | `/product/[id]` | Gallery, colours, sizes, qty, Add to Cart, Buy Now, wishlist, specs, related products |
 | `/cart` | Line items, qty steppers, remove, subtotal / delivery / total, COD checkout modal with order number |
 | `/wishlist` | Saved products, remove, Add to Cart, empty state |
 | `/login` | Continue with Google (integration-ready) + email |
-| `/account` | Guest account view |
+| `/account` | Sidebar account — Profile (name/email/phone/address), Wishlist, Cart, Settings; guest view when logged out |
 | `*` | Custom 404 (`not-found.tsx`) |
 
 ## Features
@@ -106,9 +155,10 @@ banner — adapted to a warm off-white / wood-brown / chocolate / gold leather p
   thumbnails, empty state, Enter → `/shop?q=…`).
 - **Cart + wishlist** in React context (`src/context/StoreContext.tsx`), persisted
   to `localStorage` (`shop-strike-cart`, `shop-strike-wishlist`), with toast feedback.
-- **Quick View** modal from any product card (colours, sizes, qty, Add to Cart).
-- **Header icons in order:** cart (badge) → wishlist heart (badge) → profile.
-- **Footer** includes "Developed by [JNX](https://jnx-dev.vercel.app/)" (new tab).
+  A `hydrated` guard stops the persist effects from wiping saved state before the
+  initial load (round-5 fix — login/cart/wishlist now survive reloads).
+- **Header icons in order:** cart (badge) → profile (opens sign-in popup when
+  logged out, links to /account when logged in).
 - Prices in BDT (৳), free delivery over ৳3,000, otherwise ৳80.
 - 24 products (4 per category) + 6 categories + 5 hero banners, all real Unsplash
   photography. Every Unsplash ID used was verified to return HTTP 200 **and** was

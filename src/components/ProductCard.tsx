@@ -22,7 +22,7 @@ function Stars({ rating }: { rating: number }) {
 }
 
 export default function ProductCard({ product }: { product: Product }) {
-  const { addToCart, openQuickView } = useStore();
+  const { addToCart } = useStore();
   const discount = product.oldPrice
     ? Math.round((1 - product.price / product.oldPrice) * 100)
     : 0;
@@ -44,13 +44,6 @@ export default function ProductCard({ product }: { product: Product }) {
             {product.badge}
           </span>
         )}
-        <button
-          type="button"
-          onClick={() => openQuickView(product.id)}
-          className="absolute inset-x-3 bottom-3 rounded-full bg-white/95 py-2.5 text-sm font-semibold text-chocolate opacity-0 shadow-md transition duration-300 group-hover:opacity-100 focus:opacity-100 max-lg:hidden"
-        >
-          Quick View
-        </button>
       </div>
 
       <div className="flex flex-1 flex-col p-4">

@@ -37,6 +37,9 @@ const DEMO_USER: DemoUser = {
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<DemoUser | null>(null);
   const [loginModalOpen, setLoginModalOpen] = useState(false);
+  // Hydration guard: the persist effect must not run before the initial
+  // load has read localStorage, or it would delete the saved session.
+  const [hydrated, setHydrated] = useState(false);
 
   // Hydration-safe: server renders logged-out, client loads persisted
   // demo session after mount (deferred so it is not a synchronous
@@ -49,18 +52,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       } catch {
         /* storage unavailable */
       }
+      setHydrated(true);
     }, 0);
     return () => clearTimeout(t);
   }, []);
 
   useEffect(() => {
+    if (!hydrated) return;
     try {
       if (user) localStorage.setItem(AUTH_KEY, JSON.stringify(user));
       else localStorage.removeItem(AUTH_KEY);
     } catch {
       /* storage unavailable */
     }
-  }, [user]);
+  }, [user, hydrated]);
 
   const loginDemo = useCallback(() => {
     setUser(DEMO_USER);
