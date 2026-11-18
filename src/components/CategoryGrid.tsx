@@ -26,7 +26,6 @@ export default function CategoryGrid() {
             <span className="mt-3 block text-[13px] font-semibold tracking-wide text-chocolate uppercase transition group-hover:text-cocoa sm:text-sm">
               {c.name}
             </span>
-            <span className="mt-0.5 block text-xs text-muted">{c.tagline}</span>
           </Link>
         ))}
       </div>

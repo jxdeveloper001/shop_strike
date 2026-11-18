@@ -142,11 +142,15 @@ export default function Header() {
             <Icon icon="solar:hamburger-menu-linear" width={24} height={24} />
           </button>
 
-          <Link href="/" className="flex shrink-0 items-baseline gap-1.5">
-            <span className="font-display text-[22px] leading-none font-bold tracking-wide text-chocolate sm:text-2xl">
-              SHOP STRIKE
-            </span>
-            <span className="hidden h-2 w-2 rounded-full bg-tan sm:inline-block" />
+          <Link href="/" className="flex shrink-0 items-center" aria-label="Shop Strike — home">
+            <Image
+              src="/logo.png"
+              alt="Shop Strike"
+              width={300}
+              height={117}
+              priority
+              className="h-10 w-auto sm:h-11"
+            />
           </Link>
 
           <div className="hidden flex-1 md:block">{searchBox("search-desktop", boxRef)}</div>

@@ -39,7 +39,7 @@ export default async function CategoryPage({
               {category.name}
             </h1>
             <p className="mt-1 text-sm text-white/85">
-              {category.tagline} · {items.length} products
+              {items.length} products
             </p>
           </div>
         </div>

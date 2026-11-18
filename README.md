@@ -1,13 +1,38 @@
 # Shop Strike — Premium Leather E-Commerce (Frontend)
 
-- **GitHub:** https://github.com/jxdeveloper001/shop_strike (private, `main`, commit `3af7caf`)
+- **GitHub:** https://github.com/jxdeveloper001/shop_strike (private, `main`)
 - **Live:** not yet deployed — Vercel deploy blocked 2026-11-18 (Vercel connection lost access to the JNX team scope `jnx5`, 403 on all calls; needs disconnect + reconnect of the Vercel connector, then create project `shop-strike` linked to this repo).
+- **Shoe photos:** the 10 real shoe jpgs ARE in the repo (`public/shoes/*.jpg`, commit `6c46a21`, uploaded via the GitHub website — the MCP tools reject binaries).
+- **⚠️ Hero banners + logo are NOT in the repo yet** (`public/hero/*.jpg` ×5, `public/logo.png`, `src/app/icon.png` are local-only — same binary limitation). Upload them via the GitHub website before deploying: repo → Add file → Upload files → drag the files → Commit. Until then the hero will be broken on any Vercel deploy.
 
 A complete, responsive, frontend-only e-commerce storefront for **Shop Strike**, a
 premium leather brand (shoes, wallets, watches, belts, bags, fresh collection).
 Built with the ASTERA reference layout in mind: clean white header, big image-only
 hero, round category circles, promo cards, Best Sellers grid, dark
 banner — adapted to a warm off-white / wood-brown / chocolate / gold leather palette.
+
+## Revisions — 18 Nov 2026 (round 4)
+- Hero banners are now the user's 5 real banners (`public/hero/banner-{shoes,bags,wallets,watches,belts}.jpg`,
+  wide ~2.36:1, logo/text baked in on the left). Heights re-tuned so the full banner
+  reads on both sizes: h-[180px] mobile, sm:h-[320px], lg:h-[560px]; `object-left` on
+  mobile so the baked-in logo/text is never cropped, `object-center` on desktop.
+- Hero loop RE-FIXED (the user still saw a jump back): root cause was the reset
+  re-enabling CSS transitions with a bare `setTimeout(0)`, which can fire BEFORE the
+  browser paints the no-transition reset frame — so the browser animated the clone →
+  real transform change as a fast rightward sweep. Fix: after the reset commits, a
+  forced synchronous layout flush (`getBoundingClientRect` on the track) inside a
+  `requestAnimationFrame`, and transitions are only re-enabled in a SECOND rAF.
+  Proven with timed headless-Chrome screenshots (CDP): dot/transform sequence
+  0/-100% → 1/-200% → 2/-300% → 3/-400% → 4/-500% → 0/-100% (wrap) → 1/-200%,
+  and the wrap frame is pixel-identical to the settled first slide — no reverse
+  motion. Per-side hover arrows verified (left hover → left arrow only, right
+  hover → right arrow only, opacity 1/0 in both directions).
+- Header now uses the horizontal SS logo (`public/logo.png` — background removed
+  with PIL, transparent PNG, no visible box on the cream header). Favicon is the
+  SS monogram (`src/app/icon.png`, 512×512, cropped from the logo).
+- Category descriptions removed everywhere: no tagline under category circle
+  names, and the category page header shows only the product count. The `tagline`
+  field stays in the data (unused).
 
 ## Revisions — 18 Nov 2026 (round 3)
 - Hero is now a TRUE seamless infinite loop (clone technique): the track renders

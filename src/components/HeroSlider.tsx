@@ -10,7 +10,7 @@ const TRANSITION_MS = 700;
 const SWIPE_MIN_PX = 50;
 
 /**
- * Image-only hero carousel (Bata-style system, Shop Strike content):
+ * Image-only hero carousel (Bata-style system, Shop Strike banners):
  * one full-width image at a time, auto-advances every ~4.5s, each step
  * sliding the next image in from the right (track moves right-to-left).
  *
@@ -18,12 +18,31 @@ const SWIPE_MIN_PX = 50;
  * [clone-of-last, ...slides, clone-of-first]. When the track lands on a
  * clone, the position instantly (no transition) resets to the matching
  * real slide — so the loop NEVER visibly jumps or refreshes; it just
- * keeps going right-to-left forever.
+ * keeps going right-to-left forever, including the last → first wrap.
+ *
+ * WHY THE PREVIOUS VERSION STILL JUMPED BACK (root cause, fixed here):
+ * the reset re-enabled CSS transitions with a bare setTimeout(0). That
+ * callback can fire BEFORE the browser paints the no-transition reset
+ * frame — so the browser then saw the transform change from the clone
+ * (pos n+1) to the real first slide (pos 1) WITH transitions on, and
+ * animated that huge change as a fast rightward sweep: the visible
+ * "jump back left-to-right" the user reported. The fix: after the reset
+ * commits, force a synchronous layout flush (getBoundingClientRect on
+ * the track) inside a requestAnimationFrame — guaranteeing the
+ * no-transition transform is committed to the rendering pipeline —
+ * and only re-enable transitions in a SECOND requestAnimationFrame.
+ * Re-enabling the transition class alone (with no transform change)
+ * cannot trigger an animation, so the reset is now truly invisible.
  *
  * Hovering the left half of the hero fades in the left (prev) arrow,
  * hovering the right half fades in the right (next) arrow — each side
  * independently. Touch swipe works on mobile. No text, no headings,
- * no overlays on the images themselves.
+ * no overlays on the images themselves (the banners carry their own
+ * baked-in logo/text).
+ *
+ * Sizing: the banners are ~2.36:1. Mobile height h-[180px] keeps the
+ * whole banner readable (nearly no crop); object-left on mobile keeps
+ * the baked-in logo/text fully visible, sm:object-center on desktop.
  */
 export default function HeroSlider() {
   const n = heroBanners.length;
@@ -33,47 +52,57 @@ export default function HeroSlider() {
   const [paused, setPaused] = useState(false);
   const [hoverSide, setHoverSide] = useState<"left" | "right" | null>(null);
   const sectionRef = useRef<HTMLElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
   const touchStartX = useRef<number | null>(null);
   const locked = useRef(false);
+  const resetRaf = useRef<number | null>(null);
 
   const realIndex = (((pos - 1) % n) + n) % n;
 
-  const goTo = useCallback(
-    (real: number) => {
-      if (locked.current) return;
-      locked.current = true;
-      setNoTransition(false);
-      setPos(real + 1);
-    },
-    [],
-  );
+  const goTo = useCallback((real: number) => {
+    if (locked.current) return;
+    locked.current = true;
+    setNoTransition(false);
+    setPos(real + 1);
+  }, []);
 
-  const step = useCallback(
-    (dir: 1 | -1) => {
-      if (locked.current) return;
-      locked.current = true;
-      setNoTransition(false);
-      setPos((p) => p + dir);
-    },
-    [],
-  );
+  const step = useCallback((dir: 1 | -1) => {
+    if (locked.current) return;
+    locked.current = true;
+    setNoTransition(false);
+    setPos((p) => p + dir);
+  }, []);
 
   const next = useCallback(() => step(1), [step]);
   const prev = useCallback(() => step(-1), [step]);
+
+  // Cancel any pending reset rAF on unmount / pos change.
+  useEffect(() => {
+    return () => {
+      if (resetRaf.current !== null) cancelAnimationFrame(resetRaf.current);
+    };
+  }, []);
 
   // When the track lands on a clone, instantly reset to the matching
   // real slide (no transition), then unlock for the next move.
   useEffect(() => {
     if (pos === 0 || pos === n + 1) {
+      const target = pos === 0 ? n : 1;
       const t = setTimeout(() => {
         setNoTransition(true);
-        setPos(pos === 0 ? n : 1);
-        // Deferred re-enable, same pattern as the rest of the codebase:
-        // a setTimeout(0) reset avoids a set-state-in-effect error.
-        setTimeout(() => {
-          setNoTransition(false);
-          locked.current = false;
-        }, 0);
+        setPos(target);
+        // Wait for the reset frame to be painted before re-enabling
+        // transitions: first rAF + a forced synchronous layout flush
+        // commits the no-transition transform; the second rAF then
+        // re-enables transitions. The old setTimeout(0) re-enable could
+        // fire before the paint and animate the reset as a jump back.
+        resetRaf.current = requestAnimationFrame(() => {
+          void trackRef.current?.getBoundingClientRect();
+          resetRaf.current = requestAnimationFrame(() => {
+            setNoTransition(false);
+            locked.current = false;
+          });
+        });
       }, TRANSITION_MS);
       return () => clearTimeout(t);
     }
@@ -111,11 +140,7 @@ export default function HeroSlider() {
   };
 
   // Track slides: clone of last, real slides, clone of first.
-  const track = [
-    heroBanners[n - 1],
-    ...heroBanners,
-    heroBanners[0],
-  ];
+  const track = [heroBanners[n - 1], ...heroBanners, heroBanners[0]];
 
   return (
     <section
@@ -133,10 +158,9 @@ export default function HeroSlider() {
       onTouchEnd={onTouchEnd}
     >
       <div
+        ref={trackRef}
         className={`flex will-change-transform ${
-          noTransition
-            ? ""
-            : "transition-transform duration-700 ease-in-out"
+          noTransition ? "" : "transition-transform duration-700 ease-in-out"
         }`}
         style={{ transform: `translateX(-${pos * 100}%)` }}
       >
@@ -144,7 +168,7 @@ export default function HeroSlider() {
           <div
             key={`${src}-${i}`}
             aria-hidden={i - 1 !== realIndex}
-            className="relative h-[380px] w-full shrink-0 sm:h-[460px] lg:h-[560px]"
+            className="relative h-[180px] w-full shrink-0 sm:h-[320px] lg:h-[560px]"
           >
             <Image
               src={src}
@@ -152,7 +176,7 @@ export default function HeroSlider() {
               fill
               sizes="100vw"
               priority={i === 1}
-              className="object-cover"
+              className="object-cover object-left sm:object-center"
             />
           </div>
         ))}

@@ -70,11 +70,11 @@ export const categories: Category[] = [
 ];
 
 export const heroBanners: string[] = [
-  u("photo-1553062407-98eeb64c6a62", 1800),
-  u("photo-1548036328-c9fa89d128fa", 1800),
-  u("photo-1449505278894-297fdb3edbc1", 1800),
-  u("photo-1590874103328-eac38a683ce7", 1800),
-  u("photo-1584917865442-de89df76afd3", 1800),
+  "/hero/banner-shoes.jpg",
+  "/hero/banner-bags.jpg",
+  "/hero/banner-wallets.jpg",
+  "/hero/banner-watches.jpg",
+  "/hero/banner-belts.jpg",
 ];
 
 const leatherSpecs = (extra: { label: string; value: string }[] = []) => [
