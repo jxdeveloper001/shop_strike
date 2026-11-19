@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { Heart, Trash2 } from "lucide-react";
+import { Bookmark, Trash2 } from "lucide-react";
 import { formatBDT, getProduct } from "@/data/products";
 import { useStore } from "@/context/StoreContext";
 
@@ -16,13 +16,13 @@ export default function WishlistPage() {
     return (
       <div className="mx-auto max-w-2xl px-4 py-24 text-center">
         <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-cream-deep ring-1 ring-line">
-          <Heart className="h-8 w-8 text-chocolate" />
+          <Bookmark className="h-8 w-8 text-chocolate" />
         </span>
         <h1 className="mt-5 font-display text-3xl font-semibold text-chocolate">
           Your wishlist is empty
         </h1>
         <p className="mt-2 text-sm text-muted">
-          Tap the heart on any product to save it here for later.
+          Tap the bookmark on any product to save it here for later.
         </p>
         <Link
           href="/shop"

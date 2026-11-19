@@ -4,7 +4,7 @@ import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { Heart, Minus, Plus, Star } from "lucide-react";
+import { Bookmark, Minus, Plus, Star } from "lucide-react";
 import { formatBDT, getProduct, relatedProducts } from "@/data/products";
 import { useStore } from "@/context/StoreContext";
 import ProductCard from "@/components/ProductCard";
@@ -277,7 +277,7 @@ export default function ProductDetail({ id }: { id: string }) {
               aria-pressed={saved}
               className="rounded-full p-3.5 ring-1 ring-line transition hover:bg-cream"
             >
-              <Heart
+              <Bookmark
                 className={`h-5 w-5 ${saved ? "fill-[#A33327] text-[#A33327]" : "text-chocolate"}`}
               />
             </button>

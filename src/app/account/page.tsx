@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import {
-  Heart,
+  Bookmark,
   LogIn,
   LogOut,
   Minus,
@@ -23,7 +23,7 @@ type Tab = "profile" | "wishlist" | "cart" | "orders" | "settings";
 
 const TABS: { key: Tab; label: string; icon: typeof User }[] = [
   { key: "profile", label: "Profile", icon: User },
-  { key: "wishlist", label: "Wishlist", icon: Heart },
+  { key: "wishlist", label: "Wishlist", icon: Bookmark },
   { key: "cart", label: "Cart", icon: ShoppingBag },
   { key: "orders", label: "Orders", icon: Package },
   { key: "settings", label: "Settings", icon: Settings },
@@ -359,7 +359,7 @@ export default function AccountPage() {
           {tab === "wishlist" && (
             <section className="rounded-3xl bg-white p-6 ring-1 ring-line sm:p-8">
               <h2 className="flex items-center gap-2 font-display text-2xl font-semibold text-chocolate">
-                <Heart className="h-5 w-5" />
+                <Bookmark className="h-5 w-5" />
                 My Wishlist
                 <span className="text-base font-normal text-muted">({savedItems.length})</span>
               </h2>
@@ -415,7 +415,7 @@ export default function AccountPage() {
                         aria-label={`Remove ${p.name} from wishlist`}
                         className="shrink-0 rounded-full p-2 text-muted transition hover:bg-white hover:text-[#A33327]"
                       >
-                        <Heart className="h-4 w-4 fill-[#A33327] text-[#A33327]" />
+                        <Bookmark className="h-4 w-4 fill-[#A33327] text-[#A33327]" />
                       </button>
                     </li>
                   ))}
