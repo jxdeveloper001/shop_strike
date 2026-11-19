@@ -453,7 +453,7 @@ export default function CartPage() {
   if (orderNo && report) {
     const previousOrders = orders.filter((o) => o.orderNo !== report.orderNo);
     return (
-      <div className="mx-auto max-w-2xl px-4 pt-10 pb-12 sm:px-6">
+      <div className="mx-auto max-w-2xl px-4 pt-10 pb-[150px] sm:px-6">
         <AnimatePresence>
           {showThanks && (
             <motion.div
@@ -507,7 +507,7 @@ export default function CartPage() {
 
   if (cart.length === 0) {
     return (
-      <div className="mx-auto max-w-2xl px-4 pt-10 pb-12 sm:px-6">
+      <div className="mx-auto max-w-2xl px-4 pt-10 pb-[150px] sm:px-6">
         <div className="py-14 text-center">
           <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-cream-deep ring-1 ring-line">
             <ShoppingBag className="h-8 w-8 text-chocolate" />
@@ -542,7 +542,7 @@ export default function CartPage() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 pt-10 pb-12 sm:px-6">
+    <div className="mx-auto max-w-7xl px-4 pt-10 pb-[150px] sm:px-6">
       <h1 className="font-display text-3xl font-semibold text-chocolate sm:text-4xl">
         Shopping Cart
       </h1>

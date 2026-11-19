@@ -23,7 +23,7 @@ export default async function CategoryPage({
       : products.filter((p) => p.category === slug);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 pt-10 pb-12 sm:px-6">
+    <div className="mx-auto max-w-7xl px-4 pt-10 pb-[150px] sm:px-6">
       <div className="relative overflow-hidden rounded-3xl">
         <div className="relative h-[220px] sm:h-[280px]">
           <Image

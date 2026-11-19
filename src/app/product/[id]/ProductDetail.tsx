@@ -96,7 +96,7 @@ export default function ProductDetail({ id }: { id: string }) {
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 pt-6 pb-12 sm:px-6">
+    <div className="mx-auto max-w-7xl px-4 pt-6 pb-[150px] sm:px-6">
       <nav className="mb-4 text-sm text-muted" aria-label="Breadcrumb">
         <Link href="/" className="hover:text-chocolate">
           Home
@@ -302,7 +302,7 @@ export default function ProductDetail({ id }: { id: string }) {
         </div>
       </div>
 
-      <section className="mt-12">
+      <section className="mt-[150px]">
         <h2 className="font-display text-2xl font-semibold text-chocolate sm:text-3xl">
           You May Also Like
         </h2>
