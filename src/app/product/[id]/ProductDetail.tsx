@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -18,6 +18,42 @@ export default function ProductDetail({ id }: { id: string }) {
   const [color, setColor] = useState<string | undefined>(product?.colors[0]?.name);
   const [size, setSize] = useState<string | undefined>(product?.sizes[0]);
   const [qty, setQty] = useState(1);
+
+  // Zoom: hover to zoom on desktop, double-tap to zoom on phone.
+  const [zoomed, setZoomed] = useState(false);
+  const [origin, setOrigin] = useState({ x: 50, y: 50 });
+  const imageWrapRef = useRef<HTMLDivElement>(null);
+
+  // Gallery = the product's images, plus any colour-variant image not
+  // already listed, so every colour can be shown.
+  const galleryImages = useMemo(() => {
+    if (!product) return [];
+    const list = [...product.images];
+    for (const src of Object.values(product.colorImages ?? {})) {
+      if (!list.includes(src)) list.push(src);
+    }
+    return list;
+  }, [product]);
+
+  const updateOriginFromPoint = (clientX: number, clientY: number) => {
+    const el = imageWrapRef.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    setOrigin({
+      x: Math.min(100, Math.max(0, ((clientX - r.left) / r.width) * 100)),
+      y: Math.min(100, Math.max(0, ((clientY - r.top) / r.height) * 100)),
+    });
+  };
+
+  const handleColor = (c: { name: string; hex: string }) => {
+    setColor(c.name);
+    const src = product?.colorImages?.[c.name];
+    if (src) {
+      const i = galleryImages.indexOf(src);
+      if (i >= 0) setImageIdx(i);
+    }
+    setZoomed(false);
+  };
 
   if (!product) {
     return (
@@ -58,7 +94,7 @@ export default function ProductDetail({ id }: { id: string }) {
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+    <div className="mx-auto max-w-7xl px-4 pt-6 pb-4 sm:px-6">
       <nav className="mb-4 text-sm text-muted" aria-label="Breadcrumb">
         <Link href="/" className="hover:text-chocolate">
           Home
@@ -73,23 +109,51 @@ export default function ProductDetail({ id }: { id: string }) {
 
       <div className="grid gap-6 lg:grid-cols-2 lg:gap-8">
         <div>
-          <div className="relative aspect-square overflow-hidden rounded-3xl bg-cream-deep ring-1 ring-line">
+          <div
+            ref={imageWrapRef}
+            onPointerEnter={(e) => {
+              if (e.pointerType === "mouse") setZoomed(true);
+            }}
+            onPointerLeave={(e) => {
+              if (e.pointerType === "mouse") setZoomed(false);
+            }}
+            onPointerMove={(e) => {
+              if (e.pointerType === "mouse") updateOriginFromPoint(e.clientX, e.clientY);
+            }}
+            onDoubleClick={() => setZoomed((z) => !z)}
+            onTouchMove={(e) => {
+              if (!zoomed) return;
+              const t = e.touches[0];
+              if (t) updateOriginFromPoint(t.clientX, t.clientY);
+            }}
+            className={`relative aspect-square touch-manipulation overflow-hidden rounded-3xl bg-cream-deep ring-1 ring-line select-none ${
+              zoomed ? "touch-none cursor-zoom-out" : "cursor-zoom-in"
+            }`}
+          >
             <Image
-              src={product.images[imageIdx]}
+              src={galleryImages[imageIdx]}
               alt={product.name}
               fill
               sizes="(max-width: 1024px) 100vw, 50vw"
-              className="object-cover"
+              className="object-cover transition-transform duration-200 ease-out will-change-transform"
+              style={{
+                transform: zoomed ? "scale(2)" : "scale(1)",
+                transformOrigin: `${origin.x}% ${origin.y}%`,
+              }}
               priority
+              draggable={false}
             />
             {product.badge && (
               <span className="absolute top-4 left-4 rounded-full bg-chocolate px-3 py-1 text-xs font-semibold text-white">
                 {product.badge}
               </span>
             )}
+            <span className="absolute bottom-3 left-3 rounded-full bg-black/55 px-3 py-1 text-[11px] font-medium text-white sm:hidden">
+              {zoomed ? "Double-tap to close" : "Double-tap to zoom"}
+            </span>
           </div>
           <div className="mt-2.5 flex gap-3">
-            {product.images.map((src, i) => (
+            {galleryImages.map((src, i) => (
               <button
                 key={src}
                 type="button"
@@ -152,7 +216,7 @@ export default function ProductDetail({ id }: { id: string }) {
                 <button
                   key={c.name}
                   type="button"
-                  onClick={() => setColor(c.name)}
+                  onClick={() => handleColor(c)}
                   aria-label={`Colour ${c.name}`}
                   aria-pressed={color === c.name}
                   className={`h-9 w-9 rounded-full ring-2 ring-offset-2 transition ${
@@ -264,7 +328,7 @@ export default function ProductDetail({ id }: { id: string }) {
         </div>
       </div>
 
-      <section className="mt-12">
+      <section className="mt-10">
         <h2 className="font-display text-2xl font-semibold text-chocolate sm:text-3xl">
           You May Also Like
         </h2>

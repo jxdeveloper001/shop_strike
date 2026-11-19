@@ -42,7 +42,7 @@ export default function HomePage() {
       <HeroSlider />
       <CategoryGrid />
 
-      <section className="mx-auto max-w-7xl px-4 pt-12 sm:px-6">
+      <section className="mx-auto max-w-7xl px-4 pt-10 sm:px-6">
         <Reveal>
           <SectionHeading
             title="Featured Products"
@@ -57,7 +57,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 pt-12 sm:px-6">
+      <section className="mx-auto max-w-7xl px-4 pt-10 sm:px-6">
         <Reveal>
           <SectionHeading
             title="Best Sellers"
@@ -72,7 +72,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 pt-12 sm:px-6">
+      <section className="mx-auto max-w-7xl px-4 pt-10 pb-4 sm:px-6">
         <Reveal>
           <SectionHeading
             title="New Arrivals"

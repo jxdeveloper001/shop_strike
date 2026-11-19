@@ -4,7 +4,7 @@ import { categories } from "@/data/products";
 
 export default function CategoryGrid() {
   return (
-    <section className="mx-auto max-w-7xl px-4 pt-8 pb-2 sm:px-6 sm:pt-10">
+    <section className="mx-auto max-w-7xl px-4 pt-10 pb-0 sm:px-6">
       <div className="mb-5 text-center sm:mb-6">
         <h2 className="font-display text-2xl font-semibold text-chocolate sm:text-3xl">
           Shop by Category
@@ -14,7 +14,7 @@ export default function CategoryGrid() {
       <div className="grid grid-cols-3 gap-x-3 gap-y-4 sm:grid-cols-6 sm:gap-x-4 sm:gap-y-6">
         {categories.map((c) => (
           <Link key={c.slug} href={`/category/${c.slug}`} className="group text-center">
-            <span className="mx-auto block aspect-square w-full max-w-[84px] overflow-hidden rounded-full ring-1 ring-line transition duration-300 group-hover:ring-2 group-hover:ring-tan sm:max-w-[150px]">
+            <span className="mx-auto block aspect-square w-full max-w-[72px] overflow-hidden rounded-full ring-1 ring-line transition duration-300 group-hover:ring-2 group-hover:ring-tan sm:max-w-[150px]">
               <Image
                 src={c.image}
                 alt={c.name}

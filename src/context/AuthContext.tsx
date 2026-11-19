@@ -55,6 +55,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<ShopUser | null>(null);
   const [loginModalOpen, setLoginModalOpen] = useState(false);
   const supabaseListenerRef = useRef<{ unsubscribe: () => void } | null>(null);
+  // True while the open modal owns a history entry (see open/close below).
+  const modalPushedRef = useRef(false);
 
   const supabaseConfigured = isSupabaseConfigured();
 
@@ -120,8 +122,44 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const openLoginModal = useCallback(() => setLoginModalOpen(true), []);
-  const closeLoginModal = useCallback(() => setLoginModalOpen(false), []);
+  const openLoginModal = useCallback(() => {
+    setLoginModalOpen(true);
+    // Own a history entry so the browser/phone back button closes the
+    // popup instead of leaving the page.
+    if (!modalPushedRef.current) {
+      try {
+        window.history.pushState({ shopStrikeLoginModal: true }, "");
+        modalPushedRef.current = true;
+      } catch {
+        /* history unavailable */
+      }
+    }
+  }, []);
+
+  const closeLoginModal = useCallback(() => {
+    setLoginModalOpen(false);
+    // Give back the entry we pushed, so a later back press goes to the
+    // real previous page. The popstate this fires is a no-op (ref cleared).
+    if (modalPushedRef.current) {
+      modalPushedRef.current = false;
+      try {
+        window.history.back();
+      } catch {
+        /* history unavailable */
+      }
+    }
+  }, []);
+
+  // Back button while the popup is open: close the popup, stay on the page.
+  useEffect(() => {
+    const onPopState = () => {
+      if (!modalPushedRef.current) return;
+      modalPushedRef.current = false;
+      setLoginModalOpen(false);
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
 
   return (
     <AuthContext.Provider
