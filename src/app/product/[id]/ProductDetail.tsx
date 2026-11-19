@@ -4,7 +4,7 @@ import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { Heart, Minus, Plus, RotateCcw, ShieldCheck, Star, Truck } from "lucide-react";
+import { Heart, Minus, Plus, Star } from "lucide-react";
 import { formatBDT, getProduct, relatedProducts } from "@/data/products";
 import { useStore } from "@/context/StoreContext";
 import ProductCard from "@/components/ProductCard";
@@ -250,7 +250,7 @@ export default function ProductDetail({ id }: { id: string }) {
             </div>
           )}
 
-          <div className="mt-5 flex flex-wrap items-center gap-3">
+          <div className="mt-5 flex items-center justify-between gap-3">
             <div className="flex items-center rounded-full bg-white ring-1 ring-line">
               <button
                 type="button"
@@ -272,13 +272,6 @@ export default function ProductDetail({ id }: { id: string }) {
             </div>
             <button
               type="button"
-              onClick={handleAddToCart}
-              className="flex-1 rounded-full bg-chocolate px-6 py-3 text-sm font-semibold text-white transition hover:bg-cocoa active:scale-[0.98]"
-            >
-              Add to Cart
-            </button>
-            <button
-              type="button"
               onClick={handleWishlist}
               aria-label={saved ? "Remove from wishlist" : "Save to wishlist"}
               aria-pressed={saved}
@@ -291,37 +284,19 @@ export default function ProductDetail({ id }: { id: string }) {
           </div>
           <button
             type="button"
+            onClick={handleAddToCart}
+            className="mt-2.5 w-full rounded-full bg-chocolate px-6 py-3 text-sm font-semibold text-white transition hover:bg-cocoa active:scale-[0.98]"
+          >
+            Add to Cart
+          </button>
+          <button
+            type="button"
             onClick={handleBuyNow}
-            className="mt-2.5 block px-10 py-3 mx-auto rounded-full bg-tan text-sm font-semibold text-chocolate transition hover:bg-gold"
+            className="mt-2.5 w-full rounded-full bg-tan px-6 py-3 text-sm font-semibold text-chocolate transition hover:bg-gold"
           >
             Buy Now
           </button>
 
-          <div className="mt-5 space-y-2 rounded-2xl bg-cream-deep p-3.5 text-sm ring-1 ring-line">
-            <p className="flex items-center gap-2 text-ink/80">
-              <Truck className="h-4 w-4 text-chocolate" /> Free delivery on orders over ৳3,000
-            </p>
-            <p className="flex items-center gap-2 text-ink/80">
-              <ShieldCheck className="h-4 w-4 text-chocolate" /> Cash on delivery available
-            </p>
-            <p className="flex items-center gap-2 text-ink/80">
-              <RotateCcw className="h-4 w-4 text-chocolate" /> Easy returns within 30 days
-            </p>
-          </div>
-
-          <div className="mt-6">
-            <h2 className="text-sm font-semibold tracking-wide text-chocolate uppercase">
-              Specifications
-            </h2>
-            <dl className="mt-3 divide-y divide-line rounded-2xl bg-white ring-1 ring-line">
-              {product.specs.map((s) => (
-                <div key={s.label} className="flex gap-4 px-4 py-2.5 text-sm">
-                  <dt className="w-32 shrink-0 font-medium text-muted">{s.label}</dt>
-                  <dd className="text-ink">{s.value}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
         </div>
       </div>
 
