@@ -4,7 +4,7 @@ import { categories } from "@/data/products";
 
 export default function CategoryGrid() {
   return (
-    <section className="mx-auto max-w-7xl px-4 pt-10 pb-0 sm:px-6">
+    <section className="mx-auto max-w-7xl px-4 pt-12 pb-0 sm:px-6">
       <div className="mb-5 text-center sm:mb-6">
         <h2 className="font-display text-2xl font-semibold text-chocolate sm:text-3xl">
           Shop by Category

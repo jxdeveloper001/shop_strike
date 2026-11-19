@@ -4,9 +4,9 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
-import { CheckCircle2, Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
+import { CheckCircle2, MapPin, Minus, Package, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import { formatBDT, getProduct } from "@/data/products";
-import { useStore } from "@/context/StoreContext";
+import { useStore, type LocalOrder } from "@/context/StoreContext";
 import { useAuth } from "@/context/AuthContext";
 
 const FREE_DELIVERY_OVER = 3000;
@@ -29,6 +29,7 @@ export default function CartPage() {
   const { user } = useAuth();
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [orderNo, setOrderNo] = useState<string | null>(null);
+  const [placedOrder, setPlacedOrder] = useState<LocalOrder | null>(null);
   const [serverOrder, setServerOrder] = useState(false);
   const [form, setForm] = useState({ name: "", phone: "", address: "" });
   const [formError, setFormError] = useState("");
@@ -275,7 +276,7 @@ export default function CartPage() {
       } | null;
 
       if (res.ok && data?.orderNumber) {
-        recordOrder({
+        const order: LocalOrder = {
           orderNo: data.orderNumber,
           serverOrderId: data.orderId ?? null,
           date: new Date().toISOString(),
@@ -285,9 +286,11 @@ export default function CartPage() {
           phone: form.phone.trim(),
           address: form.address.trim(),
           phoneVerified: data.phoneVerified === true,
-        });
+        };
+        recordOrder(order);
+        setPlacedOrder(order);
         saveDetailsForNextTime();
-        setOrderNo(data.orderNumber);
+        setOrderNo(order.orderNo);
         setServerOrder(true);
         clearCart();
         setCheckoutOpen(false);
@@ -307,7 +310,7 @@ export default function CartPage() {
     }
 
     const no = `SS-${Math.floor(10000 + Math.random() * 90000)}`;
-    recordOrder({
+    const order: LocalOrder = {
       orderNo: no,
       serverOrderId: null,
       date: new Date().toISOString(),
@@ -317,34 +320,158 @@ export default function CartPage() {
       phone: form.phone.trim(),
       address: form.address.trim(),
       phoneVerified: false,
-    });
+    };
+    recordOrder(order);
+    setPlacedOrder(order);
     saveDetailsForNextTime();
-    setOrderNo(no);
+    setOrderNo(order.orderNo);
     setServerOrder(false);
     clearCart();
     setCheckoutOpen(false);
     setPlacing(false);
   };
 
-  if (orderNo) {
+  const report = placedOrder ?? orders.find((o) => o.orderNo === orderNo) ?? null;
+  if (orderNo && report) {
+    const subtotal = report.items.reduce((s, i) => s + i.price * i.qty, 0);
+    const deliveryFee = Math.max(0, report.total - subtotal);
+    const placedDate = new Date(report.date);
+    const dateLabel = placedDate.toLocaleDateString("en-GB", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    });
+    const timeLabel = placedDate.toLocaleTimeString("en-GB", {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+    const itemCount = report.items.reduce((s, i) => s + i.qty, 0);
     return (
-      <div className="mx-auto max-w-2xl px-4 py-24 text-center">
-        <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#E8F5E9]">
-          <CheckCircle2 className="h-8 w-8 text-[#2E7D32]" />
-        </span>
-        <h1 className="mt-5 font-display text-3xl font-semibold text-chocolate">
-          Order placed — thank you!
-        </h1>
-        <p className="mt-2 text-sm text-muted">
-          Your order number is <strong className="text-chocolate">{orderNo}</strong>. Pay
-          cash on delivery
-          {serverOrder
-            ? " — we will call you to confirm shortly."
-            : " — this order is saved on this device. The shop's order system isn't connected yet, so it hasn't been sent to the shop."}
-        </p>
+      <div className="mx-auto max-w-2xl px-4 pt-10 pb-12 sm:px-6">
+        <div className="text-center">
+          <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#E8F5E9]">
+            <CheckCircle2 className="h-8 w-8 text-[#2E7D32]" />
+          </span>
+          <h1 className="mt-5 font-display text-3xl font-semibold text-chocolate">
+            Thank you, {report.name.split(" ")[0]}!
+          </h1>
+          <p className="mt-2 text-sm text-muted">
+            Your order has been placed.
+            {serverOrder ? " We will call you to confirm shortly." : ""}
+          </p>
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+            <span className="rounded-full bg-cream-deep px-3 py-1 text-xs font-semibold text-chocolate ring-1 ring-line">
+              Order {report.orderNo}
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FEF3C7] px-3 py-1 text-xs font-semibold text-[#92400E] ring-1 ring-[#FDE68A]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#D97706]" />
+              Pending
+            </span>
+            <span className="rounded-full bg-cream-deep px-3 py-1 text-xs font-semibold text-chocolate ring-1 ring-line">
+              Cash on Delivery
+            </span>
+          </div>
+          <p className="mt-3 text-xs text-muted">
+            Placed on {dateLabel} at {timeLabel}
+          </p>
+        </div>
+
+        <section className="mt-8 rounded-3xl bg-white p-6 ring-1 ring-line">
+          <h2 className="flex items-center gap-2 font-display text-lg font-semibold text-chocolate">
+            <MapPin className="h-5 w-5" /> Delivery Details
+          </h2>
+          <dl className="mt-4 space-y-3 text-sm">
+            <div className="flex gap-3">
+              <dt className="w-20 shrink-0 font-medium text-muted">Name</dt>
+              <dd className="font-semibold text-ink">{report.name}</dd>
+            </div>
+            <div className="flex gap-3">
+              <dt className="w-20 shrink-0 font-medium text-muted">Phone</dt>
+              <dd className="text-ink">{report.phone}</dd>
+            </div>
+            <div className="flex gap-3">
+              <dt className="w-20 shrink-0 font-medium text-muted">Address</dt>
+              <dd className="text-ink">{report.address}</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section className="mt-5 rounded-3xl bg-white p-6 ring-1 ring-line">
+          <h2 className="flex items-center gap-2 font-display text-lg font-semibold text-chocolate">
+            <Package className="h-5 w-5" /> Your Items ({itemCount})
+          </h2>
+          <ul className="mt-4 divide-y divide-line">
+            {report.items.map((item) => {
+              const product = getProduct(item.id);
+              return (
+                <li
+                  key={`${item.id}-${item.color}-${item.size}`}
+                  className="flex gap-4 py-4 first:pt-0 last:pb-0"
+                >
+                  <div className="relative h-20 w-16 shrink-0 overflow-hidden rounded-xl bg-cream-deep">
+                    {product && (
+                      <Image
+                        src={product.images[0]}
+                        alt={item.name}
+                        fill
+                        sizes="64px"
+                        className="object-cover"
+                      />
+                    )}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="font-semibold text-ink">{item.name}</p>
+                    <p className="mt-0.5 text-xs text-muted">
+                      {[item.color, item.size].filter(Boolean).join(" · ")}
+                    </p>
+                    <p className="mt-1 text-xs text-muted">
+                      {item.qty} × {formatBDT(item.price)}
+                    </p>
+                  </div>
+                  <span className="shrink-0 font-bold text-chocolate">
+                    {formatBDT(item.price * item.qty)}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+
+        <section className="mt-5 rounded-3xl bg-white p-6 ring-1 ring-line">
+          <h2 className="font-display text-lg font-semibold text-chocolate">
+            Payment Summary
+          </h2>
+          <dl className="mt-4 space-y-2.5 text-sm">
+            <div className="flex justify-between">
+              <dt className="text-muted">Subtotal</dt>
+              <dd className="font-medium">{formatBDT(subtotal)}</dd>
+            </div>
+            <div className="flex justify-between">
+              <dt className="text-muted">Delivery</dt>
+              <dd className="font-medium">
+                {deliveryFee === 0 ? "Free" : formatBDT(deliveryFee)}
+              </dd>
+            </div>
+            <div className="flex justify-between border-t border-line pt-3 text-base font-bold text-chocolate">
+              <dt>Total</dt>
+              <dd>{formatBDT(report.total)}</dd>
+            </div>
+            <p className="pt-1 text-xs text-muted">
+              Payment method: Cash on delivery — no payment is taken online.
+            </p>
+          </dl>
+        </section>
+
+        {!serverOrder && (
+          <p className="mt-5 rounded-2xl bg-[#FFF8E1] px-4 py-3 text-center text-xs leading-relaxed text-[#7A5A12] ring-1 ring-[#F0D9A0]">
+            This order is saved on this device. The shop&apos;s order system
+            isn&apos;t connected yet, so it hasn&apos;t been sent to the shop.
+          </p>
+        )}
+
         <Link
           href="/shop"
-          className="mt-6 inline-block rounded-full bg-chocolate px-6 py-3 text-sm font-semibold text-white transition hover:bg-cocoa"
+          className="mt-8 block w-full rounded-full bg-chocolate py-3.5 text-center text-sm font-semibold text-white transition hover:bg-cocoa"
         >
           Continue Shopping
         </Link>
@@ -375,7 +502,7 @@ export default function CartPage() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-7xl px-4 pt-10 pb-12 sm:px-6">
       <h1 className="font-display text-3xl font-semibold text-chocolate sm:text-4xl">
         Shopping Cart
       </h1>

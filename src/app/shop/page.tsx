@@ -60,7 +60,7 @@ function ShopContent() {
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 pt-10 pb-4 sm:px-6">
+    <div className="mx-auto max-w-7xl px-4 pt-10 pb-12 sm:px-6">
       <h1 className="font-display text-3xl font-semibold text-chocolate sm:text-4xl">
         {q
           ? `Results for “${q}”`
