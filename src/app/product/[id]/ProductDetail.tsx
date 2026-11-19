@@ -77,16 +77,18 @@ export default function ProductDetail({ id }: { id: string }) {
   const saved = isWishlisted(product.id);
   const related = relatedProducts(product, 5);
 
-  // Guests shop without an account: cart, Buy Now and Wishlist work
-  // for everyone, signed in or not — no login prompt here.
+  // Sign-in required for cart, Buy Now and Wishlist: addToCart
+  // returns false for a guest (and opens the Google sign-in popup),
+  // so Buy Now must not navigate in that case.
   const handleAddToCart = () => {
     addToCart(product.id, qty, color, size);
   };
 
   const handleBuyNow = () => {
-    addToCart(product.id, qty, color, size);
-    showToast("Added to cart — heading to checkout");
-    router.push("/cart");
+    if (addToCart(product.id, qty, color, size)) {
+      showToast("Added to cart — heading to checkout");
+      router.push("/cart");
+    }
   };
 
   const handleWishlist = () => {

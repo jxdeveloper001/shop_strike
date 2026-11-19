@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { X } from "lucide-react";
 import { Icon } from "@iconify/react";
 import { useStore } from "@/context/StoreContext";
 import { useAuth } from "@/context/AuthContext";
@@ -54,6 +55,16 @@ export default function Header() {
     return () => {
       document.removeEventListener("mousedown", onOutside);
       document.removeEventListener("touchstart", onOutside);
+    };
+  }, [mobileOpen]);
+
+  // Mobile drawer: lock the page scroll while it is open.
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
     };
   }, [mobileOpen]);
 
@@ -235,45 +246,62 @@ export default function Header() {
           </div>
         </div>
 
-        {/* Mobile (hamburger) menu — slides open with a smooth
-            grid-rows + fade animation; tapping outside the header
-            closes it (see the outside-tap effect above). */}
-        <div
-          className={`grid transition-[grid-template-rows] duration-300 ease-in-out lg:hidden ${
-            mobileOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
-          }`}
-        >
-          <nav
-            className={`overflow-hidden bg-cream ${
-              mobileOpen ? "border-t border-line" : ""
-            }`}
-            aria-label="Mobile categories"
-            aria-hidden={!mobileOpen || undefined}
-            inert={!mobileOpen}
-          >
-            <ul
-              className={`px-4 py-2 transition-opacity duration-300 ${
-                mobileOpen ? "opacity-100" : "opacity-0"
-              }`}
-            >
-              {NAV_LINKS.map((l) => (
-                <li key={l.label}>
-                  <Link
-                    href={l.href}
-                    onClick={() => setMobileOpen(false)}
-                    tabIndex={mobileOpen ? undefined : -1}
-                    className={`block rounded-xl px-3 py-3 text-sm font-medium transition hover:bg-cream-deep ${
-                      l.label === "Offer" ? "text-[#A33327]" : "text-ink"
-                    }`}
-                  >
-                    {l.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        </div>
       </div>
+
+      {/* Mobile (hamburger) menu — a left side drawer over the page.
+          It slides in from the left with the same 300ms shutter
+          easing, takes a bit less than half the screen, and never
+          pushes the page layout down. Tapping anywhere else (the
+          backdrop), the X, or a link closes it. */}
+      <div
+        aria-hidden="true"
+        onClick={() => setMobileOpen(false)}
+        className={`fixed inset-0 z-50 bg-black/50 transition-opacity duration-300 ease-in-out lg:hidden ${
+          mobileOpen ? "opacity-100" : "pointer-events-none opacity-0"
+        }`}
+      />
+      <nav
+        className={`fixed inset-y-0 left-0 z-50 flex w-[45%] max-w-[300px] flex-col bg-cream shadow-2xl transition-transform duration-300 ease-in-out lg:hidden ${
+          mobileOpen ? "translate-x-0" : "-translate-x-full"
+        }`}
+        aria-label="Mobile categories"
+        aria-hidden={!mobileOpen || undefined}
+        inert={!mobileOpen}
+      >
+        <div className="flex items-center justify-between border-b border-line px-4 py-3">
+          <Image
+            src="/logo.png"
+            alt="Shop Strike"
+            width={120}
+            height={47}
+            className="h-8 w-auto"
+          />
+          <button
+            type="button"
+            onClick={() => setMobileOpen(false)}
+            aria-label="Close menu"
+            className="rounded-full p-2 text-chocolate transition hover:bg-cream-deep"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+        <ul className="px-3 py-2">
+          {NAV_LINKS.map((l) => (
+            <li key={l.label}>
+              <Link
+                href={l.href}
+                onClick={() => setMobileOpen(false)}
+                tabIndex={mobileOpen ? undefined : -1}
+                className={`block rounded-xl px-3 py-3 text-sm font-medium transition hover:bg-cream-deep ${
+                  l.label === "Offer" ? "text-[#A33327]" : "text-ink"
+                }`}
+              >
+                {l.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
 
       <MobileSearchOverlay
         open={mobileSearchOpen}

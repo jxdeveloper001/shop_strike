@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
-import { CheckCircle2, MapPin, Minus, Package, Plus, ShoppingBag, Trash2, X } from "lucide-react";
+import { CheckCircle2, Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import { formatBDT, getProduct } from "@/data/products";
 import { useStore, type LocalOrder } from "@/context/StoreContext";
 import { useAuth } from "@/context/AuthContext";
@@ -24,13 +24,116 @@ function newIdempotencyKey(): string {
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
 }
 
+/**
+ * One order as ONE compact container: order number + Pending + COD,
+ * the items, who it goes to, and the totals — everything in a single
+ * card so the report stays short vertically. Used for the fresh order
+ * and for every past order in the history, so they all look the same.
+ */
+function OrderCard({ order }: { order: LocalOrder }) {
+  const subtotal = order.items.reduce((s, i) => s + i.price * i.qty, 0);
+  const deliveryFee = Math.max(0, order.total - subtotal);
+  const itemCount = order.items.reduce((s, i) => s + i.qty, 0);
+  const placedDate = new Date(order.date);
+  const dateLabel = placedDate.toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+  const timeLabel = placedDate.toLocaleTimeString("en-GB", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+  return (
+    <section className="rounded-3xl bg-white p-4 ring-1 ring-line sm:p-5">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-sm font-bold text-chocolate">Order {order.orderNo}</span>
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FEF3C7] px-2.5 py-0.5 text-[11px] font-semibold text-[#92400E] ring-1 ring-[#FDE68A]">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#D97706]" />
+          Pending
+        </span>
+        <span className="rounded-full bg-cream-deep px-2.5 py-0.5 text-[11px] font-semibold text-chocolate ring-1 ring-line">
+          Cash on Delivery
+        </span>
+        <span className="ml-auto text-xs text-muted">
+          {dateLabel} · {timeLabel}
+        </span>
+      </div>
+      <p className="mt-2 text-xs text-muted">{itemCount} item(s)</p>
+      <ul className="mt-2 divide-y divide-line">
+        {order.items.map((item) => {
+          const product = getProduct(item.id);
+          return (
+            <li
+              key={`${item.id}-${item.color}-${item.size}`}
+              className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0"
+            >
+              <div className="relative h-12 w-10 shrink-0 overflow-hidden rounded-lg bg-cream-deep">
+                {product && (
+                  <Image
+                    src={product.images[0]}
+                    alt={item.name}
+                    fill
+                    sizes="40px"
+                    className="object-cover"
+                  />
+                )}
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-semibold text-ink">{item.name}</p>
+                <p className="text-xs text-muted">
+                  {[item.color, item.size].filter(Boolean).join(" · ")}
+                  {[item.color, item.size].filter(Boolean).length > 0 ? " · " : ""}
+                  {item.qty} × {formatBDT(item.price)}
+                </p>
+              </div>
+              <span className="shrink-0 text-sm font-bold text-chocolate">
+                {formatBDT(item.price * item.qty)}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+      <div className="mt-2 space-y-1.5 border-t border-line pt-3 text-sm">
+        <div className="flex items-baseline justify-between gap-3">
+          <span className="shrink-0 text-muted">Deliver to</span>
+          <span className="text-right font-medium text-ink">
+            {order.name} · {order.phone}
+          </span>
+        </div>
+        <p className="text-right text-muted">{order.address}</p>
+        <div className="flex justify-between">
+          <span className="text-muted">Subtotal</span>
+          <span className="font-medium">{formatBDT(subtotal)}</span>
+        </div>
+        <div className="flex justify-between">
+          <span className="text-muted">Delivery</span>
+          <span className="font-medium">
+            {deliveryFee === 0 ? "Free" : formatBDT(deliveryFee)}
+          </span>
+        </div>
+        <div className="flex justify-between border-t border-line pt-2 text-base font-bold text-chocolate">
+          <span>Total</span>
+          <span>{formatBDT(order.total)}</span>
+        </div>
+        <p className="text-xs text-muted">
+          Cash on delivery — no payment is taken online.
+        </p>
+      </div>
+    </section>
+  );
+}
+
 export default function CartPage() {
   const { cart, setQty, removeFromCart, cartSubtotal, clearCart, showToast, guestId, orders, recordOrder } = useStore();
-  const { user } = useAuth();
+  const { user, openLoginModal } = useAuth();
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [orderNo, setOrderNo] = useState<string | null>(null);
   const [placedOrder, setPlacedOrder] = useState<LocalOrder | null>(null);
   const [serverOrder, setServerOrder] = useState(false);
+  // The "Thank you, {name}!" popup: shows for 5 seconds after the
+  // order is confirmed, then disappears — it is not permanent.
+  const [showThanks, setShowThanks] = useState(false);
   const [form, setForm] = useState({ name: "", phone: "", address: "" });
   const [formError, setFormError] = useState("");
   const [placing, setPlacing] = useState(false);
@@ -47,6 +150,13 @@ export default function CartPage() {
 
   const delivery = cartSubtotal >= FREE_DELIVERY_OVER || cartSubtotal === 0 ? 0 : DELIVERY_FEE;
   const total = cartSubtotal + delivery;
+
+  // The thank-you popup lives for 5 seconds, then goes away on its own.
+  useEffect(() => {
+    if (!showThanks) return;
+    const t = setTimeout(() => setShowThanks(false), 5000);
+    return () => clearTimeout(t);
+  }, [showThanks]);
 
   const lines = useMemo(
     () =>
@@ -220,6 +330,12 @@ export default function CartPage() {
 
   const placeOrder = async () => {
     if (placing) return;
+    // Sign-in required: a guest cannot place an order — the Google
+    // sign-in popup opens instead (same as the profile icon).
+    if (!user) {
+      openLoginModal();
+      return;
+    }
     if (!form.name.trim() || !form.phone.trim() || !form.address.trim()) {
       setFormError("Please fill in your name, phone and delivery address.");
       return;
@@ -292,6 +408,7 @@ export default function CartPage() {
         saveDetailsForNextTime();
         setOrderNo(order.orderNo);
         setServerOrder(true);
+        setShowThanks(true);
         clearCart();
         setCheckoutOpen(false);
         setPlacing(false);
@@ -326,6 +443,7 @@ export default function CartPage() {
     saveDetailsForNextTime();
     setOrderNo(order.orderNo);
     setServerOrder(false);
+    setShowThanks(true);
     clearCart();
     setCheckoutOpen(false);
     setPlacing(false);
@@ -333,140 +451,48 @@ export default function CartPage() {
 
   const report = placedOrder ?? orders.find((o) => o.orderNo === orderNo) ?? null;
   if (orderNo && report) {
-    const subtotal = report.items.reduce((s, i) => s + i.price * i.qty, 0);
-    const deliveryFee = Math.max(0, report.total - subtotal);
-    const placedDate = new Date(report.date);
-    const dateLabel = placedDate.toLocaleDateString("en-GB", {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-    });
-    const timeLabel = placedDate.toLocaleTimeString("en-GB", {
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-    const itemCount = report.items.reduce((s, i) => s + i.qty, 0);
+    const previousOrders = orders.filter((o) => o.orderNo !== report.orderNo);
     return (
       <div className="mx-auto max-w-2xl px-4 pt-10 pb-12 sm:px-6">
-        <div className="text-center">
-          <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#E8F5E9]">
-            <CheckCircle2 className="h-8 w-8 text-[#2E7D32]" />
-          </span>
-          <h1 className="mt-5 font-display text-3xl font-semibold text-chocolate">
-            Thank you, {report.name.split(" ")[0]}!
-          </h1>
-          <p className="mt-2 text-sm text-muted">
-            Your order has been placed.
-            {serverOrder ? " We will call you to confirm shortly." : ""}
-          </p>
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-            <span className="rounded-full bg-cream-deep px-3 py-1 text-xs font-semibold text-chocolate ring-1 ring-line">
-              Order {report.orderNo}
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FEF3C7] px-3 py-1 text-xs font-semibold text-[#92400E] ring-1 ring-[#FDE68A]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#D97706]" />
-              Pending
-            </span>
-            <span className="rounded-full bg-cream-deep px-3 py-1 text-xs font-semibold text-chocolate ring-1 ring-line">
-              Cash on Delivery
-            </span>
+        <AnimatePresence>
+          {showThanks && (
+            <motion.div
+              initial={{ opacity: 0, scale: 0.92, y: -10 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.92, y: -10 }}
+              transition={{ type: "spring", damping: 20, stiffness: 300 }}
+              className="mb-5 flex items-center gap-3 rounded-3xl bg-chocolate px-5 py-4 text-white shadow-lg shadow-chocolate/20"
+              role="status"
+            >
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/15">
+                <CheckCircle2 className="h-5 w-5" />
+              </span>
+              <span>
+                <span className="block font-display text-lg leading-tight font-semibold">
+                  Thank you, {report.name.split(" ")[0]}!
+                </span>
+                <span className="mt-0.5 block text-xs text-white/80">
+                  Your order has been placed.
+                  {serverOrder ? " We will call you to confirm shortly." : ""}
+                </span>
+              </span>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        <OrderCard order={report} />
+
+        {previousOrders.length > 0 && (
+          <div className="mt-8">
+            <h2 className="font-display text-xl font-semibold text-chocolate">
+              Your Orders
+            </h2>
+            <div className="mt-4 space-y-4">
+              {previousOrders.map((o) => (
+                <OrderCard key={o.orderNo} order={o} />
+              ))}
+            </div>
           </div>
-          <p className="mt-3 text-xs text-muted">
-            Placed on {dateLabel} at {timeLabel}
-          </p>
-        </div>
-
-        <section className="mt-8 rounded-3xl bg-white p-6 ring-1 ring-line">
-          <h2 className="flex items-center gap-2 font-display text-lg font-semibold text-chocolate">
-            <MapPin className="h-5 w-5" /> Delivery Details
-          </h2>
-          <dl className="mt-4 space-y-3 text-sm">
-            <div className="flex gap-3">
-              <dt className="w-20 shrink-0 font-medium text-muted">Name</dt>
-              <dd className="font-semibold text-ink">{report.name}</dd>
-            </div>
-            <div className="flex gap-3">
-              <dt className="w-20 shrink-0 font-medium text-muted">Phone</dt>
-              <dd className="text-ink">{report.phone}</dd>
-            </div>
-            <div className="flex gap-3">
-              <dt className="w-20 shrink-0 font-medium text-muted">Address</dt>
-              <dd className="text-ink">{report.address}</dd>
-            </div>
-          </dl>
-        </section>
-
-        <section className="mt-5 rounded-3xl bg-white p-6 ring-1 ring-line">
-          <h2 className="flex items-center gap-2 font-display text-lg font-semibold text-chocolate">
-            <Package className="h-5 w-5" /> Your Items ({itemCount})
-          </h2>
-          <ul className="mt-4 divide-y divide-line">
-            {report.items.map((item) => {
-              const product = getProduct(item.id);
-              return (
-                <li
-                  key={`${item.id}-${item.color}-${item.size}`}
-                  className="flex gap-4 py-4 first:pt-0 last:pb-0"
-                >
-                  <div className="relative h-20 w-16 shrink-0 overflow-hidden rounded-xl bg-cream-deep">
-                    {product && (
-                      <Image
-                        src={product.images[0]}
-                        alt={item.name}
-                        fill
-                        sizes="64px"
-                        className="object-cover"
-                      />
-                    )}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="font-semibold text-ink">{item.name}</p>
-                    <p className="mt-0.5 text-xs text-muted">
-                      {[item.color, item.size].filter(Boolean).join(" · ")}
-                    </p>
-                    <p className="mt-1 text-xs text-muted">
-                      {item.qty} × {formatBDT(item.price)}
-                    </p>
-                  </div>
-                  <span className="shrink-0 font-bold text-chocolate">
-                    {formatBDT(item.price * item.qty)}
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-
-        <section className="mt-5 rounded-3xl bg-white p-6 ring-1 ring-line">
-          <h2 className="font-display text-lg font-semibold text-chocolate">
-            Payment Summary
-          </h2>
-          <dl className="mt-4 space-y-2.5 text-sm">
-            <div className="flex justify-between">
-              <dt className="text-muted">Subtotal</dt>
-              <dd className="font-medium">{formatBDT(subtotal)}</dd>
-            </div>
-            <div className="flex justify-between">
-              <dt className="text-muted">Delivery</dt>
-              <dd className="font-medium">
-                {deliveryFee === 0 ? "Free" : formatBDT(deliveryFee)}
-              </dd>
-            </div>
-            <div className="flex justify-between border-t border-line pt-3 text-base font-bold text-chocolate">
-              <dt>Total</dt>
-              <dd>{formatBDT(report.total)}</dd>
-            </div>
-            <p className="pt-1 text-xs text-muted">
-              Payment method: Cash on delivery — no payment is taken online.
-            </p>
-          </dl>
-        </section>
-
-        {!serverOrder && (
-          <p className="mt-5 rounded-2xl bg-[#FFF8E1] px-4 py-3 text-center text-xs leading-relaxed text-[#7A5A12] ring-1 ring-[#F0D9A0]">
-            This order is saved on this device. The shop&apos;s order system
-            isn&apos;t connected yet, so it hasn&apos;t been sent to the shop.
-          </p>
         )}
 
         <Link
@@ -481,22 +507,36 @@ export default function CartPage() {
 
   if (cart.length === 0) {
     return (
-      <div className="mx-auto max-w-2xl px-4 py-24 text-center">
-        <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-cream-deep ring-1 ring-line">
-          <ShoppingBag className="h-8 w-8 text-chocolate" />
-        </span>
-        <h1 className="mt-5 font-display text-3xl font-semibold text-chocolate">
-          Your cart is empty
-        </h1>
-        <p className="mt-2 text-sm text-muted">
-          Beautiful leather is waiting. Browse the collection and find your piece.
-        </p>
-        <Link
-          href="/shop"
-          className="mt-6 inline-block rounded-full bg-chocolate px-6 py-3 text-sm font-semibold text-white transition hover:bg-cocoa"
-        >
-          Continue Shopping
-        </Link>
+      <div className="mx-auto max-w-2xl px-4 pt-10 pb-12 sm:px-6">
+        <div className="py-14 text-center">
+          <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-cream-deep ring-1 ring-line">
+            <ShoppingBag className="h-8 w-8 text-chocolate" />
+          </span>
+          <h1 className="mt-5 font-display text-3xl font-semibold text-chocolate">
+            Your cart is empty
+          </h1>
+          <p className="mt-2 text-sm text-muted">
+            Beautiful leather is waiting. Browse the collection and find your piece.
+          </p>
+          <Link
+            href="/shop"
+            className="mt-6 inline-block rounded-full bg-chocolate px-6 py-3 text-sm font-semibold text-white transition hover:bg-cocoa"
+          >
+            Continue Shopping
+          </Link>
+        </div>
+        {orders.length > 0 && (
+          <div className="mt-4">
+            <h2 className="font-display text-xl font-semibold text-chocolate">
+              Your Orders
+            </h2>
+            <div className="mt-4 space-y-4">
+              {orders.map((o) => (
+                <OrderCard key={o.orderNo} order={o} />
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     );
   }
@@ -594,7 +634,7 @@ export default function CartPage() {
           </dl>
           <button
             type="button"
-            onClick={() => setCheckoutOpen(true)}
+            onClick={() => (user ? setCheckoutOpen(true) : openLoginModal())}
             className="mt-5 w-full rounded-full bg-chocolate py-3.5 text-sm font-semibold text-white transition hover:bg-cocoa"
           >
             Checkout

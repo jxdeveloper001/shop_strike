@@ -38,7 +38,7 @@ type StoreContextValue = {
   wishlist: string[];
   cartCount: number;
   cartSubtotal: number;
-  addToCart: (id: string, qty?: number, color?: string, size?: string) => void;
+  addToCart: (id: string, qty?: number, color?: string, size?: string) => boolean;
   removeFromCart: (id: string, color?: string, size?: string) => void;
   setQty: (id: string, qty: number, color?: string, size?: string) => void;
   clearCart: () => void;
@@ -94,7 +94,7 @@ function newGuestId(): string {
 const cartKey = (i: CartItem) => `${i.id}|${i.color ?? ""}|${i.size ?? ""}`;
 
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const { user } = useAuth();
+  const { user, openLoginModal } = useAuth();
   const [cart, setCart] = useState<CartItem[]>([]);
   const [wishlist, setWishlist] = useState<string[]>([]);
   const [orders, setOrders] = useState<LocalOrder[]>([]);
@@ -251,8 +251,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     })();
   }, [user, hydrated, showToast]);
 
+  // Sign-in required: guests can browse and explore, but adding to
+  // the cart needs a Google account — a guest gets the same Google
+  // sign-in popup the profile icon opens, and nothing is added.
   const addToCart = useCallback(
     (id: string, qty = 1, color?: string, size?: string) => {
+      if (!user) {
+        openLoginModal();
+        return false;
+      }
       setCart((prev) => {
         const idx = prev.findIndex(
           (i) => i.id === id && i.color === color && i.size === size,
@@ -265,8 +272,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         return [...prev, { id, qty, color, size }];
       });
       showToast("Added to cart");
+      return true;
     },
-    [showToast],
+    [showToast, user, openLoginModal],
   );
 
   const removeFromCart = useCallback(
@@ -297,15 +305,22 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const clearCart = useCallback(() => setCart([]), []);
 
+  // Sign-in required: guests can browse, but saving to the wishlist
+  // needs a Google account — a guest gets the same Google sign-in
+  // popup the profile icon opens, and nothing is saved.
   const toggleWishlist = useCallback(
     (id: string) => {
+      if (!user) {
+        openLoginModal();
+        return;
+      }
       setWishlist((prev) => {
         const saved = prev.includes(id);
         showToast(saved ? "Removed from wishlist" : "Saved to wishlist");
         return saved ? prev.filter((x) => x !== id) : [...prev, id];
       });
     },
-    [showToast],
+    [showToast, user, openLoginModal],
   );
 
   const isWishlisted = useCallback(

@@ -108,8 +108,8 @@ export default function LoginModal() {
               Sign in to Shop Strike
             </h2>
             <p className="mt-1 text-center text-sm text-muted">
-              Sign in with Google to sync your cart and wishlist across devices.
-              No account is needed to shop — you can browse and order as a guest.
+              Sign in with Google to add to cart, save to your wishlist, and
+              place orders. Browsing is free — no account needed to explore.
             </p>
 
             <button
