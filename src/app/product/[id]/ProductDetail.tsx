@@ -148,9 +148,6 @@ export default function ProductDetail({ id }: { id: string }) {
                 {product.badge}
               </span>
             )}
-            <span className="absolute bottom-3 left-3 rounded-full bg-black/55 px-3 py-1 text-[11px] font-medium text-white sm:hidden">
-              {zoomed ? "Double-tap to close" : "Double-tap to zoom"}
-            </span>
           </div>
           <div className="mt-2.5 flex gap-3">
             {galleryImages.map((src, i) => (
