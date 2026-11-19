@@ -8,6 +8,7 @@ import { CheckCircle2, Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react"
 import { formatBDT, getProduct } from "@/data/products";
 import { useStore, type LocalOrder } from "@/context/StoreContext";
 import { useAuth } from "@/context/AuthContext";
+import { useRouter } from "next/navigation";
 
 const FREE_DELIVERY_OVER = 3000;
 const DELIVERY_FEE = 80;
@@ -24,116 +25,11 @@ function newIdempotencyKey(): string {
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
 }
 
-/**
- * One order as ONE compact container: order number + Pending + COD,
- * the items, who it goes to, and the totals — everything in a single
- * card so the report stays short vertically. Used for the fresh order
- * and for every past order in the history, so they all look the same.
- */
-function OrderCard({ order }: { order: LocalOrder }) {
-  const subtotal = order.items.reduce((s, i) => s + i.price * i.qty, 0);
-  const deliveryFee = Math.max(0, order.total - subtotal);
-  const itemCount = order.items.reduce((s, i) => s + i.qty, 0);
-  const placedDate = new Date(order.date);
-  const dateLabel = placedDate.toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
-  const timeLabel = placedDate.toLocaleTimeString("en-GB", {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-  return (
-    <section className="rounded-3xl bg-white p-4 ring-1 ring-line sm:p-5">
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="text-sm font-bold text-chocolate">Order {order.orderNo}</span>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FEF3C7] px-2.5 py-0.5 text-[11px] font-semibold text-[#92400E] ring-1 ring-[#FDE68A]">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#D97706]" />
-          Pending
-        </span>
-        <span className="rounded-full bg-cream-deep px-2.5 py-0.5 text-[11px] font-semibold text-chocolate ring-1 ring-line">
-          Cash on Delivery
-        </span>
-        <span className="ml-auto text-xs text-muted">
-          {dateLabel} · {timeLabel}
-        </span>
-      </div>
-      <p className="mt-2 text-xs text-muted">{itemCount} item(s)</p>
-      <ul className="mt-2 divide-y divide-line">
-        {order.items.map((item) => {
-          const product = getProduct(item.id);
-          return (
-            <li
-              key={`${item.id}-${item.color}-${item.size}`}
-              className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0"
-            >
-              <div className="relative h-12 w-10 shrink-0 overflow-hidden rounded-lg bg-cream-deep">
-                {product && (
-                  <Image
-                    src={product.images[0]}
-                    alt={item.name}
-                    fill
-                    sizes="40px"
-                    className="object-cover"
-                  />
-                )}
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold text-ink">{item.name}</p>
-                <p className="text-xs text-muted">
-                  {[item.color, item.size].filter(Boolean).join(" · ")}
-                  {[item.color, item.size].filter(Boolean).length > 0 ? " · " : ""}
-                  {item.qty} × {formatBDT(item.price)}
-                </p>
-              </div>
-              <span className="shrink-0 text-sm font-bold text-chocolate">
-                {formatBDT(item.price * item.qty)}
-              </span>
-            </li>
-          );
-        })}
-      </ul>
-      <div className="mt-2 space-y-1.5 border-t border-line pt-3 text-sm">
-        <div className="flex items-baseline justify-between gap-3">
-          <span className="shrink-0 text-muted">Deliver to</span>
-          <span className="text-right font-medium text-ink">
-            {order.name} · {order.phone}
-          </span>
-        </div>
-        <p className="text-right text-muted">{order.address}</p>
-        <div className="flex justify-between">
-          <span className="text-muted">Subtotal</span>
-          <span className="font-medium">{formatBDT(subtotal)}</span>
-        </div>
-        <div className="flex justify-between">
-          <span className="text-muted">Delivery</span>
-          <span className="font-medium">
-            {deliveryFee === 0 ? "Free" : formatBDT(deliveryFee)}
-          </span>
-        </div>
-        <div className="flex justify-between border-t border-line pt-2 text-base font-bold text-chocolate">
-          <span>Total</span>
-          <span>{formatBDT(order.total)}</span>
-        </div>
-        <p className="text-xs text-muted">
-          Cash on delivery — no payment is taken online.
-        </p>
-      </div>
-    </section>
-  );
-}
-
 export default function CartPage() {
-  const { cart, setQty, removeFromCart, cartSubtotal, clearCart, showToast, guestId, orders, recordOrder } = useStore();
+  const { cart, setQty, removeFromCart, cartSubtotal, clearCart, showToast, guestId, orders, recordOrder, markCartSeen } = useStore();
+  const router = useRouter();
   const { user, openLoginModal } = useAuth();
   const [checkoutOpen, setCheckoutOpen] = useState(false);
-  const [orderNo, setOrderNo] = useState<string | null>(null);
-  const [placedOrder, setPlacedOrder] = useState<LocalOrder | null>(null);
-  const [serverOrder, setServerOrder] = useState(false);
-  // The "Thank you, {name}!" popup: shows for 5 seconds after the
-  // order is confirmed, then disappears — it is not permanent.
-  const [showThanks, setShowThanks] = useState(false);
   const [form, setForm] = useState({ name: "", phone: "", address: "" });
   const [formError, setFormError] = useState("");
   const [placing, setPlacing] = useState(false);
@@ -151,12 +47,13 @@ export default function CartPage() {
   const delivery = cartSubtotal >= FREE_DELIVERY_OVER || cartSubtotal === 0 ? 0 : DELIVERY_FEE;
   const total = cartSubtotal + delivery;
 
-  // The thank-you popup lives for 5 seconds, then goes away on its own.
+  // Opening the cart marks it as seen — the header badge (new items
+  // since the last visit) clears, and it comes back only when more
+  // items are added.
   useEffect(() => {
-    if (!showThanks) return;
-    const t = setTimeout(() => setShowThanks(false), 5000);
-    return () => clearTimeout(t);
-  }, [showThanks]);
+    markCartSeen();
+  }, [markCartSeen]);
+
 
   const lines = useMemo(
     () =>
@@ -404,14 +301,13 @@ export default function CartPage() {
           phoneVerified: data.phoneVerified === true,
         };
         recordOrder(order);
-        setPlacedOrder(order);
         saveDetailsForNextTime();
-        setOrderNo(order.orderNo);
-        setServerOrder(true);
-        setShowThanks(true);
         clearCart();
         setCheckoutOpen(false);
         setPlacing(false);
+        // The order now lives in the account's Orders section — the
+        // cart page shows no report, only the cart itself.
+        router.push("/account?tab=orders");
         return;
       }
       if (res.status !== 503) {
@@ -439,71 +335,12 @@ export default function CartPage() {
       phoneVerified: false,
     };
     recordOrder(order);
-    setPlacedOrder(order);
     saveDetailsForNextTime();
-    setOrderNo(order.orderNo);
-    setServerOrder(false);
-    setShowThanks(true);
     clearCart();
     setCheckoutOpen(false);
     setPlacing(false);
+    router.push("/account?tab=orders");
   };
-
-  const report = placedOrder ?? orders.find((o) => o.orderNo === orderNo) ?? null;
-  if (orderNo && report) {
-    const previousOrders = orders.filter((o) => o.orderNo !== report.orderNo);
-    return (
-      <div className="mx-auto max-w-2xl px-4 pt-10 pb-[150px] sm:px-6">
-        <AnimatePresence>
-          {showThanks && (
-            <motion.div
-              initial={{ opacity: 0, scale: 0.92, y: -10 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.92, y: -10 }}
-              transition={{ type: "spring", damping: 20, stiffness: 300 }}
-              className="mb-5 flex items-center gap-3 rounded-3xl bg-chocolate px-5 py-4 text-white shadow-lg shadow-chocolate/20"
-              role="status"
-            >
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/15">
-                <CheckCircle2 className="h-5 w-5" />
-              </span>
-              <span>
-                <span className="block font-display text-lg leading-tight font-semibold">
-                  Thank you, {report.name.split(" ")[0]}!
-                </span>
-                <span className="mt-0.5 block text-xs text-white/80">
-                  Your order has been placed.
-                  {serverOrder ? " We will call you to confirm shortly." : ""}
-                </span>
-              </span>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        <OrderCard order={report} />
-
-        {previousOrders.length > 0 && (
-          <div className="mt-8">
-            <h2 className="font-display text-xl font-semibold text-chocolate">
-              Your Orders
-            </h2>
-            <div className="mt-4 space-y-4">
-              {previousOrders.map((o) => (
-                <OrderCard key={o.orderNo} order={o} />
-              ))}
-            </div>
-          </div>
-        )}
-
-        <Link
-          href="/shop"
-          className="mt-8 block w-full rounded-full bg-chocolate py-3.5 text-center text-sm font-semibold text-white transition hover:bg-cocoa"
-        >
-          Continue Shopping
-        </Link>
-      </div>
-    );
-  }
 
   if (cart.length === 0) {
     return (
@@ -525,18 +362,6 @@ export default function CartPage() {
             Continue Shopping
           </Link>
         </div>
-        {orders.length > 0 && (
-          <div className="mt-4">
-            <h2 className="font-display text-xl font-semibold text-chocolate">
-              Your Orders
-            </h2>
-            <div className="mt-4 space-y-4">
-              {orders.map((o) => (
-                <OrderCard key={o.orderNo} order={o} />
-              ))}
-            </div>
-          </div>
-        )}
       </div>
     );
   }

@@ -20,7 +20,10 @@ const NAV_LINKS = [
 ];
 
 export default function Header() {
-  const { cartCount } = useStore();
+  // The badge shows only the items added since the cart was last
+  // viewed — it clears when the cart is opened and comes back on the
+  // next add. The total cart count is only used for the label.
+  const { cartBadgeCount, cartCount } = useStore();
   const { user, openLoginModal } = useAuth();
   const router = useRouter();
   const [query, setQuery] = useState("");
@@ -213,13 +216,17 @@ export default function Header() {
             </button>
             <Link
               href="/cart"
-              aria-label={`Cart, ${cartCount} items`}
+              aria-label={
+                cartBadgeCount > 0
+                  ? `Cart, ${cartBadgeCount} new items`
+                  : `Cart, ${cartCount} items`
+              }
               className="relative rounded-full p-2.5 text-chocolate transition hover:bg-cream-deep"
             >
               <Icon icon="solar:cart-3-linear" width={23} height={23} />
-              {cartCount > 0 && (
+              {cartBadgeCount > 0 && (
                 <span className="absolute -top-0.5 -right-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-chocolate px-1 text-[11px] font-semibold text-white">
-                  {cartCount}
+                  {cartBadgeCount}
                 </span>
               )}
             </Link>

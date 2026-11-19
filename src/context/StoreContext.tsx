@@ -12,6 +12,12 @@ import {
 } from "react";
 import { getProduct } from "@/data/products";
 import { useAuth } from "@/context/AuthContext";
+import {
+  mergeCarts,
+  mergeWishlists,
+  sameCart,
+  sameStrList,
+} from "@/lib/cartSync";
 
 export type CartItem = {
   id: string;
@@ -38,6 +44,11 @@ type StoreContextValue = {
   wishlist: string[];
   cartCount: number;
   cartSubtotal: number;
+  /** Items added to the cart since it was last viewed — the header badge.
+      It clears when the cart is opened and comes back on the next add. */
+  cartBadgeCount: number;
+  /** Mark the cart as seen (clears the header badge). */
+  markCartSeen: () => void;
   addToCart: (id: string, qty?: number, color?: string, size?: string) => boolean;
   removeFromCart: (id: string, color?: string, size?: string) => void;
   setQty: (id: string, qty: number, color?: string, size?: string) => void;
@@ -51,6 +62,10 @@ type StoreContextValue = {
   /** Local order history (this browser only), newest first. */
   orders: LocalOrder[];
   recordOrder: (order: LocalOrder) => void;
+  /** Order number of the order just placed — the Orders tab shows the
+      5-second thank-you popup for it once, then it is cleared. */
+  justPlacedOrderNo: string | null;
+  clearJustPlaced: () => void;
   /** False when localStorage throws (e.g. private mode) — state then lives in memory only. */
   storageAvailable: boolean;
 };
@@ -61,6 +76,12 @@ const CART_KEY = "shop-strike-cart";
 const WISH_KEY = "shop-strike-wishlist";
 const GUEST_KEY = "shop-strike-guest-id";
 const ORDERS_KEY = "shop-strike-orders";
+const CART_NEW_KEY = "shop-strike-cart-new";
+// The cart/wishlist as last successfully synced to the server. The
+// 3-way merge in the migration effect reads these, so re-running the
+// merge on every reload is safe (see src/lib/cartSync.ts).
+const SYNCED_CART_KEY = "shop-strike-synced-cart";
+const SYNCED_WISH_KEY = "shop-strike-synced-wishlist";
 const MAX_LOCAL_ORDERS = 20;
 
 function safeGet(key: string): string | null {
@@ -80,6 +101,24 @@ function load<T>(key: string, fallback: T): T {
   }
 }
 
+/** The last successfully synced cart/wishlist, or null when never synced. */
+function loadSynced<T>(key: string): T | null {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveSynced(key: string, value: unknown) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    /* storage unavailable — the next merge falls back to MAX */
+  }
+}
+
 function newGuestId(): string {
   try {
     if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
@@ -91,8 +130,6 @@ function newGuestId(): string {
   return `guest_${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
-const cartKey = (i: CartItem) => `${i.id}|${i.color ?? ""}|${i.size ?? ""}`;
-
 export function StoreProvider({ children }: { children: ReactNode }) {
   const { user, openLoginModal } = useAuth();
   const [cart, setCart] = useState<CartItem[]>([]);
@@ -101,6 +138,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [guestId, setGuestId] = useState<string | null>(null);
   const [storageAvailable, setStorageAvailable] = useState(true);
   const [toast, setToast] = useState<string | null>(null);
+  // Items added to the cart since it was last viewed — the header
+  // badge. It clears when the cart is opened and comes back on the
+  // next add (see markCartSeen / addToCart below).
+  const [cartNewCount, setCartNewCount] = useState(0);
+  // Order number of the order just placed — the Orders tab shows the
+  // 5-second thank-you popup for it once, then it is cleared.
+  const [justPlacedOrderNo, setJustPlacedOrderNo] = useState<string | null>(null);
   // Hydration guard: the persist effects must not run before the initial
   // load has read localStorage, or they would overwrite saved state
   // with empty arrays.
@@ -136,6 +180,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setCart(load<CartItem[]>(CART_KEY, []));
       setWishlist(load<string[]>(WISH_KEY, []));
       setOrders(load<LocalOrder[]>(ORDERS_KEY, []));
+      setCartNewCount(load<number>(CART_NEW_KEY, 0));
       setHydrated(true);
     }, 0);
     return () => clearTimeout(t);
@@ -168,6 +213,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }
   }, [orders, hydrated]);
 
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      localStorage.setItem(CART_NEW_KEY, JSON.stringify(cartNewCount));
+    } catch {
+      setTimeout(() => setStorageAvailable(false), 0);
+    }
+  }, [cartNewCount, hydrated]);
+
   const showToast = useCallback((msg: string) => {
     setToast(msg);
     if (toastTimer.current) clearTimeout(toastTimer.current);
@@ -176,17 +230,27 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const recordOrder = useCallback((order: LocalOrder) => {
     setOrders((prev) => [order, ...prev].slice(0, MAX_LOCAL_ORDERS));
+    setJustPlacedOrderNo(order.orderNo);
   }, []);
 
+  const clearJustPlaced = useCallback(() => setJustPlacedOrderNo(null), []);
+
+  // The header badge shows only the items added since the cart was
+  // last viewed (never more than what is actually in the cart).
+  const markCartSeen = useCallback(() => setCartNewCount(0), []);
+
   // Guest → Google migration: when a signed-in user appears, merge the
-  // guest's local cart/wishlist with the account's server rows (union;
-  // cart quantities summed for the same product/variant) and push the
-  // merged set to /api/sync. The account's existing items are NEVER
+  // guest's local cart/wishlist with the account's server rows and push
+  // the merged set to /api/sync. The account's existing items are NEVER
   // overwritten with the guest set — the merged set is what is sent.
-  // If the backend is not reachable (migration not applied), this does
-  // nothing at all: the session keeps using local storage, nothing is
-  // cleared, and no sync is claimed. If the push fails, all guest data
-  // stays local and an error toast is shown.
+  // The merge is a 3-way merge against the last synced snapshot (see
+  // src/lib/cartSync.ts): re-running it on every reload is safe, so
+  // the old bug — identical copies summed again and again, 1 → 2 → 4
+  // … → 64 — cannot happen. If the backend is not reachable
+  // (migration not applied), this does nothing at all: the session
+  // keeps using local storage, nothing is cleared, and no sync is
+  // claimed. If the push fails, all guest data stays local and an
+  // error toast is shown.
   useEffect(() => {
     if (!hydrated) return;
     if (!user) {
@@ -208,26 +272,21 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         const localWish = wishlistRef.current;
         const serverCart = Array.isArray(server.cart) ? server.cart : [];
         const serverWish = Array.isArray(server.wishlist) ? server.wishlist : [];
+        const snapCart = loadSynced<CartItem[]>(SYNCED_CART_KEY);
+        const snapWish = loadSynced<string[]>(SYNCED_WISH_KEY);
+        const mergedCart = mergeCarts(serverCart, localCart, snapCart);
+        const mergedWish = mergeWishlists(serverWish, localWish, snapWish);
 
-        const mergedMap = new Map<string, CartItem>();
-        for (const item of [...localCart, ...serverCart]) {
-          const key = cartKey(item);
-          const prev = mergedMap.get(key);
-          mergedMap.set(
-            key,
-            prev
-              ? { ...prev, qty: Math.min(prev.qty + item.qty, 99) }
-              : { ...item, qty: Math.min(item.qty, 99) },
-          );
+        const cartChanged = !sameCart(mergedCart, localCart);
+        const wishChanged = !sameStrList(mergedWish, localWish);
+        const serverChanged =
+          !sameCart(mergedCart, serverCart) || !sameStrList(mergedWish, serverWish);
+        if (!cartChanged && !wishChanged && !serverChanged) {
+          // Already in sync everywhere — just make sure the snapshot exists.
+          if (snapCart === null) saveSynced(SYNCED_CART_KEY, mergedCart);
+          if (snapWish === null) saveSynced(SYNCED_WISH_KEY, mergedWish);
+          return;
         }
-        const mergedCart = [...mergedMap.values()];
-        const mergedWish = Array.from(new Set([...localWish, ...serverWish]));
-
-        const changed =
-          JSON.stringify(mergedCart) !== JSON.stringify(localCart) ||
-          JSON.stringify(mergedWish) !== JSON.stringify(localWish);
-        const hasAnything = mergedCart.length > 0 || mergedWish.length > 0;
-        if (!hasAnything && serverCart.length === 0 && serverWish.length === 0) return;
 
         const postRes = await fetch("/api/sync", {
           method: "POST",
@@ -238,9 +297,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           showToast("Couldn't sync your guest items — they're still saved on this device.");
           return;
         }
-        if (changed || hasAnything) {
-          setCart(mergedCart);
-          setWishlist(mergedWish);
+        if (cartChanged) setCart(mergedCart);
+        if (wishChanged) setWishlist(mergedWish);
+        saveSynced(SYNCED_CART_KEY, mergedCart);
+        saveSynced(SYNCED_WISH_KEY, mergedWish);
+        if (cartChanged || wishChanged) {
           showToast("Your guest cart and wishlist were saved to your Google account.");
         }
       } catch {
@@ -271,6 +332,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         }
         return [...prev, { id, qty, color, size }];
       });
+      // The header badge counts items added since the cart was last
+      // viewed — it comes back on the next add after being seen.
+      setCartNewCount((c) => c + qty);
       showToast("Added to cart");
       return true;
     },
@@ -303,7 +367,28 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
-  const clearCart = useCallback(() => setCart([]), []);
+  const clearCart = useCallback(() => {
+    setCart([]);
+    setCartNewCount(0);
+    // Also clear the server copy (best-effort): otherwise the next
+    // sign-in/reload would merge the server's stale items back into
+    // the cart — the ordered items would come back, then double.
+    // On success the synced snapshot is reset to empty; on failure
+    // the snapshot is left alone, and the next merge's delta
+    // (local 0 − snapshot old) removes the stale items anyway.
+    (async () => {
+      try {
+        const res = await fetch("/api/sync", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ cart: [], wishlist: wishlistRef.current }),
+        });
+        if (res.ok) saveSynced(SYNCED_CART_KEY, []);
+      } catch {
+        /* server unavailable — the local cart is already empty */
+      }
+    })();
+  }, []);
 
   // Sign-in required: guests can browse, but saving to the wishlist
   // needs a Google account — a guest gets the same Google sign-in
@@ -330,6 +415,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const cartCount = useMemo(() => cart.reduce((s, i) => s + i.qty, 0), [cart]);
 
+  // The header badge: only the items added since the cart was last
+  // viewed — never more than what is actually in the cart.
+  const cartBadgeCount = useMemo(
+    () => Math.max(0, Math.min(cartNewCount, cartCount)),
+    [cartNewCount, cartCount],
+  );
+
   const cartSubtotal = useMemo(
     () =>
       cart.reduce((s, i) => {
@@ -343,6 +435,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     cart,
     wishlist,
     cartCount,
+    cartBadgeCount,
+    markCartSeen,
     cartSubtotal,
     addToCart,
     removeFromCart,
@@ -355,6 +449,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     guestId,
     orders,
     recordOrder,
+    justPlacedOrderNo,
+    clearJustPlaced,
     storageAvailable,
   };
 

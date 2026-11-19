@@ -3,8 +3,10 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   Bookmark,
+  CheckCircle2,
   LogIn,
   LogOut,
   Minus,
@@ -18,6 +20,7 @@ import {
 import { formatBDT, getProduct } from "@/data/products";
 import { useStore } from "@/context/StoreContext";
 import { useAuth } from "@/context/AuthContext";
+import OrderCard from "@/components/OrderCard";
 
 type Tab = "profile" | "wishlist" | "cart" | "orders" | "settings";
 
@@ -51,7 +54,7 @@ function load<T>(key: string, fallback: T): T {
 // placed from this browser. No registration is required to see it.
 export default function AccountPage() {
   const { user, logout, openLoginModal, supabaseConfigured } = useAuth();
-  const { wishlist, toggleWishlist, addToCart, cart, setQty, removeFromCart, cartSubtotal, cartCount, showToast, orders, storageAvailable } =
+  const { wishlist, toggleWishlist, addToCart, cart, setQty, removeFromCart, cartSubtotal, cartCount, showToast, orders, storageAvailable, justPlacedOrderNo, clearJustPlaced } =
     useStore();
   const [tab, setTab] = useState<Tab>("profile");
   const [phone, setPhone] = useState("");
@@ -59,6 +62,56 @@ export default function AccountPage() {
   const [prefs, setPrefs] = useState<Prefs>(DEFAULT_PREFS);
   // null = unknown yet, true = saved to the Google account, false = device only.
   const [profileSynced, setProfileSynced] = useState<boolean | null>(null);
+  // The "Thank you, {name}!" popup: shows for 5 seconds after the
+  // order is confirmed, then disappears — it is not permanent.
+  const [showThanks, setShowThanks] = useState(false);
+
+  // Deep link: /account?tab=orders opens the Orders tab (used after
+  // placing an order, so the fresh order shows in the order section).
+  useEffect(() => {
+    const t = setTimeout(() => {
+      try {
+        const requested = new URLSearchParams(window.location.search).get("tab");
+        if (
+          requested === "profile" ||
+          requested === "wishlist" ||
+          requested === "cart" ||
+          requested === "orders" ||
+          requested === "settings"
+        ) {
+          setTab(requested);
+        }
+      } catch {
+        /* ignore a malformed query string */
+      }
+    }, 0);
+    return () => clearTimeout(t);
+  }, []);
+
+  // The thank-you popup lives for 5 seconds, then goes away on its own.
+  useEffect(() => {
+    if (!showThanks) return;
+    const t = setTimeout(() => setShowThanks(false), 5000);
+    return () => clearTimeout(t);
+  }, [showThanks]);
+
+  // After an order is placed, the Orders tab shows the 5-second
+  // "Thank you, {name}!" popup once. The flag is consumed exactly
+  // once (so it never reappears), and an order older than a minute
+  // gets no popup — just the order list. (Deferred, as elsewhere in
+  // the app — no synchronous setState-in-effect.)
+  useEffect(() => {
+    if (tab !== "orders" || !justPlacedOrderNo) return;
+    const latest = orders[0];
+    if (!latest) return; // orders not hydrated yet — retry when they load
+    const t = setTimeout(() => {
+      clearJustPlaced();
+      if (latest.orderNo !== justPlacedOrderNo) return;
+      if (Date.now() - new Date(latest.date).getTime() > 60000) return;
+      setShowThanks(true);
+    }, 0);
+    return () => clearTimeout(t);
+  }, [tab, justPlacedOrderNo, orders, clearJustPlaced]);
 
   // Hydration-safe: load device-saved profile + prefs after mount.
   // Signed-in users also try the server profile (/api/profile); when it
@@ -197,7 +250,7 @@ export default function AccountPage() {
       </h1>
       <p className="mt-1 text-sm text-muted">
         {user
-          ? "Manage your profile, wishlist, cart and settings."
+          ? "Manage your profile, wishlist, cart, orders and settings."
           : "You're shopping as a guest — your cart, wishlist and orders on this device, no account needed."}
       </p>
 
@@ -522,67 +575,62 @@ export default function AccountPage() {
           )}
 
           {tab === "orders" && (
-            <section className="rounded-3xl bg-white p-6 ring-1 ring-line sm:p-8">
-              <h2 className="flex items-center gap-2 font-display text-2xl font-semibold text-chocolate">
-                <Package className="h-5 w-5" />
-                My Orders
-                <span className="text-base font-normal text-muted">({orders.length})</span>
-              </h2>
-              <p className="mt-1 text-sm text-muted">
-                Orders placed from this browser. Signed-in orders are also stored on your
-                account once the order system is connected.
-              </p>
-              {orders.length === 0 ? (
-                <div className="mt-6 rounded-2xl bg-cream p-8 text-center">
-                  <p className="text-sm text-muted">No orders yet.</p>
-                  <Link
-                    href="/shop"
-                    className="mt-4 inline-block rounded-full bg-chocolate px-6 py-3 text-sm font-semibold text-white transition hover:bg-cocoa"
+            <>
+              <AnimatePresence>
+                {showThanks && orders[0] && (
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.92, y: -10 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.92, y: -10 }}
+                    transition={{ type: "spring", damping: 20, stiffness: 300 }}
+                    className="mb-5 flex items-center gap-3 rounded-3xl bg-chocolate px-5 py-4 text-white shadow-lg shadow-chocolate/20"
+                    role="status"
                   >
-                    Browse Products
-                  </Link>
-                </div>
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/15">
+                      <CheckCircle2 className="h-5 w-5" />
+                    </span>
+                    <span>
+                      <span className="block font-display text-lg leading-tight font-semibold">
+                        Thank you, {orders[0].name.split(" ")[0]}!
+                      </span>
+                      <span className="mt-0.5 block text-xs text-white/80">
+                        Your order has been placed.
+                        {orders[0].serverOrderId ? " We will call you to confirm shortly." : ""}
+                      </span>
+                    </span>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              <div className="mb-4">
+                <h2 className="flex items-center gap-2 font-display text-2xl font-semibold text-chocolate">
+                  <Package className="h-5 w-5" />
+                  My Orders
+                  <span className="text-base font-normal text-muted">({orders.length})</span>
+                </h2>
+                <p className="mt-1 text-sm text-muted">Your orders, newest first.</p>
+              </div>
+
+              {orders.length === 0 ? (
+                <section className="rounded-3xl bg-white p-6 ring-1 ring-line sm:p-8">
+                  <div className="rounded-2xl bg-cream p-8 text-center">
+                    <p className="text-sm text-muted">No orders yet.</p>
+                    <Link
+                      href="/shop"
+                      className="mt-4 inline-block rounded-full bg-chocolate px-6 py-3 text-sm font-semibold text-white transition hover:bg-cocoa"
+                    >
+                      Browse Products
+                    </Link>
+                  </div>
+                </section>
               ) : (
-                <ul className="mt-5 space-y-3">
+                <div className="space-y-4">
                   {orders.map((o) => (
-                    <li key={o.orderNo} className="rounded-2xl bg-cream p-4 ring-1 ring-line">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-sm font-bold text-chocolate">{o.orderNo}</span>
-                        <span className="text-xs text-muted">
-                          {new Date(o.date).toLocaleDateString("en-GB", {
-                            day: "numeric",
-                            month: "short",
-                            year: "numeric",
-                          })}
-                        </span>
-                      </div>
-                      <ul className="mt-2 space-y-0.5 text-sm text-ink">
-                        {o.items.map((it, idx) => (
-                          <li key={`${it.id}-${idx}`}>
-                            {it.name} × {it.qty} — {formatBDT(it.price * it.qty)}
-                          </li>
-                        ))}
-                      </ul>
-                      <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2">
-                        <span className="text-sm font-bold text-chocolate">
-                          Total {formatBDT(o.total)}
-                        </span>
-                        <span className="flex gap-2">
-                          {o.phoneVerified && (
-                            <span className="rounded-full bg-[#E8F5E9] px-2.5 py-1 text-xs font-semibold text-[#2E7D32]">
-                              Phone verified
-                            </span>
-                          )}
-                          <span className="rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-muted ring-1 ring-line">
-                            {o.serverOrderId ? "Confirmed by the shop" : "Saved on this device"}
-                          </span>
-                        </span>
-                      </div>
-                    </li>
+                    <OrderCard key={o.orderNo} order={o} />
                   ))}
-                </ul>
+                </div>
               )}
-            </section>
+            </>
           )}
 
           {tab === "settings" && (
