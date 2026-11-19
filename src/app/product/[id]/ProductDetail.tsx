@@ -149,14 +149,14 @@ export default function ProductDetail({ id }: { id: string }) {
               </span>
             )}
           </div>
-          <div className="mt-2.5 flex gap-3">
+          <div className="mt-2.5 flex flex-wrap gap-2.5">
             {galleryImages.map((src, i) => (
               <button
                 key={src}
                 type="button"
                 onClick={() => setImageIdx(i)}
                 aria-label={`View image ${i + 1}`}
-                className={`relative h-16 w-16 overflow-hidden rounded-xl ring-2 transition ${
+                className={`relative h-14 w-14 overflow-hidden rounded-xl ring-2 transition sm:h-16 sm:w-16 ${
                   imageIdx === i ? "ring-chocolate" : "ring-line hover:ring-cocoa"
                 }`}
               >
@@ -292,7 +292,7 @@ export default function ProductDetail({ id }: { id: string }) {
           <button
             type="button"
             onClick={handleBuyNow}
-            className="mt-2.5 w-full rounded-full bg-tan py-3 text-sm font-semibold text-chocolate transition hover:bg-gold"
+            className="mt-2.5 block px-10 py-3 mx-auto rounded-full bg-tan text-sm font-semibold text-chocolate transition hover:bg-gold"
           >
             Buy Now
           </button>

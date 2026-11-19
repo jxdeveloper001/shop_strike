@@ -94,6 +94,8 @@ const NAVY = { name: "Navy", hex: "#2E3A4A" };
 const BURGUNDY = { name: "Burgundy", hex: "#6E1423" };
 const WHITE = { name: "White", hex: "#F5F2EC" };
 const BEIGE = { name: "Beige", hex: "#D9C7A7" };
+const GREY = { name: "Grey", hex: "#8A8A8A" };
+const SILVER = { name: "Silver", hex: "#C0C0C0" };
 
 // Local photos the user sent — real Shop Strike shoe photography.
 // Idempotent: callers pass the filename with or without ".jpg".
@@ -129,8 +131,8 @@ export const products: Product[] = [
     reviews: 214,
     badge: "Best Seller",
     isNew: true,
-    colors: [TAN, DARK, BLACK, COGNAC, BURGUNDY],
-    colorImages: { Tan: SHOE("tan-captoe-oxford.jpg"), "Dark Brown": SHOE("dark-captoe-oxford.jpg"), Black: SHOE("black-captoe-oxford.jpg"), Cognac: SHOE("cognac-captoe-oxford.jpg"), Burgundy: SHOE("burgundy-captoe-oxford.jpg") },
+    colors: [TAN, DARK, BLACK],
+    colorImages: { Tan: SHOE("tan-captoe-oxford.jpg"), "Dark Brown": SHOE("brown-horsebit-loafers.jpg"), Black: SHOE("black-captoe-oxford.jpg") },
     sizes: EU,
     description:
       "A timeless tan cap-toe Oxford in full-grain leather, hand-burnished for a deep shine. Goodyear-welted so it can be resoled for years of wear.",
@@ -151,8 +153,8 @@ export const products: Product[] = [
     reviews: 186,
     badge: "Best Seller",
     isNew: true,
-    colors: [BLACK, DARK, TAN, COGNAC, BURGUNDY],
-    colorImages: { Black: SHOE("black-captoe-oxford.jpg"), "Dark Brown": SHOE("dark-captoe-oxford.jpg"), Tan: SHOE("tan-captoe-oxford.jpg"), Cognac: SHOE("cognac-captoe-oxford.jpg"), Burgundy: SHOE("burgundy-captoe-oxford.jpg") },
+    colors: [BLACK, DARK, TAN],
+    colorImages: { Black: SHOE("black-captoe-oxford.jpg"), "Dark Brown": SHOE("brown-horsebit-loafers.jpg"), Tan: SHOE("tan-captoe-oxford.jpg") },
     sizes: EU,
     description:
       "A polished black cap-toe Oxford in full-grain calf leather with a mirror shine. The boardroom essential, made to be resoled again and again.",
@@ -171,8 +173,8 @@ export const products: Product[] = [
     rating: 4.8,
     reviews: 132,
     isNew: true,
-    colors: [TAN, DARK, BLACK, COGNAC, BURGUNDY],
-    colorImages: { Tan: SHOE("tan-brogue-oxford.jpg"), "Dark Brown": SHOE("dark-brogue-oxford.jpg"), Black: SHOE("black-brogue-oxford.jpg"), Cognac: SHOE("cognac-brogue-oxford.jpg"), Burgundy: SHOE("burgundy-brogue-oxford.jpg") },
+    colors: [TAN, DARK, BLACK],
+    colorImages: { Tan: SHOE("tan-brogue-oxford.jpg"), "Dark Brown": SHOE("brown-horsebit-loafers.jpg"), Black: SHOE("black-captoe-oxford.jpg") },
     sizes: EU,
     description:
       "A rich tan brogue Oxford with hand-finished perforations and a burnished toe. Classic craft with a warm, lived-in character.",
@@ -189,8 +191,8 @@ export const products: Product[] = [
     reviews: 167,
     badge: "New",
     isNew: true,
-    colors: [TAN, DARK, BLACK, COGNAC, BURGUNDY],
-    colorImages: { Tan: SHOE("tan-leather-boots.jpg"), "Dark Brown": SHOE("dark-leather-boots.jpg"), Black: SHOE("black-leather-boots.jpg"), Cognac: SHOE("cognac-leather-boots.jpg"), Burgundy: SHOE("burgundy-leather-boots.jpg") },
+    colors: [TAN, DARK, BLACK],
+    colorImages: { Tan: SHOE("tan-leather-boots.jpg"), "Dark Brown": SHOE("brown-horsebit-loafers.jpg"), Black: SHOE("black-captoe-oxford.jpg") },
     sizes: ["EU 40", "EU 41", "EU 42", "EU 43", "EU 44", "EU 45"],
     description:
       "Rugged tan work boots in oiled full-grain leather with a grippy lug sole and padded collar. Built for the road, broken in for comfort.",
@@ -209,8 +211,8 @@ export const products: Product[] = [
     rating: 4.6,
     reviews: 143,
     isNew: true,
-    colors: [BLACK, TAN, DARK, COGNAC, BURGUNDY],
-    colorImages: { Black: SHOE("black-leather-sandals.jpg"), Tan: SHOE("tan-leather-sandals.jpg"), "Dark Brown": SHOE("dark-leather-sandals.jpg"), Cognac: SHOE("cognac-leather-sandals.jpg"), Burgundy: SHOE("burgundy-leather-sandals.jpg") },
+    colors: [BLACK, TAN],
+    colorImages: { Black: SHOE("black-leather-sandals.jpg"), Tan: SHOE("tan-captoe-oxford.jpg") },
     sizes: EU_WOMEN,
     description:
       "Easy two-strap leather sandals with adjustable buckles and a contoured cork footbed. All-day comfort, from morning errands to evening walks.",
@@ -229,8 +231,8 @@ export const products: Product[] = [
     rating: 4.8,
     reviews: 112,
     isNew: true,
-    colors: [BLACK, WHITE, TAN, DARK, COGNAC],
-    colorImages: { Black: SHOE("two-tone-penny-loafers.jpg"), White: SHOE("two-tone-penny-loafers.jpg"), Tan: SHOE("tan-penny-loafers.jpg"), "Dark Brown": SHOE("dark-penny-loafers.jpg"), Cognac: SHOE("cognac-penny-loafers.jpg") },
+    colors: [BLACK, WHITE],
+    colorImages: { Black: SHOE("two-tone-penny-loafers.jpg"), White: SHOE("white-pointed-flats.jpg") },
     sizes: EU_WOMEN,
     description:
       "Bold black-and-white two-tone penny loafers in polished leather on a chunky sole. A statement pair that still goes with everything.",
@@ -248,8 +250,8 @@ export const products: Product[] = [
     reviews: 89,
     badge: "-16%",
     isNew: true,
-    colors: [BLACK, BEIGE, BURGUNDY, TAN, DARK],
-    colorImages: { Black: SHOE("bow-detail-loafers.jpg"), Beige: SHOE("bow-detail-loafers.jpg"), Burgundy: SHOE("bow-detail-loafers.jpg"), Tan: SHOE("tan-bow-loafers.jpg"), "Dark Brown": SHOE("dark-bow-loafers.jpg") },
+    colors: [BLACK, BEIGE],
+    colorImages: { Black: SHOE("bow-detail-loafers.jpg"), Beige: SHOE("bow-detail-loafers.jpg") },
     sizes: EU_WOMEN,
     description:
       "Glossy patent loafers with a sweet bow and gold-tone detail, on a chunky comfort sole. Dressy, playful and made to be noticed.",
@@ -267,8 +269,8 @@ export const products: Product[] = [
     reviews: 98,
     badge: "-15%",
     isNew: true,
-    colors: [DARK, BLACK, TAN, COGNAC, BURGUNDY],
-    colorImages: { "Dark Brown": SHOE("brown-horsebit-loafers.jpg"), Black: SHOE("black-horsebit-loafers-milano.jpg"), Tan: SHOE("tan-horsebit-loafers.jpg"), Cognac: SHOE("cognac-horsebit-loafers.jpg"), Burgundy: SHOE("burgundy-horsebit-loafers.jpg") },
+    colors: [DARK, BLACK, TAN],
+    colorImages: { "Dark Brown": SHOE("brown-horsebit-loafers.jpg"), Black: SHOE("black-captoe-oxford.jpg"), Tan: SHOE("tan-captoe-oxford.jpg") },
     sizes: EU,
     description:
       "Slip-on horsebit loafers in dark brown calf leather with a gold-tone bit and a chunky sole. Effortless polish, every single day.",
@@ -284,8 +286,8 @@ export const products: Product[] = [
     rating: 4.8,
     reviews: 156,
     isNew: true,
-    colors: [WHITE, CREAM, TAN, DARK, BLACK],
-    colorImages: { White: SHOE("white-pointed-flats.jpg"), Cream: SHOE("cream-pointed-flats.jpg"), Tan: SHOE("tan-pointed-flats.jpg"), "Dark Brown": SHOE("dark-pointed-flats.jpg"), Black: SHOE("black-pointed-flats.jpg") },
+    colors: [WHITE, TAN, BLACK],
+    colorImages: { White: SHOE("white-pointed-flats.jpg"), Tan: SHOE("tan-captoe-oxford.jpg"), Black: SHOE("black-captoe-oxford.jpg") },
     sizes: EU_WOMEN,
     description:
       "Crisp white pointed flats in smooth leather with a gold-tone buckle. Light, elegant and made for long days on your feet.",
@@ -302,8 +304,8 @@ export const products: Product[] = [
     reviews: 121,
     badge: "New",
     isNew: true,
-    colors: [BURGUNDY, BLACK, TAN, DARK, COGNAC],
-    colorImages: { Burgundy: SHOE("burgundy-horsebit-loafers.jpg"), Black: SHOE("black-horsebit-loafers-burgundy.jpg"), Tan: SHOE("tan-horsebit-loafers-burgundy.jpg"), "Dark Brown": SHOE("brown-horsebit-loafers.jpg"), Cognac: SHOE("cognac-horsebit-loafers-burgundy.jpg") },
+    colors: [BURGUNDY, BLACK],
+    colorImages: { Burgundy: SHOE("burgundy-horsebit-loafers.jpg"), Black: SHOE("black-captoe-oxford.jpg") },
     sizes: EU,
     description:
       "Deep burgundy patent horsebit loafers with a gold-tone bit and a chunky sole. Rich colour, serious shine, instant outfit upgrade.",
@@ -322,7 +324,8 @@ export const products: Product[] = [
     rating: 4.9,
     reviews: 286,
     badge: "Best Seller",
-    colors: [TAN, BLACK, CREAM],
+    colors: [BLACK, TAN, CREAM],
+    colorImages: { Black: u("photo-1548036328-c9fa89d128fa"), Tan: u("photo-1590874103328-eac38a683ce7"), Cream: u("photo-1606522754091-a3bbf9ad4cb3") },
     sizes: ["One Size"],
     description:
       "A spacious structured tote that carries a laptop, a book and the day's essentials — with an interior zip pocket for the small things.",
@@ -343,7 +346,8 @@ export const products: Product[] = [
     price: 6850,
     rating: 4.8,
     reviews: 174,
-    colors: [COGNAC, DARK, CREAM],
+    colors: [BURGUNDY],
+    colorImages: { Burgundy: u("photo-1584917865442-de89df76afd3") },
     sizes: ["One Size"],
     description:
       "A soft-structured handbag with a magnetic top closure and an adjustable shoulder strap. Quietly elegant, every single day.",
@@ -363,7 +367,8 @@ export const products: Product[] = [
     reviews: 121,
     badge: "New",
     isNew: true,
-    colors: [BLACK, TAN, NAVY],
+    colors: [CREAM, BLACK, TAN],
+    colorImages: { Cream: u("photo-1591561954557-26941169b49e"), Black: u("photo-1548036328-c9fa89d128fa"), Tan: u("photo-1590874103328-eac38a683ce7") },
     sizes: ["One Size"],
     description:
       "A compact shoulder bag in pebbled leather with a chain-and-leather strap. Day to dinner, without missing a beat.",
@@ -384,6 +389,7 @@ export const products: Product[] = [
     reviews: 203,
     badge: "-17%",
     colors: [TAN, BLACK],
+    colorImages: { Tan: u("photo-1590874103328-eac38a683ce7"), Black: u("photo-1590739225287-bd31519780c3") },
     sizes: ["One Size"],
     description:
       "A hands-free crossbody with two zip compartments and a card slot inside. Light, secure and made for moving.",
@@ -405,8 +411,8 @@ export const products: Product[] = [
     reviews: 96,
     badge: "New",
     isNew: true,
-    colors: [TAN, DARK, BLACK, COGNAC, BURGUNDY],
-    colorImages: { Tan: BELT_IMG("belt-tan-classic.jpg"), "Dark Brown": BELT_IMG("belt-dark-classic.jpg"), Black: BELT_IMG("belt-black-classic.jpg"), Cognac: BELT_IMG("belt-cognac-classic.jpg"), Burgundy: BELT_IMG("belt-burgundy-classic.jpg") },
+    colors: [TAN, DARK, BLACK],
+    colorImages: { Tan: BELT_IMG("belt-tan-classic.jpg"), "Dark Brown": BELT_IMG("belt-vintage-brown.jpg"), Black: BELT_IMG("belt-black-saffiano.jpg") },
     sizes: ["S", "M", "L", "XL"],
     description:
       "A warm tan belt in full-grain leather with a brushed silver buckle and neat contrast stitching. The everyday classic, made to last.",
@@ -424,8 +430,8 @@ export const products: Product[] = [
     price: 2950,
     rating: 4.8,
     reviews: 64,
-    colors: [TAN, DARK, BLACK, COGNAC, BURGUNDY],
-    colorImages: { Tan: BELT_IMG("belt-gold-oval.jpg"), "Dark Brown": BELT_IMG("belt-dark-gold-oval.jpg"), Black: BELT_IMG("belt-black-gold-oval.jpg"), Cognac: BELT_IMG("belt-cognac-gold-oval.jpg"), Burgundy: BELT_IMG("belt-burgundy-gold-oval.jpg") },
+    colors: [TAN, BLACK],
+    colorImages: { Tan: BELT_IMG("belt-gold-oval.jpg"), Black: BELT_IMG("belt-black-saffiano.jpg") },
     sizes: ["S", "M", "L"],
     description:
       "A slim tan belt with a polished gold oval buckle and tonal stitching. Soft, light and made to finish an outfit.",
@@ -443,8 +449,8 @@ export const products: Product[] = [
     price: 2750,
     rating: 4.9,
     reviews: 88,
-    colors: [DARK, TAN, BLACK, COGNAC, BURGUNDY],
-    colorImages: { "Dark Brown": BELT_IMG("belt-dark-gold.jpg"), Tan: BELT_IMG("belt-tan-gold.jpg"), Black: BELT_IMG("belt-black-gold.jpg"), Cognac: BELT_IMG("belt-cognac-gold.jpg"), Burgundy: BELT_IMG("belt-burgundy-gold.jpg") },
+    colors: [DARK, TAN, BLACK],
+    colorImages: { "Dark Brown": BELT_IMG("belt-dark-gold.jpg"), Tan: BELT_IMG("belt-tan-classic.jpg"), Black: BELT_IMG("belt-black-saffiano.jpg") },
     sizes: ["S", "M", "L", "XL"],
     description:
       "A deep dark-brown belt in smooth full-grain leather with a polished gold buckle. Dressy, rich and quietly confident.",
@@ -462,8 +468,8 @@ export const products: Product[] = [
     price: 3450,
     rating: 4.7,
     reviews: 52,
-    colors: [TAN, DARK, BLACK, COGNAC, BURGUNDY],
-    colorImages: { Tan: BELT_IMG("belt-check-plaque.jpg"), "Dark Brown": BELT_IMG("belt-dark-check-plaque.jpg"), Black: BELT_IMG("belt-black-check-plaque.jpg"), Cognac: BELT_IMG("belt-cognac-check-plaque.jpg"), Burgundy: BELT_IMG("belt-burgundy-check-plaque.jpg") },
+    colors: [TAN, DARK, BLACK],
+    colorImages: { Tan: BELT_IMG("belt-check-plaque.jpg"), "Dark Brown": BELT_IMG("belt-vintage-brown.jpg"), Black: BELT_IMG("belt-black-saffiano.jpg") },
     sizes: ["S", "M", "L", "XL"],
     description:
       "A tan belt with a classic check lining peeking at the tip and a gold plaque buckle. Heritage character, modern finish.",
@@ -481,8 +487,8 @@ export const products: Product[] = [
     price: 3950,
     rating: 4.8,
     reviews: 73,
-    colors: [DARK, TAN, BLACK, COGNAC, BURGUNDY],
-    colorImages: { "Dark Brown": BELT_IMG("belt-polo-gold.jpg"), Tan: BELT_IMG("belt-tan-polo-gold.jpg"), Black: BELT_IMG("belt-black-polo-gold.jpg"), Cognac: BELT_IMG("belt-cognac-polo-gold.jpg"), Burgundy: BELT_IMG("belt-burgundy-polo-gold.jpg") },
+    colors: [DARK, BLACK],
+    colorImages: { "Dark Brown": BELT_IMG("belt-polo-gold.jpg"), Black: BELT_IMG("belt-black-horseshoe.jpg") },
     sizes: ["S", "M", "L", "XL"],
     description:
       "A rich dark-brown belt with a large gold plaque buckle. A statement piece for days when the details do the talking.",
@@ -500,8 +506,8 @@ export const products: Product[] = [
     price: 3250,
     rating: 4.8,
     reviews: 61,
-    colors: [DARK, BLACK, TAN, COGNAC, BURGUNDY],
-    colorImages: { "Dark Brown": BELT_IMG("belt-octagon-gold.jpg"), Black: BELT_IMG("belt-black-octagon-gold.jpg"), Tan: BELT_IMG("belt-tan-octagon-gold.jpg"), Cognac: BELT_IMG("belt-cognac-octagon-gold.jpg"), Burgundy: BELT_IMG("belt-burgundy-octagon-gold.jpg") },
+    colors: [DARK, BLACK, TAN],
+    colorImages: { "Dark Brown": BELT_IMG("belt-octagon-gold.jpg"), Black: BELT_IMG("belt-black-saffiano.jpg"), Tan: BELT_IMG("belt-tan-classic.jpg") },
     sizes: ["S", "M", "L", "XL"],
     description:
       "A dark-brown belt with a bold gold octagon buckle and clean stitching. Sharp lines, serious craft.",
@@ -519,8 +525,8 @@ export const products: Product[] = [
     price: 2950,
     rating: 4.9,
     reviews: 112,
-    colors: [BLACK, TAN, DARK, COGNAC, BURGUNDY],
-    colorImages: { Black: BELT_IMG("belt-black-saffiano.jpg"), Tan: BELT_IMG("belt-tan-saffiano.jpg"), "Dark Brown": BELT_IMG("belt-dark-saffiano.jpg"), Cognac: BELT_IMG("belt-cognac-saffiano.jpg"), Burgundy: BELT_IMG("belt-burgundy-saffiano.jpg") },
+    colors: [BLACK, TAN],
+    colorImages: { Black: BELT_IMG("belt-black-saffiano.jpg"), Tan: BELT_IMG("belt-tan-classic.jpg") },
     sizes: ["S", "M", "L", "XL"],
     description:
       "A black belt in fine cross-grain saffiano leather with a silver buckle. Scratch-resistant, sharp and made for the boardroom.",
@@ -538,8 +544,8 @@ export const products: Product[] = [
     price: 3450,
     rating: 4.7,
     reviews: 47,
-    colors: [BLACK, TAN, DARK, COGNAC, BURGUNDY],
-    colorImages: { Black: BELT_IMG("belt-black-horseshoe.jpg"), Tan: BELT_IMG("belt-tan-horseshoe.jpg"), "Dark Brown": BELT_IMG("belt-dark-horseshoe.jpg"), Cognac: BELT_IMG("belt-cognac-horseshoe.jpg"), Burgundy: BELT_IMG("belt-burgundy-horseshoe.jpg") },
+    colors: [BLACK, TAN, DARK],
+    colorImages: { Black: BELT_IMG("belt-black-horseshoe.jpg"), Tan: BELT_IMG("belt-tan-classic.jpg"), "Dark Brown": BELT_IMG("belt-vintage-brown.jpg") },
     sizes: ["S", "M", "L", "XL"],
     description:
       "A sleek black belt with a matte black horseshoe buckle. Understated, modern and made to disappear into the outfit — in a good way.",
@@ -557,8 +563,8 @@ export const products: Product[] = [
     price: 2650,
     rating: 4.8,
     reviews: 79,
-    colors: [DARK, COGNAC, TAN, BLACK, BURGUNDY],
-    colorImages: { "Dark Brown": BELT_IMG("belt-vintage-brown.jpg"), Cognac: BELT_IMG("belt-cognac-vintage-brown.jpg"), Tan: BELT_IMG("belt-tan-vintage-brown.jpg"), Black: BELT_IMG("belt-black-vintage-brown.jpg"), Burgundy: BELT_IMG("belt-burgundy-vintage-brown.jpg") },
+    colors: [DARK],
+    colorImages: { "Dark Brown": BELT_IMG("belt-vintage-brown.jpg") },
     sizes: ["S", "M", "L", "XL"],
     description:
       "A vintage-wash brown belt with a brushed silver buckle and a lived-in patina. Looks like it has stories — because it will.",
@@ -578,8 +584,8 @@ export const products: Product[] = [
     reviews: 58,
     badge: "New",
     isNew: true,
-    colors: [BURGUNDY, TAN, DARK, BLACK, COGNAC],
-    colorImages: { Burgundy: BELT_IMG("belt-croc-burgundy.jpg"), Tan: BELT_IMG("belt-tan-croc.jpg"), "Dark Brown": BELT_IMG("belt-dark-croc.jpg"), Black: BELT_IMG("belt-black-croc.jpg"), Cognac: BELT_IMG("belt-cognac-croc.jpg") },
+    colors: [BURGUNDY, BLACK],
+    colorImages: { Burgundy: BELT_IMG("belt-croc-burgundy.jpg"), Black: BELT_IMG("belt-black-saffiano.jpg") },
     sizes: ["S", "M", "L", "XL"],
     description:
       "A deep burgundy belt in croc-embossed leather with a gold octagon buckle. Our most luxurious belt — rich texture, serious shine.",
@@ -601,8 +607,8 @@ export const products: Product[] = [
     reviews: 96,
     badge: "New",
     isNew: true,
-    colors: [TAN, DARK, BLACK, COGNAC, BURGUNDY],
-    colorImages: { Tan: WALLET_IMG("wallet-slim-card-holder.jpg"), "Dark Brown": WALLET_IMG("wallet-slim-card-holder-dark.jpg"), Black: WALLET_IMG("wallet-slim-card-holder-black.jpg"), Cognac: WALLET_IMG("wallet-slim-card-holder-cognac.jpg"), Burgundy: WALLET_IMG("wallet-slim-card-holder-burgundy.jpg") },
+    colors: [TAN, DARK, BLACK],
+    colorImages: { Tan: WALLET_IMG("wallet-slim-card-holder.jpg"), "Dark Brown": WALLET_IMG("wallet-dark-bifold.jpg"), Black: WALLET_IMG("wallet-black-bifold.jpg") },
     sizes: ["One Size"],
     description:
       "A slim card holder in dark brown leather with a V-cut front pocket. Carries a few cards and folded notes — nothing more, nothing in the way.",
@@ -622,8 +628,8 @@ export const products: Product[] = [
     reviews: 142,
     badge: "New",
     isNew: true,
-    colors: [BLACK, TAN, DARK, COGNAC, BURGUNDY],
-    colorImages: { Black: WALLET_IMG("wallet-black-bifold.jpg"), Tan: WALLET_IMG("wallet-black-bifold-tan.jpg"), "Dark Brown": WALLET_IMG("wallet-black-bifold-dark.jpg"), Cognac: WALLET_IMG("wallet-black-bifold-cognac.jpg"), Burgundy: WALLET_IMG("wallet-black-bifold-burgundy.jpg") },
+    colors: [BLACK, TAN, DARK],
+    colorImages: { Black: WALLET_IMG("wallet-black-bifold.jpg"), Tan: WALLET_IMG("wallet-tan-bifold.jpg"), "Dark Brown": WALLET_IMG("wallet-dark-bifold.jpg") },
     sizes: ["One Size"],
     description:
       "A black bifold in pebbled full-grain leather with a small brass emblem. Eight card slots, two currency compartments and a coin pocket.",
@@ -641,8 +647,8 @@ export const products: Product[] = [
     price: 2750,
     rating: 4.7,
     reviews: 78,
-    colors: [TAN, DARK, BLACK, COGNAC, BURGUNDY],
-    colorImages: { Tan: WALLET_IMG("wallet-trifold-open.jpg"), "Dark Brown": WALLET_IMG("wallet-trifold-open-dark.jpg"), Black: WALLET_IMG("wallet-trifold-open-black.jpg"), Cognac: WALLET_IMG("wallet-trifold-open-cognac.jpg"), Burgundy: WALLET_IMG("wallet-trifold-open-burgundy.jpg") },
+    colors: [TAN, DARK, BLACK],
+    colorImages: { Tan: WALLET_IMG("wallet-trifold-open.jpg"), "Dark Brown": WALLET_IMG("wallet-dark-bifold.jpg"), Black: WALLET_IMG("wallet-black-bifold.jpg") },
     sizes: ["One Size"],
     description:
       "A trifold wallet that opens flat to show its card slots and zip coin section. Compact folded, generous inside.",
@@ -660,8 +666,8 @@ export const products: Product[] = [
     price: 3250,
     rating: 4.8,
     reviews: 64,
-    colors: [DARK, TAN, BLACK, COGNAC, BURGUNDY],
-    colorImages: { "Dark Brown": WALLET_IMG("wallet-rustic-bifold.jpg"), Tan: WALLET_IMG("wallet-rustic-bifold-tan.jpg"), Black: WALLET_IMG("wallet-rustic-bifold-black.jpg"), Cognac: WALLET_IMG("wallet-rustic-bifold-cognac.jpg"), Burgundy: WALLET_IMG("wallet-rustic-bifold-burgundy.jpg") },
+    colors: [DARK, TAN],
+    colorImages: { "Dark Brown": WALLET_IMG("wallet-rustic-bifold.jpg"), Tan: WALLET_IMG("wallet-tan-bifold.jpg") },
     sizes: ["One Size"],
     description:
       "A rustic bifold in dark brown leather with contrast stitching. Handmade character in every crease.",
@@ -679,8 +685,8 @@ export const products: Product[] = [
     price: 2850,
     rating: 4.7,
     reviews: 88,
-    colors: [DARK, TAN, BLACK, COGNAC, BURGUNDY],
-    colorImages: { "Dark Brown": WALLET_IMG("wallet-snap-bifold.jpg"), Tan: WALLET_IMG("wallet-snap-bifold-tan.jpg"), Black: WALLET_IMG("wallet-snap-bifold-black.jpg"), Cognac: WALLET_IMG("wallet-snap-bifold-cognac.jpg"), Burgundy: WALLET_IMG("wallet-snap-bifold-burgundy.jpg") },
+    colors: [DARK, BLACK],
+    colorImages: { "Dark Brown": WALLET_IMG("wallet-snap-bifold.jpg"), Black: WALLET_IMG("wallet-black-bifold.jpg") },
     sizes: ["One Size"],
     description:
       "A bifold with a snap tab closure in dark brown leather with contrast stitching. Keeps everything shut and secure.",
@@ -698,8 +704,8 @@ export const products: Product[] = [
     price: 3150,
     rating: 4.8,
     reviews: 57,
-    colors: [TAN, COGNAC, DARK, BLACK, BURGUNDY],
-    colorImages: { Tan: WALLET_IMG("wallet-pebbled-bifold.jpg"), Cognac: WALLET_IMG("wallet-pebbled-bifold-cognac.jpg"), "Dark Brown": WALLET_IMG("wallet-pebbled-bifold-dark.jpg"), Black: WALLET_IMG("wallet-pebbled-bifold-black.jpg"), Burgundy: WALLET_IMG("wallet-pebbled-bifold-burgundy.jpg") },
+    colors: [TAN, COGNAC, DARK],
+    colorImages: { Tan: WALLET_IMG("wallet-pebbled-bifold.jpg"), Cognac: BELT_IMG("belt-vintage-brown.jpg"), "Dark Brown": WALLET_IMG("wallet-dark-bifold.jpg") },
     sizes: ["One Size"],
     description:
       "A pebbled tan bifold with a slim metal plate and contrast stitching. Classic shape, modern finish.",
@@ -717,8 +723,8 @@ export const products: Product[] = [
     price: 2950,
     rating: 4.9,
     reviews: 121,
-    colors: [DARK, BLACK, TAN, COGNAC, BURGUNDY],
-    colorImages: { "Dark Brown": WALLET_IMG("wallet-dark-bifold.jpg"), Black: WALLET_IMG("wallet-dark-bifold-black.jpg"), Tan: WALLET_IMG("wallet-dark-bifold-tan.jpg"), Cognac: WALLET_IMG("wallet-dark-bifold-cognac.jpg"), Burgundy: WALLET_IMG("wallet-dark-bifold-burgundy.jpg") },
+    colors: [DARK, BLACK, TAN],
+    colorImages: { "Dark Brown": WALLET_IMG("wallet-dark-bifold.jpg"), Black: WALLET_IMG("wallet-black-bifold.jpg"), Tan: WALLET_IMG("wallet-tan-bifold.jpg") },
     sizes: ["One Size"],
     description:
       "A plain dark-brown bifold in smooth full-grain leather. No logos, no fuss — just the leather.",
@@ -736,8 +742,8 @@ export const products: Product[] = [
     price: 2950,
     rating: 4.8,
     reviews: 103,
-    colors: [TAN, COGNAC, DARK, BLACK, BURGUNDY],
-    colorImages: { Tan: WALLET_IMG("wallet-tan-bifold.jpg"), Cognac: WALLET_IMG("wallet-tan-bifold-cognac.jpg"), "Dark Brown": WALLET_IMG("wallet-tan-bifold-dark.jpg"), Black: WALLET_IMG("wallet-tan-bifold-black.jpg"), Burgundy: WALLET_IMG("wallet-tan-bifold-burgundy.jpg") },
+    colors: [TAN, COGNAC, DARK],
+    colorImages: { Tan: WALLET_IMG("wallet-tan-bifold.jpg"), Cognac: BELT_IMG("belt-vintage-brown.jpg"), "Dark Brown": WALLET_IMG("wallet-dark-bifold.jpg") },
     sizes: ["One Size"],
     description:
       "A plain tan bifold in full-grain leather with tonal stitching. The everyday wallet, made to age beautifully.",
@@ -758,7 +764,8 @@ export const products: Product[] = [
     rating: 4.9,
     reviews: 132,
     badge: "Best Seller",
-    colors: [TAN, BLACK, DARK],
+    colors: [SILVER, TAN],
+    colorImages: { Silver: u("photo-1523170335258-f5ed11844a49"), Tan: u("photo-1524592094714-0f0654e20314") },
     sizes: ["One Size"],
     description:
       "A timeless dress watch with a clean white dial and a hand-stitched full-grain leather strap. Quietly elegant, every single day.",
@@ -783,7 +790,8 @@ export const products: Product[] = [
     rating: 4.8,
     reviews: 98,
     badge: "-16%",
-    colors: [BLACK, DARK],
+    colors: [BLACK, SILVER],
+    colorImages: { Black: u("photo-1547996160-81dfa63595aa"), Silver: u("photo-1523170335258-f5ed11844a49") },
     sizes: ["One Size"],
     description:
       "A sporty chronograph with three sub-dials and a rugged oiled-leather strap. Built for the road, finished for the evening.",
@@ -808,7 +816,8 @@ export const products: Product[] = [
     reviews: 87,
     badge: "New",
     isNew: true,
-    colors: [TAN, BLACK, NAVY],
+    colors: [TAN, BLACK],
+    colorImages: { Tan: u("photo-1524592094714-0f0654e20314"), Black: u("photo-1434056886845-dac89ffe9b56") },
     sizes: ["One Size"],
     description:
       "A minimal dial with slim hands and a slim vegetable-tanned strap. Less, but better — the everyday watch that goes with everything.",
@@ -831,7 +840,8 @@ export const products: Product[] = [
     price: 18500,
     rating: 4.9,
     reviews: 76,
-    colors: [DARK, TAN],
+    colors: [BLACK],
+    colorImages: { Black: u("photo-1434056886845-dac89ffe9b56") },
     sizes: ["One Size"],
     description:
       "A vintage-inspired watch with a domed crystal, aged dial and a hand-burnished leather strap. Old soul, modern movement.",
@@ -857,7 +867,8 @@ export const products: Product[] = [
     rating: 4.8,
     reviews: 143,
     badge: "Best Seller",
-    colors: [TAN, DARK],
+    colors: [NAVY, BLACK],
+    colorImages: { Navy: u("photo-1553062407-98eeb64c6a62"), Black: u("photo-1547949003-9792a18a2601") },
     sizes: ["One Size"],
     description:
       "A rugged money bag in waxed full-grain leather with a drawstring top and a secure inner zip. For cash, documents and the journey.",
@@ -881,7 +892,8 @@ export const products: Product[] = [
     rating: 4.8,
     reviews: 89,
     badge: "-16%",
-    colors: [DARK, BLACK],
+    colors: [GREY, BLACK],
+    colorImages: { Grey: u("photo-1559563458-527698bf5295"), Black: u("photo-1547949003-9792a18a2601") },
     sizes: ["One Size"],
     description:
       "A flat document bag with a lockable zip and padded interior. Carries cash, passports and papers safely.",
@@ -906,7 +918,8 @@ export const products: Product[] = [
     rating: 5.0,
     reviews: 258,
     badge: "Best Seller",
-    colors: [DARK, TAN],
+    colors: [NAVY, BLACK],
+    colorImages: { Navy: u("photo-1553062407-98eeb64c6a62"), Black: u("photo-1547949003-9792a18a2601") },
     sizes: ["One Size"],
     description:
       "Our flagship backpack — full-grain leather, padded laptop sleeve, brass hardware and a silhouette that only gets better with age.",
@@ -927,7 +940,8 @@ export const products: Product[] = [
     price: 1850,
     rating: 4.8,
     reviews: 167,
-    colors: [DARK, BLACK, TAN],
+    colors: [SILVER, BLACK, TAN],
+    colorImages: { Silver: u("photo-1523170335258-f5ed11844a49"), Black: u("photo-1547996160-81dfa63595aa"), Tan: u("photo-1524592094714-0f0654e20314") },
     sizes: ["20 mm", "22 mm"],
     description:
       "A hand-stitched watch strap in vegetable-tanned leather with quick-release spring bars. Fits most watches in minutes.",
@@ -951,7 +965,8 @@ export const products: Product[] = [
     rating: 4.9,
     reviews: 98,
     badge: "-17%",
-    colors: [TAN, DARK],
+    colors: [GREY, CREAM],
+    colorImages: { Grey: u("photo-1605733513597-a8f8341084e6"), Cream: u("photo-1606522754091-a3bbf9ad4cb3") },
     sizes: ["One Size"],
     description:
       "A compact satchel in pebbled full-grain leather with brass buckles and an adjustable strap. Small, structured and endlessly useful.",
