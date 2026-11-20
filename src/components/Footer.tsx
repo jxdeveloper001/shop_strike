@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Icon } from "@iconify/react";
 
 const QUICK_LINKS = [
   { label: "Shop All", href: "/shop" },
@@ -10,11 +9,52 @@ const QUICK_LINKS = [
   { label: "My Account", href: "/account" },
 ];
 
+// Demo social icons — inline SVGs (lucide-style strokes) so they
+// always render. The old @iconify `solar:facebook-bold` /
+// `solar:instagram-bold` names do not exist, so those buttons were
+// empty circles. These are placeholders only ("coming soon"), not
+// links — the shop's real pages are not connected yet.
+function FacebookGlyph() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width={18}
+      height={18}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+    </svg>
+  );
+}
+
+function InstagramGlyph() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width={18}
+      height={18}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+      <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+    </svg>
+  );
+}
+
 const SOCIALS = [
-  { label: "Facebook", icon: "solar:facebook-bold" },
-  { label: "Instagram", icon: "solar:instagram-bold" },
-  { label: "YouTube", icon: "solar:youtube-bold" },
-  { label: "WhatsApp", icon: "solar:chat-round-bold" },
+  { label: "Facebook", Glyph: FacebookGlyph },
+  { label: "Instagram", Glyph: InstagramGlyph },
 ];
 
 function FooterYear() {
@@ -30,21 +70,21 @@ function FooterYear() {
 export default function Footer() {
   return (
     <footer className="bg-chocolate text-cream">
-      <div className="mx-auto grid max-w-7xl gap-6 px-4 py-6 sm:grid-cols-2 sm:px-6 lg:grid-cols-3">
+      <div className="mx-auto grid max-w-7xl gap-6 px-4 py-[74px] sm:grid-cols-2 sm:px-6 lg:grid-cols-3">
         <div>
           <p className="font-display text-2xl font-bold tracking-wide">SHOP STRIKE</p>
           <p className="mt-2 max-w-xs text-sm leading-relaxed text-cream/70">
             Premium leather goods, handcrafted in Bangladesh.
           </p>
           <div className="mt-3 flex gap-2">
-            {SOCIALS.map((s) => (
+            {SOCIALS.map(({ label, Glyph }) => (
               <span
-                key={s.label}
-                title={`${s.label} — coming soon`}
-                aria-label={`${s.label} (coming soon)`}
+                key={label}
+                title={`${label} — coming soon`}
+                aria-label={`${label} (coming soon)`}
                 className="cursor-default rounded-full bg-white/10 p-2.5 text-cream transition hover:bg-tan hover:text-chocolate"
               >
-                <Icon icon={s.icon} width={18} height={18} />
+                <Glyph />
               </span>
             ))}
           </div>
@@ -73,7 +113,7 @@ export default function Footer() {
       </div>
 
       <div className="border-t border-white/10">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-3 text-xs text-cream/60 sm:flex-row sm:px-6">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-10 text-xs text-cream/60 sm:flex-row sm:px-6">
           <p>
             © <FooterYear /> Shop Strike. All rights reserved.
           </p>
