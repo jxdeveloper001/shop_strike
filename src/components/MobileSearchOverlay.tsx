@@ -7,7 +7,8 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
 import { Icon } from "@iconify/react";
-import { categories, formatBDT, searchProducts } from "@/data/products";
+import { formatBDT } from "@/data/products";
+import { useCatalog, catalogSearch } from "@/context/CatalogContext";
 
 /**
  * Mobile-only search overlay: dark blurry backdrop, autofocused input,
@@ -21,10 +22,12 @@ export default function MobileSearchOverlay({
   onClose: () => void;
 }) {
   const router = useRouter();
+  const catalog = useCatalog();
+  const { categories } = catalog;
   const [query, setQuery] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const results = query.trim() ? searchProducts(query).slice(0, 6) : [];
+  const results = query.trim() ? catalogSearch(catalog, query).slice(0, 6) : [];
 
   useEffect(() => {
     if (!open) return;

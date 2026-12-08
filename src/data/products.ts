@@ -23,6 +23,8 @@ export type Product = {
   description: string;
   specs: { label: string; value: string }[];
   images: string[];
+  /** Units on hand. Only the DB-backed catalog sets this (admin panel). */
+  stock?: number;
 };
 
 const u = (id: string, w = 1000) =>

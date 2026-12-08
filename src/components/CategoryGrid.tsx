@@ -1,8 +1,9 @@
 import Link from "next/link";
 import Image from "next/image";
-import { categories } from "@/data/products";
+import { getCatalog } from "@/lib/catalog-server";
 
-export default function CategoryGrid() {
+export default async function CategoryGrid() {
+  const { categories } = await getCatalog();
   return (
     <section className="mx-auto max-w-7xl px-4 pt-[150px] pb-0 sm:px-6">
       <div className="mb-5 text-center sm:mb-6">

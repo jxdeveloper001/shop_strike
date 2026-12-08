@@ -3,7 +3,7 @@ import HeroSlider from "@/components/HeroSlider";
 import CategoryGrid from "@/components/CategoryGrid";
 import ProductCard from "@/components/ProductCard";
 import Reveal from "@/components/Reveal";
-import { products } from "@/data/products";
+import { getCatalog } from "@/lib/catalog-server";
 
 function SectionHeading({
   title,
@@ -32,7 +32,8 @@ function SectionHeading({
   );
 }
 
-export default function HomePage() {
+export default async function HomePage() {
+  const { products } = await getCatalog();
   const featured = products.filter((p) => p.badge === "Best Seller").slice(0, 10);
   const bestSellers = [...products].sort((a, b) => b.reviews - a.reviews).slice(0, 5);
   const newArrivals = products.filter((p) => p.isNew).slice(0, 5);

@@ -3,7 +3,8 @@
 import { Suspense, useMemo } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import ProductCard from "@/components/ProductCard";
-import { categories, products, searchProducts } from "@/data/products";
+import { useCatalog, catalogSearch } from "@/context/CatalogContext";
+import type { Product } from "@/data/products";
 import { SearchX } from "lucide-react";
 
 type SortKey = "featured" | "price-asc" | "price-desc" | "rating" | "new";
@@ -16,7 +17,7 @@ const SORTS: { key: SortKey; label: string }[] = [
   { key: "new", label: "Newest" },
 ];
 
-function sortProducts(list: typeof products, sort: SortKey) {
+function sortProducts(list: Product[], sort: SortKey) {
   const arr = [...list];
   switch (sort) {
     case "price-asc":
@@ -40,9 +41,11 @@ function ShopContent() {
   const sale = params.get("sale") === "1";
   const gender = params.get("gender") ?? "";
   const sort = (params.get("sort") as SortKey) || "featured";
+  const catalog = useCatalog();
+  const { products, categories } = catalog;
 
   const filtered = useMemo(() => {
-    let list = q ? searchProducts(q) : products;
+    let list = q ? catalogSearch(catalog, q) : products;
     if (cat !== "all") list = list.filter((p) => p.category === cat);
     if (sale) list = list.filter((p) => p.oldPrice !== undefined);
     if (gender === "mens")
@@ -50,7 +53,7 @@ function ShopContent() {
     if (gender === "womens")
       list = list.filter((p) => p.gender === "women" || p.gender === "unisex");
     return sortProducts(list, sort);
-  }, [q, cat, sale, gender, sort]);
+  }, [q, cat, sale, gender, sort, catalog, products]);
 
   const setParam = (key: string, value: string | null) => {
     const next = new URLSearchParams(params.toString());
@@ -87,7 +90,7 @@ function ShopContent() {
             onClick={() => setParam("cat", "all")}
             className={`rounded-full px-4 py-2 text-sm font-medium ring-1 transition ${
               cat === "all"
-                ? "bg-chocolate text-white ring-chocolate"
+                ? "bg-[var(--color-button-bg)] text-[var(--color-button-text)] ring-[var(--color-button-bg)]"
                 : "bg-white text-ink ring-line hover:ring-cocoa"
             }`}
           >
@@ -100,7 +103,7 @@ function ShopContent() {
               onClick={() => setParam("cat", c.slug)}
               className={`rounded-full px-4 py-2 text-sm font-medium ring-1 transition ${
                 cat === c.slug
-                  ? "bg-chocolate text-white ring-chocolate"
+                  ? "bg-[var(--color-button-bg)] text-[var(--color-button-text)] ring-[var(--color-button-bg)]"
                   : "bg-white text-ink ring-line hover:ring-cocoa"
               }`}
             >
@@ -139,7 +142,7 @@ function ShopContent() {
           <button
             type="button"
             onClick={() => router.push("/shop")}
-            className="mt-5 rounded-full bg-chocolate px-6 py-3 text-sm font-semibold text-white transition hover:bg-cocoa"
+            className="mt-5 rounded-full bg-[var(--color-button-bg)] px-6 py-3 text-sm font-semibold text-[var(--color-button-text)] transition hover:bg-[var(--color-button-hover)]"
           >
             Browse All Products
           </button>

@@ -1,4 +1,4 @@
-import { getProduct } from "@/data/products";
+import { getCatalog } from "@/lib/catalog-server";
 import { getSupabaseServiceClient } from "@/lib/supabase/service";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import {
@@ -124,6 +124,8 @@ export async function POST(req: Request) {
 
   // Validate items against the server catalog and recompute the price.
   // Client-supplied prices/totals are never trusted.
+  const catalog = await getCatalog();
+  const getProduct = (id: string) => catalog.products.find((p) => p.id === id);
   const items: OrderItemInput[] = [];
   for (const raw of itemsRaw as unknown[]) {
     const it = raw as Record<string, unknown>;

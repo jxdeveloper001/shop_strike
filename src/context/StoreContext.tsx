@@ -10,7 +10,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { getProduct } from "@/data/products";
+import { useCatalog, catalogProduct } from "@/context/CatalogContext";
 import { useAuth } from "@/context/AuthContext";
 import {
   mergeCarts,
@@ -132,6 +132,7 @@ function newGuestId(): string {
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const { user, openLoginModal } = useAuth();
+  const catalog = useCatalog();
   const [cart, setCart] = useState<CartItem[]>([]);
   const [wishlist, setWishlist] = useState<string[]>([]);
   const [orders, setOrders] = useState<LocalOrder[]>([]);
@@ -425,10 +426,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const cartSubtotal = useMemo(
     () =>
       cart.reduce((s, i) => {
-        const p = getProduct(i.id);
+        const p = catalogProduct(catalog, i.id);
         return s + (p ? p.price * i.qty : 0);
       }, 0),
-    [cart],
+    [cart, catalog],
   );
 
   const value: StoreContextValue = {

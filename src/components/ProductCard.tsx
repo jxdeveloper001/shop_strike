@@ -69,7 +69,7 @@ export default function ProductCard({ product }: { product: Product }) {
         <button
           type="button"
           onClick={() => addToCart(product.id, 1, product.colors[0]?.name, product.sizes[0])}
-          className="mt-2.5 w-full rounded-full bg-chocolate py-2 text-[13px] font-semibold text-white transition hover:bg-cocoa active:scale-[0.98]"
+          className="mt-2.5 w-full rounded-full bg-[var(--color-button-bg)] py-2 text-[13px] font-semibold text-[var(--color-button-text)] transition hover:bg-[var(--color-button-hover)] active:scale-[0.98]"
         >
           Add to Cart
         </button>

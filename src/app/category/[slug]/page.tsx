@@ -1,9 +1,10 @@
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import ProductCard from "@/components/ProductCard";
-import { getCategory, products, categories } from "@/data/products";
+import { getCatalog } from "@/lib/catalog-server";
 
-export function generateStaticParams() {
+export async function generateStaticParams() {
+  const { categories } = await getCatalog();
   return categories.map((c) => ({ slug: c.slug }));
 }
 
@@ -13,7 +14,8 @@ export default async function CategoryPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const category = getCategory(slug);
+  const { products, categories } = await getCatalog();
+  const category = categories.find((c) => c.slug === slug);
   if (!category) notFound();
 
   // FRESH COLLECTION is virtual: it lists every product flagged isNew.

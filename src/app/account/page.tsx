@@ -17,7 +17,8 @@ import {
   Trash2,
   User,
 } from "lucide-react";
-import { formatBDT, getProduct } from "@/data/products";
+import { formatBDT } from "@/data/products";
+import { useCatalog, catalogProduct } from "@/context/CatalogContext";
 import { useStore } from "@/context/StoreContext";
 import { useAuth } from "@/context/AuthContext";
 import OrderCard from "@/components/OrderCard";
@@ -56,6 +57,7 @@ export default function AccountPage() {
   const { user, logout, openLoginModal, supabaseConfigured } = useAuth();
   const { wishlist, toggleWishlist, addToCart, cart, setQty, removeFromCart, cartSubtotal, cartCount, showToast, orders, storageAvailable, justPlacedOrderNo, clearJustPlaced } =
     useStore();
+  const catalog = useCatalog();
   const [tab, setTab] = useState<Tab>("profile");
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
@@ -142,11 +144,11 @@ export default function AccountPage() {
   }, [user]);
 
   const savedItems = wishlist
-    .map((id) => getProduct(id))
+    .map((id) => catalogProduct(catalog, id))
     .filter((p): p is NonNullable<typeof p> => Boolean(p));
 
   const cartLines = cart
-    .map((item) => ({ item, product: getProduct(item.id) }))
+    .map((item) => ({ item, product: catalogProduct(catalog, item.id) }))
     .filter((l): l is { item: (typeof cart)[number]; product: NonNullable<typeof l["product"]> } =>
       Boolean(l.product),
     );
@@ -207,7 +209,7 @@ export default function AccountPage() {
         vertical ? "w-full" : ""
       } ${
         tab === t.key
-          ? "bg-chocolate text-white"
+          ? "bg-[var(--color-button-bg)] text-[var(--color-button-text)]"
           : "bg-white text-ink ring-1 ring-line hover:bg-cream-deep"
       }`}
     >
@@ -288,7 +290,7 @@ export default function AccountPage() {
               <button
                 type="button"
                 onClick={openLoginModal}
-                className="mt-4 flex w-full items-center gap-2.5 rounded-full bg-chocolate px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-cocoa"
+                className="mt-4 flex w-full items-center gap-2.5 rounded-full bg-[var(--color-button-bg)] px-4 py-2.5 text-sm font-semibold text-[var(--color-button-text)] transition hover:bg-[var(--color-button-hover)]"
               >
                 <LogIn className="h-4 w-4" />
                 Sign in with Google
@@ -377,7 +379,7 @@ export default function AccountPage() {
                 <button
                   type="button"
                   onClick={saveProfile}
-                  className="rounded-full bg-chocolate px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-cocoa"
+                  className="rounded-full bg-[var(--color-button-bg)] px-6 py-2.5 text-sm font-semibold text-[var(--color-button-text)] transition hover:bg-[var(--color-button-hover)]"
                 >
                   Save Profile
                 </button>
@@ -423,7 +425,7 @@ export default function AccountPage() {
                   </p>
                   <Link
                     href="/shop"
-                    className="mt-4 inline-block rounded-full bg-chocolate px-6 py-3 text-sm font-semibold text-white transition hover:bg-cocoa"
+                    className="mt-4 inline-block rounded-full bg-[var(--color-button-bg)] px-6 py-3 text-sm font-semibold text-[var(--color-button-text)] transition hover:bg-[var(--color-button-hover)]"
                   >
                     Browse Products
                   </Link>
@@ -458,7 +460,7 @@ export default function AccountPage() {
                       <button
                         type="button"
                         onClick={() => addToCart(p.id, 1, p.colors[0]?.name, p.sizes[0])}
-                        className="hidden shrink-0 rounded-full bg-chocolate px-4 py-2 text-xs font-semibold text-white transition hover:bg-cocoa sm:block"
+                        className="hidden shrink-0 rounded-full bg-[var(--color-button-bg)] px-4 py-2 text-xs font-semibold text-[var(--color-button-text)] transition hover:bg-[var(--color-button-hover)] sm:block"
                       >
                         Add to Cart
                       </button>
@@ -489,7 +491,7 @@ export default function AccountPage() {
                   <p className="text-sm text-muted">Your cart is empty.</p>
                   <Link
                     href="/shop"
-                    className="mt-4 inline-block rounded-full bg-chocolate px-6 py-3 text-sm font-semibold text-white transition hover:bg-cocoa"
+                    className="mt-4 inline-block rounded-full bg-[var(--color-button-bg)] px-6 py-3 text-sm font-semibold text-[var(--color-button-text)] transition hover:bg-[var(--color-button-hover)]"
                   >
                     Browse Products
                   </Link>
@@ -564,7 +566,7 @@ export default function AccountPage() {
                     </p>
                     <Link
                       href="/cart"
-                      className="rounded-full bg-chocolate px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-cocoa"
+                      className="rounded-full bg-[var(--color-button-bg)] px-6 py-2.5 text-sm font-semibold text-[var(--color-button-text)] transition hover:bg-[var(--color-button-hover)]"
                     >
                       Go to Cart →
                     </Link>
@@ -617,7 +619,7 @@ export default function AccountPage() {
                     <p className="text-sm text-muted">No orders yet.</p>
                     <Link
                       href="/shop"
-                      className="mt-4 inline-block rounded-full bg-chocolate px-6 py-3 text-sm font-semibold text-white transition hover:bg-cocoa"
+                      className="mt-4 inline-block rounded-full bg-[var(--color-button-bg)] px-6 py-3 text-sm font-semibold text-[var(--color-button-text)] transition hover:bg-[var(--color-button-hover)]"
                     >
                       Browse Products
                     </Link>
@@ -665,7 +667,7 @@ export default function AccountPage() {
                       aria-label={label}
                       onClick={() => setPref(key)}
                       className={`relative h-6 w-11 shrink-0 rounded-full transition ${
-                        prefs[key] ? "bg-chocolate" : "bg-line"
+                        prefs[key] ? "bg-[var(--color-button-bg)]" : "bg-line"
                       }`}
                     >
                       <span

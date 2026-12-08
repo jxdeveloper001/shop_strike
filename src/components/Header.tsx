@@ -1,23 +1,17 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { X } from "lucide-react";
 import { Icon } from "@iconify/react";
 import { useStore } from "@/context/StoreContext";
 import { useAuth } from "@/context/AuthContext";
-import { categories, formatBDT, searchProducts } from "@/data/products";
+import { formatBDT } from "@/data/products";
+import { useCatalog, catalogSearch } from "@/context/CatalogContext";
 import MobileSearchOverlay from "@/components/MobileSearchOverlay";
 
-const NAV_LINKS = [
-  { label: "Shop All", href: "/shop" },
-  { label: "Offer", href: "/shop?sale=1" },
-  { label: "Mens", href: "/shop?gender=mens" },
-  { label: "Womens", href: "/shop?gender=womens" },
-  { label: "Fresh Collection", href: "/category/fresh-collection" },
-];
 
 export default function Header() {
   // The badge shows only the items added since the cart was last
@@ -26,6 +20,7 @@ export default function Header() {
   const { cartBadgeCount, cartCount } = useStore();
   const { user, openLoginModal } = useAuth();
   const router = useRouter();
+  const pathname = usePathname();
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -33,7 +28,67 @@ export default function Header() {
   const boxRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLElement>(null);
 
-  const results = query.trim() ? searchProducts(query).slice(0, 6) : [];
+  const catalog = useCatalog();
+  const { categories, settings } = catalog;
+  // Nav links + logo come from Customize > Header / Logo (admin).
+  const navLinks = settings.header.navLinks.filter((l) => l.enabled);
+  const logoUrl = settings.logo.url ?? "/logo.png";
+  const results = query.trim() ? catalogSearch(catalog, query).slice(0, 6) : [];
+  // Header icons, rendered in the order (and only the ones) the admin
+  // enabled in Customize > Header. Same buttons as before, just driven
+  // by settings instead of hardcoded.
+  const headerIcons = settings.header.icons.filter((i) => i.enabled);
+  const iconEls: Record<string, React.ReactNode> = {
+    search: (
+      <button
+        type="button"
+        aria-label="Search"
+        onClick={() => setMobileSearchOpen(true)}
+        className="rounded-full p-2.5 text-chocolate transition hover:bg-cream-deep md:hidden"
+      >
+        <Icon icon="solar:magnifer-linear" width={23} height={23} />
+      </button>
+    ),
+    cart: (
+      <Link
+        href="/cart"
+        aria-label={
+          cartBadgeCount > 0
+            ? `Cart, ${cartBadgeCount} new items`
+            : `Cart, ${cartCount} items`
+        }
+        className="relative rounded-full p-2.5 text-chocolate transition hover:bg-cream-deep"
+      >
+        <Icon icon="solar:cart-3-linear" width={23} height={23} />
+        {cartBadgeCount > 0 && (
+          <span className="absolute -top-0.5 -right-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-chocolate px-1 text-[11px] font-semibold text-white">
+            {cartBadgeCount}
+          </span>
+        )}
+      </Link>
+    ),
+    profile: user ? (
+      <Link
+        href="/account"
+        aria-label={`Account, signed in as ${user.name}`}
+        className="rounded-full p-2.5 text-chocolate transition hover:bg-cream-deep"
+      >
+        <span className="flex h-[23px] w-[23px] items-center justify-center rounded-full bg-chocolate text-sm font-bold text-white">
+          {user.name.charAt(0)}
+        </span>
+      </Link>
+    ) : (
+      <button
+        type="button"
+        onClick={openLoginModal}
+        aria-label="Account — sign in"
+        className="rounded-full p-2.5 text-chocolate transition hover:bg-cream-deep"
+      >
+        <Icon icon="solar:user-linear" width={23} height={23} />
+      </button>
+    ),
+  };
+
 
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
@@ -70,6 +125,10 @@ export default function Header() {
       document.body.style.overflow = prev;
     };
   }, [mobileOpen]);
+
+  // The admin panel has its own shell — no storefront header there.
+  // (Placed after every hook, so hook order never changes.)
+  if (pathname?.startsWith("/admin")) return null;
 
   const submitSearch = () => {
     if (!query.trim()) return;
@@ -172,7 +231,7 @@ export default function Header() {
 
           <Link href="/" className="flex shrink-0 items-center" aria-label="Shop Strike — home">
             <Image
-              src="/logo.png"
+              src={logoUrl}
               alt="Shop Strike"
               width={300}
               height={117}
@@ -190,7 +249,7 @@ export default function Header() {
               the hamburger menu). Chocolate letters; a line grows in
               under the letter on hover. */}
           <nav className="ml-auto hidden items-center gap-0.5 lg:flex" aria-label="Categories">
-            {NAV_LINKS.map((l) => (
+            {navLinks.map((l) => (
               <Link
                 key={l.label}
                 href={l.href}
@@ -206,50 +265,9 @@ export default function Header() {
           </nav>
 
           <div className="ml-auto flex items-center gap-0.5 sm:gap-1 lg:ml-3">
-            <button
-              type="button"
-              aria-label="Search"
-              onClick={() => setMobileSearchOpen(true)}
-              className="rounded-full p-2.5 text-chocolate transition hover:bg-cream-deep md:hidden"
-            >
-              <Icon icon="solar:magnifer-linear" width={23} height={23} />
-            </button>
-            <Link
-              href="/cart"
-              aria-label={
-                cartBadgeCount > 0
-                  ? `Cart, ${cartBadgeCount} new items`
-                  : `Cart, ${cartCount} items`
-              }
-              className="relative rounded-full p-2.5 text-chocolate transition hover:bg-cream-deep"
-            >
-              <Icon icon="solar:cart-3-linear" width={23} height={23} />
-              {cartBadgeCount > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-chocolate px-1 text-[11px] font-semibold text-white">
-                  {cartBadgeCount}
-                </span>
-              )}
-            </Link>
-            {user ? (
-              <Link
-                href="/account"
-                aria-label={`Account, signed in as ${user.name}`}
-                className="rounded-full p-2.5 text-chocolate transition hover:bg-cream-deep"
-              >
-                <span className="flex h-[23px] w-[23px] items-center justify-center rounded-full bg-chocolate text-sm font-bold text-white">
-                  {user.name.charAt(0)}
-                </span>
-              </Link>
-            ) : (
-              <button
-                type="button"
-                onClick={openLoginModal}
-                aria-label="Account — sign in"
-                className="rounded-full p-2.5 text-chocolate transition hover:bg-cream-deep"
-              >
-                <Icon icon="solar:user-linear" width={23} height={23} />
-              </button>
-            )}
+            {headerIcons.map((icon) => (
+              <Fragment key={icon.id}>{iconEls[icon.id]}</Fragment>
+            ))}
           </div>
         </div>
 
@@ -277,7 +295,7 @@ export default function Header() {
       >
         <div className="flex items-center justify-between border-b border-line px-4 py-3">
           <Image
-            src="/logo.png"
+            src={logoUrl}
             alt="Shop Strike"
             width={120}
             height={47}
@@ -293,7 +311,7 @@ export default function Header() {
           </button>
         </div>
         <ul className="px-3 py-2">
-          {NAV_LINKS.map((l) => (
+          {navLinks.map((l) => (
             <li key={l.label}>
               <Link
                 href={l.href}

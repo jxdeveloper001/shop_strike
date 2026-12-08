@@ -2,12 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-
-const QUICK_LINKS = [
-  { label: "Shop All", href: "/shop" },
-  { label: "Wishlist", href: "/wishlist" },
-  { label: "My Account", href: "/account" },
-];
+import { usePathname } from "next/navigation";
+import { useCatalog } from "@/context/CatalogContext";
 
 // Demo social icons — inline SVGs (lucide-style strokes) so they
 // always render. The old @iconify `solar:facebook-bold` /
@@ -68,16 +64,29 @@ function FooterYear() {
 }
 
 export default function Footer() {
+  // Footer content comes from Customize > Footer (admin). The default
+  // settings equal the live values, so nothing changes visually until
+  // the admin edits them.
+  const pathname = usePathname();
+  const { settings } = useCatalog();
+  const footer = settings.footer;
+  const socials = SOCIALS.filter((s) =>
+    s.label === "Facebook" ? footer.socials.facebook : footer.socials.instagram,
+  );
+  // The admin panel has its own shell — no storefront footer there.
+  // (Placed after every hook, so hook order never changes.)
+  if (pathname?.startsWith("/admin")) return null;
   return (
     <footer className="bg-chocolate text-cream">
       <div className="mx-auto grid max-w-7xl gap-6 px-4 py-[74px] sm:grid-cols-2 sm:px-6 lg:grid-cols-3">
+        {footer.sections.brand && (
         <div>
           <p className="font-display text-2xl font-bold tracking-wide">SHOP STRIKE</p>
           <p className="mt-2 max-w-xs text-sm leading-relaxed text-cream/70">
-            Premium leather goods, handcrafted in Bangladesh.
+            {footer.tagline}
           </p>
           <div className="mt-3 flex gap-2">
-            {SOCIALS.map(({ label, Glyph }) => (
+            {socials.map(({ label, Glyph }) => (
               <span
                 key={label}
                 title={`${label} — coming soon`}
@@ -89,11 +98,13 @@ export default function Footer() {
             ))}
           </div>
         </div>
+        )}
 
+        {footer.sections.quickLinks && (
         <nav aria-label="Quick links">
           <h3 className="text-sm font-semibold tracking-wider text-tan uppercase">Quick Links</h3>
           <ul className="mt-3 space-y-2">
-            {QUICK_LINKS.map((l) => (
+            {footer.quickLinks.map((l) => (
               <li key={l.label}>
                 <Link href={l.href} className="text-sm text-cream/75 transition hover:text-white">
                   {l.label}
@@ -102,14 +113,17 @@ export default function Footer() {
             ))}
           </ul>
         </nav>
+        )}
 
+        {footer.sections.contact && (
         <div>
           <h3 className="text-sm font-semibold tracking-wider text-tan uppercase">Contact</h3>
           <ul className="mt-3 space-y-2 text-sm text-cream/75">
-            <li>hello@shopstrike.com.bd</li>
-            <li>Dhaka, Bangladesh</li>
+            <li>{footer.contactEmail}</li>
+            <li>{footer.contactLocation}</li>
           </ul>
         </div>
+        )}
       </div>
 
       <div className="border-t border-white/10">

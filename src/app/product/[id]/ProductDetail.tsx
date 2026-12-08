@@ -5,12 +5,14 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Bookmark, Minus, Plus, Star } from "lucide-react";
-import { formatBDT, getProduct, relatedProducts } from "@/data/products";
+import { formatBDT } from "@/data/products";
+import { useCatalog, catalogProduct, catalogRelated } from "@/context/CatalogContext";
 import { useStore } from "@/context/StoreContext";
 import ProductCard from "@/components/ProductCard";
 
 export default function ProductDetail({ id }: { id: string }) {
-  const product = getProduct(id);
+  const catalog = useCatalog();
+  const product = catalogProduct(catalog, id);
   const { addToCart, toggleWishlist, isWishlisted, showToast } = useStore();
   const router = useRouter();
 
@@ -66,7 +68,7 @@ export default function ProductDetail({ id }: { id: string }) {
         </p>
         <Link
           href="/shop"
-          className="mt-6 inline-block rounded-full bg-chocolate px-6 py-3 text-sm font-semibold text-white transition hover:bg-cocoa"
+          className="mt-6 inline-block rounded-full bg-[var(--color-button-bg)] px-6 py-3 text-sm font-semibold text-[var(--color-button-text)] transition hover:bg-[var(--color-button-hover)]"
         >
           Browse All Products
         </Link>
@@ -75,7 +77,7 @@ export default function ProductDetail({ id }: { id: string }) {
   }
 
   const saved = isWishlisted(product.id);
-  const related = relatedProducts(product, 5);
+  const related = catalogRelated(catalog, product, 5);
 
   // Sign-in required for cart, Buy Now and Wishlist: addToCart
   // returns false for a guest (and opens the Google sign-in popup),
@@ -241,7 +243,7 @@ export default function ProductDetail({ id }: { id: string }) {
                     aria-pressed={size === s}
                     className={`rounded-full px-4 py-2 text-sm font-medium ring-1 transition ${
                       size === s
-                        ? "bg-chocolate text-white ring-chocolate"
+                        ? "bg-[var(--color-button-bg)] text-[var(--color-button-text)] ring-[var(--color-button-bg)]"
                         : "bg-white text-ink ring-line hover:ring-cocoa"
                     }`}
                   >
@@ -287,7 +289,7 @@ export default function ProductDetail({ id }: { id: string }) {
           <button
             type="button"
             onClick={handleAddToCart}
-            className="mt-2.5 w-full rounded-full bg-chocolate px-6 py-3 text-sm font-semibold text-white transition hover:bg-cocoa active:scale-[0.98]"
+            className="mt-2.5 w-full rounded-full bg-[var(--color-button-bg)] px-6 py-3 text-sm font-semibold text-[var(--color-button-text)] transition hover:bg-[var(--color-button-hover)] active:scale-[0.98]"
           >
             Add to Cart
           </button>

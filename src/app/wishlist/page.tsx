@@ -3,13 +3,15 @@
 import Link from "next/link";
 import Image from "next/image";
 import { Bookmark, Trash2 } from "lucide-react";
-import { formatBDT, getProduct } from "@/data/products";
+import { formatBDT } from "@/data/products";
+import { useCatalog, catalogProduct } from "@/context/CatalogContext";
 import { useStore } from "@/context/StoreContext";
 
 export default function WishlistPage() {
   const { wishlist, toggleWishlist, addToCart } = useStore();
+  const catalog = useCatalog();
   const items = wishlist
-    .map((id) => getProduct(id))
+    .map((id) => catalogProduct(catalog, id))
     .filter((p): p is NonNullable<typeof p> => Boolean(p));
 
   if (items.length === 0) {
@@ -26,7 +28,7 @@ export default function WishlistPage() {
         </p>
         <Link
           href="/shop"
-          className="mt-6 inline-block rounded-full bg-chocolate px-6 py-3 text-sm font-semibold text-white transition hover:bg-cocoa"
+          className="mt-6 inline-block rounded-full bg-[var(--color-button-bg)] px-6 py-3 text-sm font-semibold text-[var(--color-button-text)] transition hover:bg-[var(--color-button-hover)]"
         >
           Discover Products
         </Link>
@@ -83,7 +85,7 @@ export default function WishlistPage() {
               <button
                 type="button"
                 onClick={() => addToCart(p.id, 1, p.colors[0]?.name, p.sizes[0])}
-                className="mt-3 w-full rounded-full bg-chocolate py-2.5 text-sm font-semibold text-white transition hover:bg-cocoa"
+                className="mt-3 w-full rounded-full bg-[var(--color-button-bg)] py-2.5 text-sm font-semibold text-[var(--color-button-text)] transition hover:bg-[var(--color-button-hover)]"
               >
                 Add to Cart
               </button>

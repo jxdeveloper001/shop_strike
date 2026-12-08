@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { heroBanners } from "@/data/products";
+import { useCatalog } from "@/context/CatalogContext";
 
 const AUTO_ADVANCE_MS = 4500;
 const TRANSITION_MS = 700;
@@ -45,6 +45,7 @@ const SWIPE_MIN_PX = 50;
  * the baked-in logo/text fully visible, sm:object-center on desktop.
  */
 export default function HeroSlider() {
+  const heroBanners = useCatalog().banners;
   const n = heroBanners.length;
   // pos is the track position: 0 = clone of last, 1..n = real slides, n+1 = clone of first.
   const [pos, setPos] = useState(1);

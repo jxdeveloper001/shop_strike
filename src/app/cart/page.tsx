@@ -5,7 +5,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import { CheckCircle2, Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
-import { formatBDT, getProduct } from "@/data/products";
+import { formatBDT } from "@/data/products";
+import { useCatalog, catalogProduct } from "@/context/CatalogContext";
 import { useStore, type LocalOrder } from "@/context/StoreContext";
 import { useAuth } from "@/context/AuthContext";
 import { useRouter } from "next/navigation";
@@ -27,6 +28,7 @@ function newIdempotencyKey(): string {
 
 export default function CartPage() {
   const { cart, setQty, removeFromCart, cartSubtotal, clearCart, showToast, guestId, orders, recordOrder, markCartSeen } = useStore();
+  const catalog = useCatalog();
   const router = useRouter();
   const { user, openLoginModal } = useAuth();
   const [checkoutOpen, setCheckoutOpen] = useState(false);
@@ -58,9 +60,9 @@ export default function CartPage() {
   const lines = useMemo(
     () =>
       cart
-        .map((item) => ({ item, product: getProduct(item.id) }))
-        .filter((l): l is { item: typeof cart[number]; product: NonNullable<ReturnType<typeof getProduct>> } => Boolean(l.product)),
-    [cart],
+        .map((item) => ({ item, product: catalogProduct(catalog, item.id) }))
+        .filter((l): l is { item: typeof cart[number]; product: NonNullable<ReturnType<typeof catalogProduct>> } => Boolean(l.product)),
+    [cart, catalog],
   );
 
   // Prefill the checkout form so nobody re-enters the same details:
@@ -357,7 +359,7 @@ export default function CartPage() {
           </p>
           <Link
             href="/shop"
-            className="mt-6 inline-block rounded-full bg-chocolate px-6 py-3 text-sm font-semibold text-white transition hover:bg-cocoa"
+            className="mt-6 inline-block rounded-full bg-[var(--color-button-bg)] px-6 py-3 text-sm font-semibold text-[var(--color-button-text)] transition hover:bg-[var(--color-button-hover)]"
           >
             Continue Shopping
           </Link>
@@ -460,7 +462,7 @@ export default function CartPage() {
           <button
             type="button"
             onClick={() => (user ? setCheckoutOpen(true) : openLoginModal())}
-            className="mt-5 w-full rounded-full bg-chocolate py-3.5 text-sm font-semibold text-white transition hover:bg-cocoa"
+            className="mt-5 w-full rounded-full bg-[var(--color-button-bg)] py-3.5 text-sm font-semibold text-[var(--color-button-text)] transition hover:bg-[var(--color-button-hover)]"
           >
             Checkout
           </button>
@@ -570,7 +572,7 @@ export default function CartPage() {
                             type="button"
                             onClick={sendOtp}
                             disabled={otpBusy}
-                            className="mt-3 w-full rounded-full bg-chocolate py-2.5 text-sm font-semibold text-white transition hover:bg-cocoa disabled:opacity-70"
+                            className="mt-3 w-full rounded-full bg-[var(--color-button-bg)] py-2.5 text-sm font-semibold text-[var(--color-button-text)] transition hover:bg-[var(--color-button-hover)] disabled:opacity-70"
                           >
                             {otpBusy ? "Sending…" : "Send verification code"}
                           </button>
@@ -587,7 +589,7 @@ export default function CartPage() {
                               type="button"
                               onClick={verifyOtp}
                               disabled={otpBusy}
-                              className="shrink-0 rounded-full bg-chocolate px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-cocoa disabled:opacity-70"
+                              className="shrink-0 rounded-full bg-[var(--color-button-bg)] px-5 py-2.5 text-sm font-semibold text-[var(--color-button-text)] transition hover:bg-[var(--color-button-hover)] disabled:opacity-70"
                             >
                               {otpBusy ? "Checking…" : "Verify"}
                             </button>
@@ -614,7 +616,7 @@ export default function CartPage() {
                   type="button"
                   onClick={placeOrder}
                   disabled={placing}
-                  className="w-full rounded-full bg-chocolate py-3.5 text-sm font-semibold text-white transition hover:bg-cocoa disabled:opacity-70"
+                  className="w-full rounded-full bg-[var(--color-button-bg)] py-3.5 text-sm font-semibold text-[var(--color-button-text)] transition hover:bg-[var(--color-button-hover)] disabled:opacity-70"
                 >
                   {placing ? "Placing order…" : `Place Order — ${formatBDT(total)}`}
                 </button>

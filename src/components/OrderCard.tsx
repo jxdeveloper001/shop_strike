@@ -1,7 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { formatBDT, getProduct } from "@/data/products";
+import { formatBDT } from "@/data/products";
+import { useCatalog, catalogProduct } from "@/context/CatalogContext";
 import type { LocalOrder } from "@/context/StoreContext";
 
 /**
@@ -12,6 +13,7 @@ import type { LocalOrder } from "@/context/StoreContext";
  * Shown in the account's Orders section — never on the cart page.
  */
 export default function OrderCard({ order }: { order: LocalOrder }) {
+  const catalog = useCatalog();
   const subtotal = order.items.reduce((s, i) => s + i.price * i.qty, 0);
   const deliveryFee = Math.max(0, order.total - subtotal);
   const itemCount = order.items.reduce((s, i) => s + i.qty, 0);
@@ -43,7 +45,7 @@ export default function OrderCard({ order }: { order: LocalOrder }) {
       <p className="mt-2 text-xs text-muted">{itemCount} item(s)</p>
       <ul className="mt-2 divide-y divide-line">
         {order.items.map((item) => {
-          const product = getProduct(item.id);
+          const product = catalogProduct(catalog, item.id);
           return (
             <li
               key={`${item.id}-${item.color}-${item.size}`}
