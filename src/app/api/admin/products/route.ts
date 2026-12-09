@@ -17,7 +17,10 @@ export async function GET(req: Request) {
   let query = svc.from("products").select("*").order("sort_order", { ascending: true });
   if (q) query = query.ilike("name", `%${q}%`);
   const { data, error } = await query;
-  if (error) return jsonError(500, "db_error", "Could not load products.");
+  if (error) {
+    console.error("[ADMIN-DIAG] products GET db error:", JSON.stringify({ message: error.message, code: error.code, details: error.details, hint: error.hint }));
+    return jsonError(500, "db_error", "Could not load products.");
+  }
   return Response.json({ products: (data ?? []).map(rowToProduct) });
 }
 

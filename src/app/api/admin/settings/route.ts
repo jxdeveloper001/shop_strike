@@ -37,7 +37,10 @@ export async function PUT(req: Request) {
   const { error } = await g.svc
     .from("site_settings")
     .upsert({ key, value: merged, updated_at: new Date().toISOString() }, { onConflict: "key" });
-  if (error) return jsonError(500, "db_error", "Could not save the setting.");
+  if (error) {
+    console.error("[ADMIN-DIAG] settings PUT db error:", JSON.stringify({ message: error.message, code: error.code, details: error.details, hint: error.hint }));
+    return jsonError(500, "db_error", "Could not save the setting.");
+  }
   revalidateTag("catalog", "max");
   return Response.json({ key, value: merged });
 }
