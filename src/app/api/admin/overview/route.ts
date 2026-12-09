@@ -12,15 +12,8 @@ export async function GET() {
     svc.from("banners").select("id", { count: "exact", head: true }),
     svc.from("orders").select("id, customer_name, phone, total, status, created_at").order("created_at", { ascending: false }).limit(8),
   ]);
-  if (p.error || c.error || b.error || o.error) {
-    console.error("[ADMIN-DIAG] overview GET db errors:", JSON.stringify({
-      products: p.error ? { message: p.error.message, code: p.error.code, details: p.error.details, hint: p.error.hint } : null,
-      categories: c.error ? { message: c.error.message, code: c.error.code, details: c.error.details, hint: c.error.hint } : null,
-      banners: b.error ? { message: b.error.message, code: b.error.code, details: b.error.details, hint: b.error.hint } : null,
-      orders: o.error ? { message: o.error.message, code: o.error.code, details: o.error.details, hint: o.error.hint } : null,
-    }));
+  if (p.error || c.error || b.error || o.error)
     return jsonError(500, "db_error", "Could not load the overview.");
-  }
   const { data: totals } = await svc.from("orders").select("total, status");
   const revenue = (totals ?? []).reduce((s, r) => s + Number((r as Record<string, unknown>).total ?? 0), 0);
   const pending = (totals ?? []).filter((r) => (r as Record<string, unknown>).status === "pending").length;
