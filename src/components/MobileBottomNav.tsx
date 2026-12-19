@@ -1,14 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { Home, LayoutGrid, Search, ShoppingBag, User } from "lucide-react";
+import { Home, Search, ShoppingBag, Tag, User } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import MobileSearchOverlay from "@/components/MobileSearchOverlay";
 
 /**
- * Mobile-only bottom navigation (2026-12-19): Home, Categories,
+ * Mobile-only bottom navigation (2026-12-19): Home, Offer,
  * Shop All, Search, Profile.
  *
  * The selection is ONE bubble (Framer Motion layoutId) shared by every
@@ -17,30 +17,32 @@ import MobileSearchOverlay from "@/components/MobileSearchOverlay";
  * spring keeps it smooth and light, including on fast taps (the bubble
  * simply re-targets mid-flight, it never teleports).
  *
- * Everything wires to what already exists: Categories is the home
- * page's Shop by Category section, Shop All is /shop, Search opens the
+ * Everything wires to what already exists: Offer is the header/drawer
+ * Offer destination (/shop?sale=1), Shop All is /shop, Search opens the
  * same mobile search overlay the header icon used to open, and Profile
  * follows the existing account / Google sign-in behavior. Desktop is
  * untouched (md:hidden) and the admin panel never shows it.
  */
 
-type Tab = "home" | "categories" | "shop" | "search" | "profile";
+type Tab = "home" | "offer" | "shop" | "search" | "profile";
 
 function tabForPath(pathname: string | null): Tab {
-  if (!pathname || pathname === "/") {
-    return typeof window !== "undefined" && window.location.hash === "#categories"
-      ? "categories"
-      : "home";
+  if (!pathname || pathname === "/") return "home";
+  if (pathname.startsWith("/shop")) {
+    // Offer is /shop?sale=1 (same pathname as Shop All), so the
+    // query string decides which tab the bubble sits on.
+    return typeof window !== "undefined" &&
+      new URLSearchParams(window.location.search).get("sale") === "1"
+      ? "offer"
+      : "shop";
   }
-  if (pathname.startsWith("/category")) return "categories";
-  if (pathname.startsWith("/shop")) return "shop";
   if (pathname.startsWith("/account") || pathname.startsWith("/login")) return "profile";
   return "home";
 }
 
 const ITEMS: { id: Tab; label: string; Icon: typeof Home }[] = [
   { id: "home", label: "Home", Icon: Home },
-  { id: "categories", label: "Categories", Icon: LayoutGrid },
+  { id: "offer", label: "Offer", Icon: Tag },
   { id: "shop", label: "Shop All", Icon: ShoppingBag },
   { id: "search", label: "Search", Icon: Search },
   { id: "profile", label: "Profile", Icon: User },
@@ -61,6 +63,14 @@ export default function MobileBottomNav() {
     if (!searchOpen) setSelected(tabForPath(pathname));
   }
 
+  // Offer (/shop?sale=1) and Shop All (/shop) share a pathname, so
+  // back/forward between them never changes pathname — listen for it.
+  useEffect(() => {
+    const onPop = () => setSelected(tabForPath(window.location.pathname));
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+
   if (pathname?.startsWith("/admin")) return null;
 
   const go = (tab: Tab) => {
@@ -69,12 +79,8 @@ export default function MobileBottomNav() {
     if (tab === "home") {
       if (pathname === "/") window.scrollTo({ top: 0, behavior: "smooth" });
       else router.push("/");
-    } else if (tab === "categories") {
-      if (pathname === "/") {
-        document.getElementById("categories")?.scrollIntoView({ behavior: "smooth" });
-      } else {
-        router.push("/#categories");
-      }
+    } else if (tab === "offer") {
+      router.push("/shop?sale=1");
     } else if (tab === "shop") {
       router.push("/shop");
     } else if (tab === "search") {
