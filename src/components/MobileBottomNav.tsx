@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { Suspense, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import { Home, Search, ShoppingBag, Tag, User } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
@@ -26,15 +26,12 @@ import MobileSearchOverlay from "@/components/MobileSearchOverlay";
 
 type Tab = "home" | "offer" | "shop" | "search" | "profile";
 
-function tabForPath(pathname: string | null): Tab {
+function tabForPath(pathname: string | null, sale: string | null): Tab {
   if (!pathname || pathname === "/") return "home";
   if (pathname.startsWith("/shop")) {
     // Offer is /shop?sale=1 (same pathname as Shop All), so the
     // query string decides which tab the bubble sits on.
-    return typeof window !== "undefined" &&
-      new URLSearchParams(window.location.search).get("sale") === "1"
-      ? "offer"
-      : "shop";
+    return sale === "1" ? "offer" : "shop";
   }
   if (pathname.startsWith("/account") || pathname.startsWith("/login")) return "profile";
   return "home";
@@ -48,28 +45,24 @@ const ITEMS: { id: Tab; label: string; Icon: typeof Home }[] = [
   { id: "profile", label: "Profile", Icon: User },
 ];
 
-export default function MobileBottomNav() {
+function MobileBottomNavInner() {
   const pathname = usePathname();
+  const sale = useSearchParams().get("sale");
   const router = useRouter();
   const { user, openLoginModal } = useAuth();
-  const [selected, setSelected] = useState<Tab>(() => tabForPath(pathname));
+  const [selected, setSelected] = useState<Tab>(() => tabForPath(pathname, sale));
   const [searchOpen, setSearchOpen] = useState(false);
 
   // Keep the bubble honest when navigation happens any other way
-  // (links, back button, drawer...). It slides there too.
-  const [prevPathname, setPrevPathname] = useState(pathname);
-  if (pathname !== prevPathname) {
-    setPrevPathname(pathname);
-    if (!searchOpen) setSelected(tabForPath(pathname));
+  // (links, back button, drawer...). It slides there too. Sale is in
+  // the key because Offer (/shop?sale=1) and Shop All (/shop) share
+  // a pathname.
+  const routeKey = `${pathname}?sale=${sale ?? ""}`;
+  const [prevRouteKey, setPrevRouteKey] = useState(routeKey);
+  if (routeKey !== prevRouteKey) {
+    setPrevRouteKey(routeKey);
+    if (!searchOpen) setSelected(tabForPath(pathname, sale));
   }
-
-  // Offer (/shop?sale=1) and Shop All (/shop) share a pathname, so
-  // back/forward between them never changes pathname — listen for it.
-  useEffect(() => {
-    const onPop = () => setSelected(tabForPath(window.location.pathname));
-    window.addEventListener("popstate", onPop);
-    return () => window.removeEventListener("popstate", onPop);
-  }, []);
 
   if (pathname?.startsWith("/admin")) return null;
 
@@ -150,9 +143,18 @@ export default function MobileBottomNav() {
         open={searchOpen}
         onClose={() => {
           setSearchOpen(false);
-          setSelected(tabForPath(pathname));
+          setSelected(tabForPath(pathname, sale));
         }}
       />
     </>
+  );
+}
+
+// useSearchParams needs a Suspense boundary on static pages.
+export default function MobileBottomNav() {
+  return (
+    <Suspense fallback={null}>
+      <MobileBottomNavInner />
+    </Suspense>
   );
 }
