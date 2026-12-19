@@ -5,17 +5,16 @@ import { getCatalog } from "@/lib/catalog-server";
 export default async function CategoryGrid() {
   const { categories } = await getCatalog();
   return (
-    <section className="mx-auto max-w-7xl px-4 pt-[150px] pb-0 sm:px-6">
+    <section id="categories" className="mx-auto max-w-7xl scroll-mt-16 px-4 pt-9 pb-0 sm:px-6 sm:pt-[150px]">
       <div className="mb-5 text-center sm:mb-6">
         <h2 className="font-display text-2xl font-semibold text-chocolate sm:text-3xl">
           Shop by Category
         </h2>
-        <p className="mt-1 text-sm text-muted">Handcrafted leather, made to last</p>
       </div>
       <div className="grid grid-cols-3 gap-x-3 gap-y-4 sm:grid-cols-6 sm:gap-x-4 sm:gap-y-6">
         {categories.map((c) => (
           <Link key={c.slug} href={`/category/${c.slug}`} className="group text-center">
-            <span className="mx-auto block aspect-square w-full max-w-[72px] overflow-hidden rounded-full ring-1 ring-line transition duration-300 group-hover:ring-2 group-hover:ring-tan sm:max-w-[150px]">
+            <span className="mx-auto block aspect-square w-full max-w-[72px] overflow-hidden rounded-[18px] ring-1 sm:rounded-[30px] ring-line transition duration-300 group-hover:ring-2 group-hover:ring-tan sm:max-w-[150px]">
               <Image
                 src={c.image}
                 alt={c.name}

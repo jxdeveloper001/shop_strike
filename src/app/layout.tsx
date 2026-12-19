@@ -6,6 +6,7 @@ import { AuthProvider } from "@/context/AuthContext";
 import { CatalogProvider } from "@/context/CatalogContext";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import MobileBottomNav from "@/components/MobileBottomNav";
 import LoginModal from "@/components/LoginModal";
 import Toast from "@/components/Toast";
 import { getCatalog } from "@/lib/catalog-server";
@@ -49,6 +50,7 @@ export default async function RootLayout({
               <Header />
               <main className="min-h-[60vh]">{children}</main>
               <Footer />
+              <MobileBottomNav />
               <LoginModal />
               <Toast />
             </StoreProvider>

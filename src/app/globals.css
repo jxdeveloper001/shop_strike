@@ -67,3 +67,37 @@ body {
     scroll-behavior: auto;
   }
 }
+
+/* Mobile hero card (2026-12-19): the hero sits inside a border, like a
+   card (12px inset, soft shadow). Shop Strike's own shape, not Lifey's:
+   the SAME gently curved design on the top AND the bottom — symmetric
+   elliptical corners all round. Mobile only; from sm up the hero is the
+   original full-bleed banner.
+   The banner itself is shown uncropped (object-contain) over a blurred
+   ambient copy of itself; this mask melts its top/bottom edges into
+   that backdrop so there is no hard letterbox line. The contained
+   2.36:1 banner occupies roughly the middle 75% of the 53vw card. */
+@media (max-width: 639px) {
+  .hero-mobile-card {
+    margin: 8px 12px 0;
+    border: 1px solid var(--color-line);
+    border-radius: 7% / 26%;
+    box-shadow: 0 24px 48px -24px rgba(59, 35, 20, 0.45);
+  }
+  .hero-banner-img {
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      transparent 7.5%,
+      #000 16.5%,
+      #000 83.5%,
+      transparent 92.5%
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      transparent 7.5%,
+      #000 16.5%,
+      #000 83.5%,
+      transparent 92.5%
+    );
+  }
+}

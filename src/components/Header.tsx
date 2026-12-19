@@ -10,7 +10,6 @@ import { useStore } from "@/context/StoreContext";
 import { useAuth } from "@/context/AuthContext";
 import { formatBDT } from "@/data/products";
 import { useCatalog, catalogSearch } from "@/context/CatalogContext";
-import MobileSearchOverlay from "@/components/MobileSearchOverlay";
 
 
 export default function Header() {
@@ -24,7 +23,6 @@ export default function Header() {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const boxRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLElement>(null);
 
@@ -39,16 +37,9 @@ export default function Header() {
   // by settings instead of hardcoded.
   const headerIcons = settings.header.icons.filter((i) => i.enabled);
   const iconEls: Record<string, React.ReactNode> = {
-    search: (
-      <button
-        type="button"
-        aria-label="Search"
-        onClick={() => setMobileSearchOpen(true)}
-        className="rounded-full p-2.5 text-chocolate transition hover:bg-cream-deep md:hidden"
-      >
-        <Icon icon="solar:magnifer-linear" width={23} height={23} />
-      </button>
-    ),
+    // Search lives in the mobile bottom navigation now (2026-12-19);
+    // the desktop search box above is unchanged, so no search icon here.
+    search: null,
     cart: (
       <Link
         href="/cart"
@@ -71,7 +62,7 @@ export default function Header() {
       <Link
         href="/account"
         aria-label={`Account, signed in as ${user.name}`}
-        className="rounded-full p-2.5 text-chocolate transition hover:bg-cream-deep"
+        className="hidden rounded-full p-2.5 text-chocolate transition hover:bg-cream-deep md:block"
       >
         <span className="flex h-[23px] w-[23px] items-center justify-center rounded-full bg-chocolate text-sm font-bold text-white">
           {user.name.charAt(0)}
@@ -82,7 +73,7 @@ export default function Header() {
         type="button"
         onClick={openLoginModal}
         aria-label="Account — sign in"
-        className="rounded-full p-2.5 text-chocolate transition hover:bg-cream-deep"
+        className="hidden rounded-full p-2.5 text-chocolate transition hover:bg-cream-deep md:block"
       >
         <Icon icon="solar:user-linear" width={23} height={23} />
       </button>
@@ -218,7 +209,7 @@ export default function Header() {
   return (
     <header ref={headerRef} className="sticky top-0 z-40">
       <div className="border-b border-line bg-cream/95 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:gap-5 sm:px-6">
+        <div className="relative mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:gap-5 sm:px-6">
           <button
             type="button"
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
@@ -229,7 +220,9 @@ export default function Header() {
             <Icon icon="solar:hamburger-menu-linear" width={24} height={24} />
           </button>
 
-          <Link href="/" className="flex shrink-0 items-center" aria-label="Shop Strike — home">
+          {/* Mobile: logo truly centered in the header (2026-12-19),
+              hamburger left / cart right stay put. Desktop unchanged. */}
+          <Link href="/" className="flex shrink-0 items-center max-md:absolute max-md:top-1/2 max-md:left-1/2 max-md:[transform:translate(-50%,-50%)]" aria-label="Shop Strike — home">
             <Image
               src={logoUrl}
               alt="Shop Strike"
@@ -310,6 +303,7 @@ export default function Header() {
             <X className="h-5 w-5" />
           </button>
         </div>
+        <div className="overflow-y-auto">
         <ul className="px-3 py-2">
           {navLinks.map((l) => (
             <li key={l.label}>
@@ -326,12 +320,40 @@ export default function Header() {
             </li>
           ))}
         </ul>
+        {/* Real catalog categories in the sidebar (2026-12-19), dynamic
+            from the catalog — skipping any already listed above as a nav
+            link (e.g. Fresh Collection) so nothing shows twice. */}
+        <div className="border-t border-line px-3 py-3">
+          <p className="px-3 pb-2 text-[11px] font-semibold tracking-[0.14em] text-muted uppercase">
+            Categories
+          </p>
+          <ul>
+            {categories
+              .filter((c) => !navLinks.some((l) => l.href === `/category/${c.slug}`))
+              .map((c) => (
+                <li key={c.slug}>
+                  <Link
+                    href={`/category/${c.slug}`}
+                    onClick={() => setMobileOpen(false)}
+                    tabIndex={mobileOpen ? undefined : -1}
+                    className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-ink transition hover:bg-cream-deep"
+                  >
+                    <Image
+                      src={c.image}
+                      alt=""
+                      width={72}
+                      height={72}
+                      className="h-9 w-9 shrink-0 rounded-full object-cover ring-1 ring-line"
+                    />
+                    <span className="min-w-0 truncate">{c.name}</span>
+                  </Link>
+                </li>
+              ))}
+          </ul>
+        </div>
+        </div>
       </nav>
 
-      <MobileSearchOverlay
-        open={mobileSearchOpen}
-        onClose={() => setMobileSearchOpen(false)}
-      />
     </header>
   );
 }

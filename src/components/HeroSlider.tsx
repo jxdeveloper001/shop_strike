@@ -5,6 +5,31 @@ import Image from "next/image";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useCatalog } from "@/context/CatalogContext";
 
+/**
+ * Zoomed-out mobile banner variants (2026-12-19): taller ~1.78:1 images
+ * created per banner so the scene FILLS the mobile hero card top to
+ * bottom — aligned, no ambient bars, nothing cropped. Keyed by a marker
+ * in the banner URL (works for the static /hero/... paths and for DB rows
+ * pointing at the same files). Banners without a mobile variant yet fall
+ * back to the uncropped contain + ambient-backdrop treatment. Desktop
+ * always uses the original wide banner.
+ */
+const MOBILE_BANNERS: Record<string, string> = {
+  "banner-shoes": "/hero/banner-shoes-mobile.jpg",
+  "banner-bags": "/hero/banner-bags-mobile.jpg",
+  "banner-wallets": "/hero/banner-wallets-mobile.jpg",
+  "banner-watches": "/hero/banner-watches-mobile.jpg",
+  "banner-belts": "/hero/banner-belts-mobile.jpg",
+};
+
+function mobileVariant(src: string): string | null {
+  if (src.includes("-mobile")) return null;
+  for (const [marker, variant] of Object.entries(MOBILE_BANNERS)) {
+    if (src.includes(marker)) return variant;
+  }
+  return null;
+}
+
 const AUTO_ADVANCE_MS = 4500;
 const TRANSITION_MS = 700;
 const SWIPE_MIN_PX = 50;
@@ -40,9 +65,14 @@ const SWIPE_MIN_PX = 50;
  * no overlays on the images themselves (the banners carry their own
  * baked-in logo/text).
  *
- * Sizing: the banners are ~2.36:1. Mobile height h-[180px] keeps the
- * whole banner readable (nearly no crop); object-left on mobile keeps
- * the baked-in logo/text fully visible, sm:object-center on desktop.
+ * Sizing: the banners are ~2.36:1 (2048x868 / 1584x672). On mobile the
+ * hero is a taller inset card (53vw, so the shape holds at every phone width — .hero-mobile-card
+ * in globals.css). Cover-cropping a banner that wide into a card that
+ * tall cut the right side off, so on mobile the FULL banner is shown
+ * uncropped (object-contain) over an ambient backdrop of the same
+ * banner, stretched + heavily blurred, so its tones continue the banner's own columns, with the banner's top/bottom edges softly
+ * masked into it — no crop, no distortion, no empty bars. From sm up
+ * it is the original full-bleed cover banner, unchanged.
  */
 export default function HeroSlider() {
   const heroBanners = useCatalog().banners;
@@ -141,7 +171,7 @@ export default function HeroSlider() {
       ref={sectionRef}
       aria-label="Featured collections"
       aria-roledescription="carousel"
-      className="group relative overflow-hidden bg-cream-deep"
+      className="hero-mobile-card group relative overflow-hidden bg-cream-deep"
       onMouseLeave={() => {
         setHoverSide(null);
       }}
@@ -156,22 +186,52 @@ export default function HeroSlider() {
         }`}
         style={{ transform: `translateX(-${pos * 100}%)` }}
       >
-        {track.map((src, i) => (
-          <div
-            key={`${src}-${i}`}
-            aria-hidden={i - 1 !== realIndex}
-            className="relative h-[180px] w-full shrink-0 sm:h-[320px] lg:h-[560px]"
-          >
-            <Image
-              src={src}
-              alt=""
-              fill
-              sizes="100vw"
-              priority={i === 1}
-              className="object-cover object-left sm:object-center"
-            />
-          </div>
-        ))}
+        {track.map((src, i) => {
+          const mobile = mobileVariant(src);
+          return (
+            <div
+              key={`${src}-${i}`}
+              aria-hidden={i - 1 !== realIndex}
+              className="relative h-[53vw] w-full shrink-0 overflow-hidden sm:h-[320px] lg:h-[560px]"
+            >
+              {mobile ? (
+                /* Zoomed-out mobile banner: made at the card's aspect, so
+                   it fills the card top to bottom with no ambient bars
+                   and no real crop. */
+                <Image
+                  src={mobile}
+                  alt=""
+                  fill
+                  sizes="100vw"
+                  priority={i === 1}
+                  className="object-cover object-center sm:hidden"
+                />
+              ) : (
+                /* Mobile ambient backdrop: the same banner, blurred, so
+                   the uncropped banner above sits in a filled card, not
+                   bars. Used until a banner gets a mobile variant. */
+                <Image
+                  src={src}
+                  alt=""
+                  fill
+                  sizes="100vw"
+                  aria-hidden
+                  className="scale-125 object-fill blur-[26px] brightness-[1.06] saturate-[0.92] sm:hidden"
+                />
+              )}
+              <Image
+                src={src}
+                alt=""
+                fill
+                sizes="100vw"
+                priority={i === 1}
+                className={`hero-banner-img object-contain sm:object-cover sm:object-center ${
+                  mobile ? "hidden sm:block" : ""
+                }`}
+              />
+            </div>
+          );
+        })}
       </div>
 
       {/* Prev — fades in only while hovering the LEFT half */}
