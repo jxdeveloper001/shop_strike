@@ -2,10 +2,10 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
+import Image from "@/components/SmartImage";
 import { AnimatePresence, motion } from "framer-motion";
 import { CheckCircle2, Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
-import { formatBDT } from "@/data/products";
+import { formatBDT } from "@/lib/format";
 import { useCatalog, catalogProduct } from "@/context/CatalogContext";
 import { useStore, type LocalOrder } from "@/context/StoreContext";
 import { useAuth } from "@/context/AuthContext";
@@ -385,7 +385,7 @@ export default function CartPage() {
               className="flex gap-4 rounded-2xl bg-white p-4 ring-1 ring-line"
             >
               <Link href={`/product/${product.id}`} className="relative h-24 w-20 shrink-0 overflow-hidden rounded-xl bg-cream-deep sm:h-28 sm:w-24">
-                <Image src={product.images[0]} alt={product.name} fill sizes="96px" className="object-cover" />
+                <Image cdnWidth={192} src={product.images[0]} alt={product.name} fill sizes="96px" className="object-cover" />
               </Link>
               <div className="min-w-0 flex-1">
                 <div className="flex items-start justify-between gap-2">

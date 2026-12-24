@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useCatalog } from "@/context/CatalogContext";
 
@@ -28,6 +28,31 @@ function mobileVariant(src: string): string | null {
     if (src.includes(marker)) return variant;
   }
   return null;
+}
+
+// Display width of the hero card: full-bleed-ish on mobile, inset
+// (100vw - 3rem, capped 1400px) from sm up. Declared so the image
+// optimizer serves a right-sized file instead of the 2048px original.
+const HERO_SIZES =
+  "(max-width: 639px) 100vw, (max-width: 1448px) calc(100vw - 3rem), 1400px";
+
+/**
+ * Optimizer props for one banner variant. Rendered through <picture>
+ * (2026-12-24 perf round) so each device downloads ONLY its own
+ * variant — previously both a `sm:hidden` mobile <Image> and a
+ * `hidden sm:block` desktop <Image> were in the DOM and browsers
+ * downloaded both (CSS-hidden images still load), plus every slide
+ * loaded up front. Now: <source media> picks the variant, only the
+ * first real slide is eager/fetchPriority=high, the rest are lazy.
+ */
+function bannerProps(src: string, mobile: boolean) {
+  return getImageProps({
+    src,
+    alt: "",
+    width: mobile ? 828 : 1600,
+    height: mobile ? 466 : 678,
+    sizes: HERO_SIZES,
+  }).props;
 }
 
 const AUTO_ADVANCE_MS = 4500;
@@ -72,7 +97,10 @@ const SWIPE_MIN_PX = 50;
  * uncropped (object-contain) over an ambient backdrop of the same
  * banner, stretched + heavily blurred, so its tones continue the banner's own columns, with the banner's top/bottom edges softly
  * masked into it — no crop, no distortion, no empty bars. From sm up
- * it is the original full-bleed cover banner, unchanged.
+ * the hero is the same inset curved card as mobile, scaled for
+ * desktop (24px inset, max 1400px, elliptical corners, border,
+ * shadow), with slide height at the banners' native 2.36:1 ratio so
+ * the original wide banner fills the card uncropped.
  */
 export default function HeroSlider() {
   const heroBanners = useCatalog().banners;
@@ -166,12 +194,49 @@ export default function HeroSlider() {
   // Track slides: clone of last, real slides, clone of first.
   const track = [heroBanners[n - 1], ...heroBanners, heroBanners[0]];
 
+  // Preload ONLY the first slide, media-scoped so a phone never
+  // preloads the desktop banner and vice versa. React hoists these
+  // <link>s into <head>.
+  const firstSrc = heroBanners[0];
+  const firstMobile = firstSrc ? mobileVariant(firstSrc) : null;
+  const firstDesktopProps = firstSrc ? bannerProps(firstSrc, false) : null;
+  const firstMobileProps = firstMobile ? bannerProps(firstMobile, true) : null;
+
   return (
+    <>
+      {firstDesktopProps && (
+        <link
+          rel="preload"
+          as="image"
+          media={firstMobileProps ? "(min-width: 640px)" : undefined}
+          imageSrcSet={firstDesktopProps.srcSet}
+          imageSizes={HERO_SIZES}
+          fetchPriority="high"
+        />
+      )}
+      {firstMobileProps && (
+        <link
+          rel="preload"
+          as="image"
+          media="(max-width: 639px)"
+          imageSrcSet={firstMobileProps.srcSet}
+          imageSizes={HERO_SIZES}
+          fetchPriority="high"
+        />
+      )}
     <section
       ref={sectionRef}
       aria-label="Featured collections"
       aria-roledescription="carousel"
-      className="hero-mobile-card group relative overflow-hidden bg-cream-deep"
+      /* Mobile: .hero-mobile-card (globals.css) — inset card, elliptical
+         7%/26% corners, border, soft shadow. From sm up the SAME card
+         design at desktop scale: 24px inset (capped at 1400px wide),
+         elliptical corners in the same family (5%/20% — at desktop
+         proportions this lands at a similar absolute curve), same
+         border + shadow. Slide height below follows the banners'
+         native 2.36:1 ratio so the wide banner fills the card with
+         no distortion and no heavy crop. */
+      className="hero-mobile-card group relative overflow-hidden bg-cream-deep sm:mx-auto sm:mt-5 sm:w-[calc(100%-3rem)] sm:max-w-[1400px] sm:border sm:border-line sm:shadow-[0_24px_48px_-24px_rgba(59,35,20,0.45)] sm:[border-radius:5%_/_20%]"
       onMouseLeave={() => {
         setHoverSide(null);
       }}
@@ -188,47 +253,63 @@ export default function HeroSlider() {
       >
         {track.map((src, i) => {
           const mobile = mobileVariant(src);
+          // Only the first real slide (track index 1) is eager/high
+          // priority; clones and later slides lazy-load as the track
+          // approaches them (auto-advance gives them 4.5s).
+          const eager = i === 1;
           return (
             <div
               key={`${src}-${i}`}
               aria-hidden={i - 1 !== realIndex}
-              className="relative h-[53vw] w-full shrink-0 overflow-hidden sm:h-[320px] lg:h-[560px]"
+              className="relative h-[53vw] w-full shrink-0 overflow-hidden sm:h-[min(calc((100vw-3rem)/2.36),593px)]"
             >
               {mobile ? (
-                /* Zoomed-out mobile banner: made at the card's aspect, so
-                   it fills the card top to bottom with no ambient bars
-                   and no real crop. */
-                <Image
-                  src={mobile}
-                  alt=""
-                  fill
-                  sizes="100vw"
-                  priority={i === 1}
-                  className="object-cover object-center sm:hidden"
-                />
+                /* One <picture> per slide: the browser downloads only
+                   the variant matching its viewport. The zoomed-out
+                   mobile banner fills the card top to bottom; the
+                   wide desktop banner fills the desktop card — both
+                   object-cover, same curves/behaviour as before. */
+                <picture>
+                  <source
+                    media="(max-width: 639px)"
+                    srcSet={bannerProps(mobile, true).srcSet}
+                    sizes={HERO_SIZES}
+                  />
+                  {/* Art-directed <picture>; optimizer srcSet from getImageProps. */}
+                  <img
+                    {...bannerProps(src, false)}
+                    alt=""
+                    loading={eager ? "eager" : "lazy"}
+                    fetchPriority={eager ? "high" : "low"}
+                    className="hero-banner-img absolute inset-0 h-full w-full object-cover object-center"
+                  />
+                </picture>
               ) : (
-                /* Mobile ambient backdrop: the same banner, blurred, so
-                   the uncropped banner above sits in a filled card, not
-                   bars. Used until a banner gets a mobile variant. */
-                <Image
-                  src={src}
-                  alt=""
-                  fill
-                  sizes="100vw"
-                  aria-hidden
-                  className="scale-125 object-fill blur-[26px] brightness-[1.06] saturate-[0.92] sm:hidden"
-                />
+                <>
+                  {/* Mobile ambient backdrop: the same banner, blurred,
+                      so the uncropped banner above sits in a filled
+                      card, not bars. Used until a banner gets a mobile
+                      variant. Decorative — always lazy. */}
+                  <Image
+                    src={src}
+                    alt=""
+                    fill
+                    sizes={HERO_SIZES}
+                    aria-hidden
+                    loading="lazy"
+                    className="scale-125 object-fill blur-[26px] brightness-[1.06] saturate-[0.92] sm:hidden"
+                  />
+                  <Image
+                    src={src}
+                    alt=""
+                    fill
+                    sizes={HERO_SIZES}
+                    priority={eager}
+                    loading={eager ? undefined : "lazy"}
+                    className="hero-banner-img object-contain sm:object-cover sm:object-center"
+                  />
+                </>
               )}
-              <Image
-                src={src}
-                alt=""
-                fill
-                sizes="100vw"
-                priority={i === 1}
-                className={`hero-banner-img object-contain sm:object-cover sm:object-center ${
-                  mobile ? "hidden sm:block" : ""
-                }`}
-              />
             </div>
           );
         })}
@@ -263,5 +344,6 @@ export default function HeroSlider() {
         <ChevronRight className="h-5 w-5 sm:h-6 sm:w-6" />
       </button>
     </section>
+    </>
   );
 }

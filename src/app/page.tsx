@@ -12,11 +12,21 @@ function SectionHeading({
   subtitle?: string;
 }) {
   return (
-    <div className="mb-6">
-      <h2 className="font-display text-2xl font-semibold text-chocolate sm:text-3xl">
-        {title}
-      </h2>
-      {subtitle ? <p className="mt-1 text-sm text-muted">{subtitle}</p> : null}
+    <div className="mb-6 text-center">
+      <div className="flex items-center justify-center gap-3 sm:gap-4">
+        <span aria-hidden="true" className="flex items-center gap-2">
+          <span className="h-px w-8 bg-gradient-to-r from-transparent to-tan sm:w-14" />
+          <span className="h-1.5 w-1.5 rotate-45 bg-gold" />
+        </span>
+        <h2 className="font-heading text-[25px] leading-none font-semibold tracking-[0.02em] text-chocolate sm:text-[31px]">
+          {title}
+        </h2>
+        <span aria-hidden="true" className="flex items-center gap-2">
+          <span className="h-1.5 w-1.5 rotate-45 bg-gold" />
+          <span className="h-px w-8 bg-gradient-to-l from-transparent to-tan sm:w-14" />
+        </span>
+      </div>
+      {subtitle ? <p className="mt-2 text-sm text-muted">{subtitle}</p> : null}
     </div>
   );
 }

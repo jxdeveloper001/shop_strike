@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
+import Image from "@/components/SmartImage";
 import { Bookmark, Trash2 } from "lucide-react";
-import { formatBDT } from "@/data/products";
+import { formatBDT } from "@/lib/format";
 import { useCatalog, catalogProduct } from "@/context/CatalogContext";
 import { useStore } from "@/context/StoreContext";
 
@@ -48,7 +48,8 @@ export default function WishlistPage() {
         {items.map((p) => (
           <article
             key={p.id}
-            className="group flex flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-line transition hover:shadow-lg hover:shadow-chocolate/10"
+            style={{ borderRadius: "15% / 8.5%" }}
+            className="group flex flex-col overflow-hidden bg-white shadow-[0_18px_36px_-24px_rgba(59,35,20,0.35)] ring-1 ring-line transition hover:shadow-lg hover:shadow-chocolate/10"
           >
             <div className="relative aspect-[4/5] overflow-hidden bg-cream-deep">
               <Link href={`/product/${p.id}`} aria-label={p.name}>
@@ -85,7 +86,8 @@ export default function WishlistPage() {
               <button
                 type="button"
                 onClick={() => addToCart(p.id, 1, p.colors[0]?.name, p.sizes[0])}
-                className="mt-3 w-full rounded-full bg-[var(--color-button-bg)] py-2.5 text-sm font-semibold text-[var(--color-button-text)] transition hover:bg-[var(--color-button-hover)]"
+                style={{ borderRadius: "8% / 50%" }}
+                className="mt-3 w-full bg-[var(--color-button-bg)] py-2.5 text-sm font-semibold text-[var(--color-button-text)] transition hover:bg-[var(--color-button-hover)] active:scale-[0.98]"
               >
                 Add to Cart
               </button>

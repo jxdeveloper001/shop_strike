@@ -7,6 +7,8 @@
 // stays fast and prerenderable under cacheComponents. Admin mutations
 // call revalidateTag("catalog") (see the /api/admin routes), so an
 // admin edit appears on the site on the very next request — no rebuild.
+import { cache } from "react";
+import { cacheLife, cacheTag } from "next/cache";
 import {
   categories as staticCategories,
   heroBanners as staticBanners,
@@ -118,23 +120,49 @@ function staticCatalog(): CatalogData {
   };
 }
 
-export async function getCatalog(): Promise<CatalogData> {
+/**
+ * Cached catalog (2026-12-24 perf round — the "use cache" the comments
+ * always claimed, now real):
+ * - `"use cache"` + `cacheTag("catalog")`: one shared server cache entry;
+ *   the admin routes' existing `revalidateTag("catalog", "max")` calls
+ *   now actually invalidate it, so an admin edit shows on the next
+ *   request with no rebuild.
+ * - `cacheLife`: fresh for 5 min, then stale-while-revalidate; hard
+ *   expiry after 1 h. (No force-dynamic anywhere — cacheComponents
+ *   rules.)
+ * - React `cache()` wrapper: layout + page + CategoryGrid calling
+ *   getCatalog() in the same render share ONE load instead of three
+ *   (was 12 Supabase queries per regeneration).
+ * - 4 s timeout inside loadCatalog: if Supabase is paused/unreachable
+ *   the static catalog renders fast instead of hanging regeneration.
+ *   (A fallback result is cached like any other; the 5-min revalidate
+ *   or any admin edit replaces it once the DB is back.)
+ */
+export const getCatalog = cache(async (): Promise<CatalogData> => {
   "use cache";
-  const { cacheTag } = await import("next/cache");
   cacheTag("catalog");
+  cacheLife({ stale: 60, revalidate: 300, expire: 3600 });
   return loadCatalog();
-}
+});
+
+const DB_TIMEOUT_MS = 4000;
 
 async function loadCatalog(): Promise<CatalogData> {
   const svc = getSupabaseServiceClient();
   if (!svc) return staticCatalog();
   try {
-    const [pRes, cRes, bRes, sRes] = await Promise.all([
+    const queries = Promise.all([
       svc.from("products").select("*").order("sort_order", { ascending: true }),
       svc.from("categories").select("*").order("sort_order", { ascending: true }),
       svc.from("banners").select("*").order("sort_order", { ascending: true }),
       svc.from("site_settings").select("key, value"),
     ]);
+    const timeout = new Promise<null>((resolve) =>
+      setTimeout(() => resolve(null), DB_TIMEOUT_MS),
+    );
+    const result = await Promise.race([queries, timeout]);
+    if (result === null) return staticCatalog();
+    const [pRes, cRes, bRes, sRes] = result;
     if (pRes.error || cRes.error || bRes.error || sRes.error) return staticCatalog();
     const products = (pRes.data ?? []).map(rowToProduct);
     const dbCategories = (cRes.data ?? []).map(rowToCategory);

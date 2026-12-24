@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
+import Image from "@/components/SmartImage";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Bookmark,
@@ -17,7 +17,7 @@ import {
   Trash2,
   User,
 } from "lucide-react";
-import { formatBDT } from "@/data/products";
+import { formatBDT } from "@/lib/format";
 import { useCatalog, catalogProduct } from "@/context/CatalogContext";
 import { useStore } from "@/context/StoreContext";
 import { useAuth } from "@/context/AuthContext";
@@ -60,6 +60,7 @@ export default function AccountPage() {
   const catalog = useCatalog();
   const [tab, setTab] = useState<Tab>("profile");
   const [phone, setPhone] = useState("");
+  const [birthday, setBirthday] = useState("");
   const [address, setAddress] = useState("");
   const [prefs, setPrefs] = useState<Prefs>(DEFAULT_PREFS);
   // null = unknown yet, true = saved to the Google account, false = device only.
@@ -125,11 +126,14 @@ export default function AccountPage() {
       setAddress(p.address);
       setPrefs(load<Prefs>(SETTINGS_KEY, DEFAULT_PREFS));
       if (user) {
+        if (user.birthday) setBirthday(user.birthday);
+        if (user.phone) setPhone((prev) => prev || user.phone || "");
         fetch("/api/profile")
           .then((res) => (res.ok ? res.json() : null))
           .then((data) => {
             if (!data?.profile) return;
             if (data.profile.phone) setPhone(data.profile.phone);
+            if (data.profile.birthday) setBirthday(data.profile.birthday);
             if (Array.isArray(data.profile.addresses) && data.profile.addresses[0]) {
               setAddress(data.profile.addresses[0]);
             }
@@ -170,6 +174,7 @@ export default function AccountPage() {
         body: JSON.stringify({
           full_name: user.name,
           phone,
+          birthday: birthday || null,
           addresses: address.trim() ? [address.trim()] : [],
         }),
       });
@@ -197,7 +202,7 @@ export default function AccountPage() {
   };
 
   const displayName = user ? user.name : "Guest User";
-  const displayEmail = user ? user.email : "Not signed in";
+  const displayEmail = user ? user.email || user.phone || "Signed in" : "Not signed in";
 
   const tabButton = (t: (typeof TABS)[number], vertical: boolean) => (
     <button
@@ -293,7 +298,7 @@ export default function AccountPage() {
                 className="mt-4 flex w-full items-center gap-2.5 rounded-full bg-[var(--color-button-bg)] px-4 py-2.5 text-sm font-semibold text-[var(--color-button-text)] transition hover:bg-[var(--color-button-hover)]"
               >
                 <LogIn className="h-4 w-4" />
-                Sign in with Google
+                Sign In / Sign Up
               </button>
             )}
           </div>
@@ -311,7 +316,7 @@ export default function AccountPage() {
                   <h2 className="font-display text-2xl font-semibold text-chocolate">{displayName}</h2>
                   <p className="mt-0.5 text-sm text-muted">{displayEmail}</p>
                   <span className="mt-2 inline-block rounded-full bg-cream-deep px-3 py-1 text-xs font-semibold text-cocoa ring-1 ring-line">
-                    {user ? "Signed in with Google" : "Guest"}
+                    {user ? (user.email ? "Signed in" : "Signed in with phone") : "Guest"}
                   </span>
                 </div>
               </div>
@@ -319,8 +324,8 @@ export default function AccountPage() {
               {!user && (
                 <p className="mt-6 rounded-2xl bg-cream px-4 py-3 text-sm leading-relaxed text-muted ring-1 ring-line">
                   {supabaseConfigured
-                    ? "Sign in with Google to sync your cart and wishlist across devices and save addresses to your account — your guest items move with you."
-                    : "Google sign-in will be connected soon. Until then, everything works as a guest on this device."}
+                    ? "Sign in to sync your cart and wishlist across devices and save addresses to your account — your guest items move with you."
+                    : "Sign-in will be connected soon. Until then, everything works as a guest on this device."}
                 </p>
               )}
 
@@ -361,6 +366,18 @@ export default function AccountPage() {
                   />
                 </div>
                 <div>
+                  <label htmlFor="profile-birthday" className="text-sm font-medium text-ink">
+                    Birthday
+                  </label>
+                  <input
+                    id="profile-birthday"
+                    value={birthday}
+                    onChange={(e) => setBirthday(e.target.value)}
+                    type="date"
+                    className="mt-1.5 w-full rounded-xl border border-line bg-white px-4 py-2.5 text-sm text-ink focus:border-cocoa focus:ring-2 focus:ring-tan/40 focus:outline-none"
+                  />
+                </div>
+                <div>
                   <label htmlFor="profile-address" className="text-sm font-medium text-ink">
                     Address
                   </label>
@@ -388,9 +405,9 @@ export default function AccountPage() {
                     ? "Browser storage is unavailable, so this is kept only until you leave the page."
                     : user
                       ? profileSynced
-                        ? "Saved to your Google account."
+                        ? "Saved to your account."
                         : "Saved on this device — account sync isn't connected yet."
-                      : "Saved on this device only — sign in with Google to sync it to your account."}
+                      : "Saved on this device only — sign in to sync it to your account."}
                 </p>
               </div>
 
@@ -442,6 +459,7 @@ export default function AccountPage() {
                           src={p.images[0]}
                           alt={p.name}
                           width={56}
+                          cdnWidth={112}
                           height={56}
                           className="h-14 w-14 rounded-xl object-cover"
                         />
@@ -460,7 +478,8 @@ export default function AccountPage() {
                       <button
                         type="button"
                         onClick={() => addToCart(p.id, 1, p.colors[0]?.name, p.sizes[0])}
-                        className="hidden shrink-0 rounded-full bg-[var(--color-button-bg)] px-4 py-2 text-xs font-semibold text-[var(--color-button-text)] transition hover:bg-[var(--color-button-hover)] sm:block"
+                        style={{ borderRadius: "8% / 50%" }}
+                        className="hidden shrink-0 bg-[var(--color-button-bg)] px-4 py-2 text-xs font-semibold text-[var(--color-button-text)] transition hover:bg-[var(--color-button-hover)] sm:block"
                       >
                         Add to Cart
                       </button>
@@ -509,6 +528,7 @@ export default function AccountPage() {
                             src={p.images[0]}
                             alt={p.name}
                             width={56}
+                          cdnWidth={112}
                             height={56}
                             className="h-14 w-14 rounded-xl object-cover"
                           />

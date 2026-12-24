@@ -2,13 +2,32 @@
 
 import { Fragment, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
+import Image from "@/components/SmartImage";
 import { usePathname, useRouter } from "next/navigation";
-import { X } from "lucide-react";
-import { Icon } from "@iconify/react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import {
+  ChevronDown,
+  Heart,
+  LogIn,
+  LogOut,
+  Menu,
+  Package,
+  Search,
+  ShoppingCart,
+  User,
+  X,
+} from "lucide-react";
+import dynamic from "next/dynamic";
+
+// Interaction-only shutter: code-split out of the initial bundle,
+// loaded on first open (2026-12-24 perf round).
+const MobileSearchOverlay = dynamic(
+  () => import("@/components/MobileSearchOverlay"),
+  { ssr: false },
+);
 import { useStore } from "@/context/StoreContext";
 import { useAuth } from "@/context/AuthContext";
-import { formatBDT } from "@/data/products";
+import { formatBDT } from "@/lib/format";
 import { useCatalog, catalogSearch } from "@/context/CatalogContext";
 
 
@@ -17,14 +36,19 @@ export default function Header() {
   // viewed — it clears when the cart is opened and comes back on the
   // next add. The total cart count is only used for the label.
   const { cartBadgeCount, cartCount } = useStore();
-  const { user, openLoginModal } = useAuth();
+  const { user, openLoginModal, logout } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+  const [searchMounted, setSearchMounted] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const reduceMotion = useReducedMotion();
   const boxRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLElement>(null);
+  const profileRef = useRef<HTMLDivElement>(null);
 
   const catalog = useCatalog();
   const { categories, settings } = catalog;
@@ -36,10 +60,32 @@ export default function Header() {
   // enabled in Customize > Header. Same buttons as before, just driven
   // by settings instead of hardcoded.
   const headerIcons = settings.header.icons.filter((i) => i.enabled);
+  const profileItems = [
+    { label: "Profile", href: "/account", Icon: User },
+    { label: "Wishlist", href: "/wishlist", Icon: Heart },
+    { label: "Track Order", href: "/account?tab=orders", Icon: Package },
+  ];
+  const promptSignIn = () => {
+    setProfileOpen(false);
+    openLoginModal();
+  };
   const iconEls: Record<string, React.ReactNode> = {
-    // Search lives in the mobile bottom navigation now (2026-12-19);
-    // the desktop search box above is unchanged, so no search icon here.
-    search: null,
+    // Search icon is back in the mobile header (2026-12-24): it lowers
+    // the same shutter search as the bottom-nav Search tab. Desktop
+    // keeps its centered search box, so the icon is mobile-only.
+    search: (
+      <button
+        type="button"
+        onClick={() => {
+          setSearchMounted(true);
+          setMobileSearchOpen(true);
+        }}
+        aria-label="Search products"
+        className="rounded-full p-2.5 text-chocolate transition hover:bg-cream-deep active:scale-95 md:hidden"
+      >
+        <Search className="h-[23px] w-[23px]" strokeWidth={1.8} />
+      </button>
+    ),
     cart: (
       <Link
         href="/cart"
@@ -50,7 +96,7 @@ export default function Header() {
         }
         className="relative rounded-full p-2.5 text-chocolate transition hover:bg-cream-deep"
       >
-        <Icon icon="solar:cart-3-linear" width={23} height={23} />
+        <ShoppingCart className="h-[23px] w-[23px]" strokeWidth={1.8} />
         {cartBadgeCount > 0 && (
           <span className="absolute -top-0.5 -right-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-chocolate px-1 text-[11px] font-semibold text-white">
             {cartBadgeCount}
@@ -58,25 +104,120 @@ export default function Header() {
         )}
       </Link>
     ),
-    profile: user ? (
-      <Link
-        href="/account"
-        aria-label={`Account, signed in as ${user.name}`}
-        className="hidden rounded-full p-2.5 text-chocolate transition hover:bg-cream-deep md:block"
-      >
-        <span className="flex h-[23px] w-[23px] items-center justify-center rounded-full bg-chocolate text-sm font-bold text-white">
-          {user.name.charAt(0)}
-        </span>
-      </Link>
-    ) : (
-      <button
-        type="button"
-        onClick={openLoginModal}
-        aria-label="Account — sign in"
-        className="hidden rounded-full p-2.5 text-chocolate transition hover:bg-cream-deep md:block"
-      >
-        <Icon icon="solar:user-linear" width={23} height={23} />
-      </button>
+    // Profile dropdown (desktop; mobile profile lives in the bottom
+    // nav): drops from underneath the icon with Profile / Wishlist /
+    // Track Order, Sign Out when signed in, and a sign-in prompt
+    // before any protected feature when signed out.
+    profile: (
+      <div ref={profileRef} className="relative hidden md:block">
+        <button
+          type="button"
+          onClick={() => setProfileOpen((v) => !v)}
+          aria-haspopup="menu"
+          aria-expanded={profileOpen}
+          aria-label={user ? `Account menu, signed in as ${user.name}` : "Account menu"}
+          className="flex items-center gap-0.5 rounded-full p-2.5 text-chocolate transition hover:bg-cream-deep"
+        >
+          {user ? (
+            <span className="flex h-[23px] w-[23px] items-center justify-center rounded-full bg-chocolate text-sm font-bold text-white">
+              {user.name.charAt(0)}
+            </span>
+          ) : (
+            <User className="h-[23px] w-[23px]" strokeWidth={1.8} />
+          )}
+          <ChevronDown
+            aria-hidden="true"
+            className={`h-3.5 w-3.5 text-muted transition-transform duration-200 ${profileOpen ? "rotate-180" : ""}`}
+          />
+        </button>
+        <AnimatePresence>
+          {profileOpen && (
+            <motion.div
+              role="menu"
+              aria-label="Account"
+              initial={{ opacity: 0, y: -8, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -6, scale: 0.98 }}
+              transition={{ duration: reduceMotion ? 0 : 0.18, ease: "easeOut" }}
+              className="absolute top-[calc(100%+10px)] right-0 z-50 w-64 origin-top-right overflow-hidden rounded-2xl border border-line bg-white shadow-xl shadow-chocolate/15"
+            >
+              {user ? (
+                <div className="flex items-center gap-3 border-b border-line bg-cream px-4 py-3.5">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-chocolate text-base font-bold text-white">
+                    {user.name.charAt(0)}
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block truncate text-sm font-semibold text-ink">
+                      {user.name}
+                    </span>
+                    <span className="block truncate text-xs text-muted">{user.email}</span>
+                  </span>
+                </div>
+              ) : (
+                <div className="border-b border-line bg-cream px-4 py-3.5">
+                  <p className="font-heading text-[19px] leading-none font-semibold text-chocolate">
+                    Welcome to Shop Strike
+                  </p>
+                  <p className="mt-1.5 text-xs text-muted">
+                    Sign in to view your profile, wishlist and orders.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={promptSignIn}
+                    className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-chocolate px-4 py-2.5 text-sm font-semibold text-cream transition hover:bg-chocolate-soft"
+                  >
+                    <LogIn className="h-4 w-4" /> Sign In
+                  </button>
+                </div>
+              )}
+              <ul className="p-1.5">
+                {profileItems.map(({ label, href, Icon: ItemIcon }) => (
+                  <li key={label}>
+                    {user ? (
+                      <Link
+                        href={href}
+                        role="menuitem"
+                        onClick={() => setProfileOpen(false)}
+                        className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-ink transition hover:bg-cream"
+                      >
+                        <ItemIcon className="h-[18px] w-[18px] text-cocoa" />
+                        {label}
+                      </Link>
+                    ) : (
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={promptSignIn}
+                        className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-ink transition hover:bg-cream"
+                      >
+                        <ItemIcon className="h-[18px] w-[18px] text-cocoa" />
+                        {label}
+                      </button>
+                    )}
+                  </li>
+                ))}
+                {user && (
+                  <li className="mt-1 border-t border-line pt-1">
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={async () => {
+                        setProfileOpen(false);
+                        await logout();
+                        router.refresh();
+                      }}
+                      className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-[#A33327] transition hover:bg-[#A33327]/5"
+                    >
+                      <LogOut className="h-[18px] w-[18px]" />
+                      Sign Out
+                    </button>
+                  </li>
+                )}
+              </ul>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
     ),
   };
 
@@ -90,6 +231,34 @@ export default function Header() {
     document.addEventListener("mousedown", onClick);
     return () => document.removeEventListener("mousedown", onClick);
   }, []);
+
+  // Profile dropdown: outside click or Escape closes it.
+  useEffect(() => {
+    if (!profileOpen) return;
+    const onOutside = (e: MouseEvent) => {
+      if (profileRef.current && !profileRef.current.contains(e.target as Node)) {
+        setProfileOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setProfileOpen(false);
+    };
+    document.addEventListener("mousedown", onOutside);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onOutside);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [profileOpen]);
+
+  // Route change closes the dropdown and the mobile shutter.
+  useEffect(() => {
+    const t = setTimeout(() => {
+      setProfileOpen(false);
+      setMobileSearchOpen(false);
+    }, 0);
+    return () => clearTimeout(t);
+  }, [pathname]);
 
   // Mobile menu: tapping anywhere outside the header closes it.
   useEffect(() => {
@@ -130,11 +299,10 @@ export default function Header() {
 
   const searchBox = (id: string, ref: React.RefObject<HTMLDivElement | null>) => (
     <div ref={ref} className="relative w-full">
-      <Icon
-        icon="solar:magnifer-linear"
+      <Search
+        aria-hidden="true"
         className="pointer-events-none absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2 text-muted"
-        width={20}
-        height={20}
+        strokeWidth={1.8}
       />
       <input
         id={id}
@@ -172,6 +340,7 @@ export default function Header() {
                     className="flex items-center gap-3 px-3 py-2.5 transition hover:bg-cream"
                   >
                     <Image
+                      cdnWidth={96}
                       src={p.images[0]}
                       alt={p.name}
                       width={48}
@@ -209,61 +378,67 @@ export default function Header() {
   return (
     <header ref={headerRef} className="sticky top-0 z-40">
       <div className="border-b border-line bg-cream/95 backdrop-blur">
-        <div className="relative mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:gap-5 sm:px-6">
-          <button
-            type="button"
-            aria-label={mobileOpen ? "Close menu" : "Open menu"}
-            aria-expanded={mobileOpen}
-            onClick={() => setMobileOpen((v) => !v)}
-            className="rounded-full p-2 text-chocolate transition hover:bg-cream-deep lg:hidden"
-          >
-            <Icon icon="solar:hamburger-menu-linear" width={24} height={24} />
-          </button>
+        {/* Desktop (2026-12-24): logo left, search bar in the EXACT
+            center, account/cart icons right — a 1fr / auto / 1fr grid
+            keeps the search centered on the viewport no matter how
+            wide the side clusters are. The nav letters move to their
+            own centered row underneath (they cannot share the row
+            with a centered search at 1280 without overlapping it).
+            Mobile: hamburger left, logo centered, search + cart right. */}
+        <div className="relative mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:px-6 md:grid md:grid-cols-[1fr_auto_1fr] md:gap-4">
+          <div className="flex items-center gap-1 md:justify-self-start">
+            <button
+              type="button"
+              aria-label={mobileOpen ? "Close menu" : "Open menu"}
+              aria-expanded={mobileOpen}
+              onClick={() => setMobileOpen((v) => !v)}
+              className="rounded-full p-2 text-chocolate transition hover:bg-cream-deep lg:hidden"
+            >
+              <Menu className="h-6 w-6" strokeWidth={1.8} />
+            </button>
+            {/* Mobile: logo truly centered in the header (2026-12-19),
+                hamburger left / search+cart right stay put. */}
+            <Link href="/" className="flex shrink-0 items-center max-md:absolute max-md:top-1/2 max-md:left-1/2 max-md:[transform:translate(-50%,-50%)]" aria-label="Shop Strike — home">
+              <Image
+                src={logoUrl}
+                alt="Shop Strike"
+                width={128}
+                height={50}
+                priority
+                className="h-10 w-auto sm:h-11"
+              />
+            </Link>
+          </div>
 
-          {/* Mobile: logo truly centered in the header (2026-12-19),
-              hamburger left / cart right stay put. Desktop unchanged. */}
-          <Link href="/" className="flex shrink-0 items-center max-md:absolute max-md:top-1/2 max-md:left-1/2 max-md:[transform:translate(-50%,-50%)]" aria-label="Shop Strike — home">
-            <Image
-              src={logoUrl}
-              alt="Shop Strike"
-              width={300}
-              height={117}
-              priority
-              className="h-10 w-auto sm:h-11"
-            />
-          </Link>
-
-          <div className="hidden md:block md:min-w-0 md:flex-1 md:max-w-sm xl:max-w-[460px]">
+          <div data-search-bar className="hidden w-[min(460px,42vw)] md:block md:justify-self-center">
             {searchBox("search-desktop", boxRef)}
           </div>
 
-          {/* Nav letters sit at the far right of the header, just left of
-              the cart/account icons (desktop only — on mobile they live in
-              the hamburger menu). Chocolate letters; a line grows in
-              under the letter on hover. */}
-          <nav className="ml-auto hidden items-center gap-0.5 lg:flex" aria-label="Categories">
-            {navLinks.map((l) => (
-              <Link
-                key={l.label}
-                href={l.href}
-                className="group relative px-3 py-2 text-[13px] font-medium tracking-wide whitespace-nowrap text-chocolate transition"
-              >
-                {l.label}
-                <span
-                  aria-hidden="true"
-                  className="absolute inset-x-3 bottom-0.5 h-[2px] origin-center rounded-full bg-chocolate transition-transform duration-300 [transform:scaleX(0)] group-hover:[transform:scaleX(1)]"
-                />
-              </Link>
-            ))}
-          </nav>
-
-          <div className="ml-auto flex items-center gap-0.5 sm:gap-1 lg:ml-3">
+          <div className="ml-auto flex items-center gap-0.5 sm:gap-1 md:ml-0 md:justify-self-end">
             {headerIcons.map((icon) => (
               <Fragment key={icon.id}>{iconEls[icon.id]}</Fragment>
             ))}
           </div>
         </div>
 
+        {/* Nav letters: centered row under the search (desktop only —
+            on mobile they live in the hamburger menu). Chocolate
+            letters; a line grows in under the letter on hover. */}
+        <nav className="hidden items-center justify-center gap-1 border-t border-line/60 px-6 lg:flex" aria-label="Categories">
+          {navLinks.map((l) => (
+            <Link
+              key={l.label}
+              href={l.href}
+              className="group relative px-3.5 py-2.5 text-[13px] font-medium tracking-wide whitespace-nowrap text-chocolate transition"
+            >
+              {l.label}
+              <span
+                aria-hidden="true"
+                className="absolute inset-x-3.5 bottom-1 h-[2px] origin-center rounded-full bg-chocolate transition-transform duration-300 [transform:scaleX(0)] group-hover:[transform:scaleX(1)]"
+              />
+            </Link>
+          ))}
+        </nav>
       </div>
 
       {/* Mobile (hamburger) menu — a left side drawer over the page.
@@ -339,6 +514,7 @@ export default function Header() {
                     className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-ink transition hover:bg-cream-deep"
                   >
                     <Image
+                      cdnWidth={144}
                       src={c.image}
                       alt=""
                       width={72}
@@ -354,6 +530,12 @@ export default function Header() {
         </div>
       </nav>
 
+      {searchMounted && (
+        <MobileSearchOverlay
+          open={mobileSearchOpen}
+          onClose={() => setMobileSearchOpen(false)}
+        />
+      )}
     </header>
   );
 }

@@ -2,10 +2,12 @@ import { NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 /**
- * OAuth callback: Supabase redirects here with ?code= after Google
- * sign-in. Exchanges the code for a session, then redirects to `next`
- * (default "/"). Missing/invalid code or an unconfigured Supabase
- * project sends the user back to /login with an error flag.
+ * Auth callback: Supabase redirects here with ?code= after Google
+ * sign-in, email confirmation, or a password-reset link
+ * (?next=/reset-password). Exchanges the code for a session, then
+ * redirects to `next` (default "/"). Missing/invalid code, an
+ * ?error= from Supabase (expired link), or an unconfigured project
+ * sends the user back to /login with an error flag.
  *
  * Serves both local (http://localhost:3000/auth/callback) and
  * production (https://shopstrike.vercel.app/auth/callback) redirects.

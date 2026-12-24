@@ -12,15 +12,38 @@ import {
 import type { User as SupabaseUser } from "@supabase/supabase-js";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
+import {
+  humanAuthError,
+  parseIdentifier,
+  upsertProfile,
+} from "@/lib/supabase/auth-helpers";
 
 /**
- * Signed-in user — comes only from a real Google sign-in via
- * Supabase Auth. There is no demo account anymore.
+ * Signed-in user — a real Supabase Auth account: Google, or
+ * email/phone + password. There is no demo account anymore.
  */
 export type ShopUser = {
   name: string;
   email: string;
   avatarUrl?: string | null;
+  /** E.164 phone when the account has one (phone sign-up or profile). */
+  phone?: string | null;
+  /** YYYY-MM-DD birthday from sign-up metadata, when provided. */
+  birthday?: string | null;
+};
+
+/** Result of an email/phone sign-in or sign-up attempt. */
+export type AuthResult = {
+  ok: boolean;
+  /** Human, specific error message when ok is false. */
+  error?: string;
+  /**
+   * Sign-up succeeded but Supabase requires email confirmation before
+   * a session exists — the UI shows the "check your email" state.
+   */
+  needsEmailConfirmation?: boolean;
+  /** The identifier was an email (vs phone) — tunes UI copy. */
+  isEmail?: boolean;
 };
 
 type AuthContextValue = {
@@ -28,6 +51,19 @@ type AuthContextValue = {
   /** True once NEXT_PUBLIC_SUPABASE_URL + ANON_KEY are set. */
   supabaseConfigured: boolean;
   signInWithGoogle: () => Promise<{ configured: boolean; error?: string }>;
+  /** Email-or-phone + password sign-in (real Supabase phone auth). */
+  signInWithPassword: (identifier: string, password: string) => Promise<AuthResult>;
+  /** Sign up with full name, email-or-phone, birthday and password. */
+  signUpWithPassword: (input: {
+    fullName: string;
+    identifier: string;
+    birthday: string;
+    password: string;
+  }) => Promise<AuthResult>;
+  /** Send a password-reset email (email accounts only). */
+  sendPasswordReset: (email: string) => Promise<AuthResult>;
+  /** Resend the sign-up confirmation email. */
+  resendConfirmation: (email: string) => Promise<AuthResult>;
   logout: () => Promise<void>;
   loginModalOpen: boolean;
   openLoginModal: () => void;
@@ -45,9 +81,16 @@ function toShopUser(u: SupabaseUser): ShopUser {
   const pick = (key: string) =>
     typeof meta[key] === "string" && meta[key] ? (meta[key] as string) : null;
   return {
-    name: pick("full_name") ?? pick("name") ?? u.email?.split("@")[0] ?? "Shopper",
+    name:
+      pick("full_name") ??
+      pick("name") ??
+      u.email?.split("@")[0] ??
+      u.phone ??
+      "Shopper",
     email: u.email ?? "",
     avatarUrl: pick("avatar_url") ?? pick("picture"),
+    phone: u.phone ?? pick("phone"),
+    birthday: pick("birthday"),
   };
 }
 
@@ -110,6 +153,134 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return { configured: true };
   }, []);
 
+  const signInWithPassword = useCallback(
+    async (identifier: string, password: string): Promise<AuthResult> => {
+      const supabase = getSupabaseBrowserClient();
+      if (!supabase) {
+        return { ok: false, error: "Sign-in isn't connected yet — please try again later." };
+      }
+      const id = parseIdentifier(identifier);
+      if (!id) {
+        return { ok: false, error: "Enter a valid email address or phone number." };
+      }
+      const { data, error } =
+        id.kind === "email"
+          ? await supabase.auth.signInWithPassword({ email: id.email, password })
+          : await supabase.auth.signInWithPassword({ phone: id.phone, password });
+      if (error) {
+        return { ok: false, isEmail: id.kind === "email", error: humanAuthError(error, "signin") };
+      }
+      if (data.user) {
+        setUser(toShopUser(data.user));
+        // Keep the profiles row in step (best-effort, never blocks).
+        void upsertProfile(supabase, data.user, {});
+      }
+      return { ok: true, isEmail: id.kind === "email" };
+    },
+    [],
+  );
+
+  const signUpWithPassword = useCallback(
+    async (input: {
+      fullName: string;
+      identifier: string;
+      birthday: string;
+      password: string;
+    }): Promise<AuthResult> => {
+      const supabase = getSupabaseBrowserClient();
+      if (!supabase) {
+        return { ok: false, error: "Sign-up isn't connected yet — please try again later." };
+      }
+      const id = parseIdentifier(input.identifier);
+      if (!id) {
+        return { ok: false, error: "Enter a valid email address or phone number." };
+      }
+      const metadata = {
+        full_name: input.fullName.trim(),
+        birthday: input.birthday,
+        ...(id.kind === "phone" ? { phone: id.phone } : {}),
+      };
+      const { data, error } =
+        id.kind === "email"
+          ? await supabase.auth.signUp({
+              email: id.email,
+              password: input.password,
+              options: {
+                data: metadata,
+                emailRedirectTo: `${window.location.origin}/auth/callback`,
+              },
+            })
+          : await supabase.auth.signUp({
+              phone: id.phone,
+              password: input.password,
+              options: { data: metadata },
+            });
+      if (error) {
+        return { ok: false, isEmail: id.kind === "email", error: humanAuthError(error, "signup") };
+      }
+      // Supabase returns a user with no identities when the email is
+      // already registered (it hides this to prevent enumeration) —
+      // point the shopper at sign-in instead of a fake success.
+      if (data.user && (data.user.identities?.length ?? 0) === 0) {
+        return {
+          ok: false,
+          isEmail: id.kind === "email",
+          error:
+            "An account with this email or phone already exists. Try signing in instead — or use “Forgot password?” if you've forgotten it.",
+        };
+      }
+      if (data.session && data.user) {
+        setUser(toShopUser(data.user));
+        void upsertProfile(supabase, data.user, {
+          fullName: metadata.full_name,
+          phone: id.kind === "phone" ? id.phone : null,
+          birthday: input.birthday,
+        });
+        return { ok: true, isEmail: id.kind === "email" };
+      }
+      // No session: email confirmation (or phone OTP, once an SMS
+      // provider exists) must complete before sign-in.
+      return {
+        ok: true,
+        isEmail: id.kind === "email",
+        needsEmailConfirmation: id.kind === "email",
+      };
+    },
+    [],
+  );
+
+  const sendPasswordReset = useCallback(
+    async (email: string): Promise<AuthResult> => {
+      const supabase = getSupabaseBrowserClient();
+      if (!supabase) {
+        return { ok: false, error: "Password reset isn't connected yet — please try again later." };
+      }
+      const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
+        redirectTo: `${window.location.origin}/auth/callback?next=/reset-password`,
+      });
+      if (error) return { ok: false, isEmail: true, error: humanAuthError(error, "reset") };
+      return { ok: true, isEmail: true };
+    },
+    [],
+  );
+
+  const resendConfirmation = useCallback(
+    async (email: string): Promise<AuthResult> => {
+      const supabase = getSupabaseBrowserClient();
+      if (!supabase) {
+        return { ok: false, error: "Sign-in isn't connected yet — please try again later." };
+      }
+      const { error } = await supabase.auth.resend({
+        type: "signup",
+        email: email.trim().toLowerCase(),
+        options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
+      });
+      if (error) return { ok: false, isEmail: true, error: humanAuthError(error, "resend") };
+      return { ok: true, isEmail: true };
+    },
+    [],
+  );
+
   const logout = useCallback(async () => {
     setUser(null);
     const supabase = getSupabaseBrowserClient();
@@ -167,6 +338,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         user,
         supabaseConfigured,
         signInWithGoogle,
+        signInWithPassword,
+        signUpWithPassword,
+        sendPasswordReset,
+        resendConfirmation,
         logout,
         loginModalOpen,
         openLoginModal,

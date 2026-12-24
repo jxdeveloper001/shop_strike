@@ -5,7 +5,14 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import { Home, Search, ShoppingBag, Tag, User } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
-import MobileSearchOverlay from "@/components/MobileSearchOverlay";
+import dynamic from "next/dynamic";
+
+// Interaction-only shutter: code-split, loaded on first open
+// (2026-12-24 perf round). Same component the header icon opens.
+const MobileSearchOverlay = dynamic(
+  () => import("@/components/MobileSearchOverlay"),
+  { ssr: false },
+);
 
 /**
  * Mobile-only bottom navigation (2026-12-19): Home, Offer,
@@ -52,6 +59,7 @@ function MobileBottomNavInner() {
   const { user, openLoginModal } = useAuth();
   const [selected, setSelected] = useState<Tab>(() => tabForPath(pathname, sale));
   const [searchOpen, setSearchOpen] = useState(false);
+  const [searchMounted, setSearchMounted] = useState(false);
 
   // Keep the bubble honest when navigation happens any other way
   // (links, back button, drawer...). It slides there too. Sale is in
@@ -77,6 +85,7 @@ function MobileBottomNavInner() {
     } else if (tab === "shop") {
       router.push("/shop");
     } else if (tab === "search") {
+      setSearchMounted(true);
       setSearchOpen(true);
     } else if (user) {
       router.push("/account");
@@ -139,6 +148,7 @@ function MobileBottomNavInner() {
           })}
         </div>
       </nav>
+      {searchMounted && (
       <MobileSearchOverlay
         open={searchOpen}
         onClose={() => {
@@ -146,6 +156,7 @@ function MobileBottomNavInner() {
           setSelected(tabForPath(pathname, sale));
         }}
       />
+      )}
     </>
   );
 }

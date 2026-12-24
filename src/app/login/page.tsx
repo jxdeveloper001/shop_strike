@@ -2,103 +2,51 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Loader2 } from "lucide-react";
-import { useAuth } from "@/context/AuthContext";
+import { useRouter } from "next/navigation";
+import AuthForm from "@/components/AuthForm";
 
-function GoogleG() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
-      <path
-        fill="#FFC107"
-        d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.5 6.1 29.5 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"
-      />
-      <path
-        fill="#FF3D00"
-        d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.5 6.1 29.5 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"
-      />
-      <path
-        fill="#4CAF50"
-        d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.3 0-9.7-3.4-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"
-      />
-      <path
-        fill="#1976D2"
-        d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"
-      />
-    </svg>
-  );
-}
-
-// Google is the ONLY sign-in method. There is no email/password sign-in
-// and no separate guest button — browsing, cart and wishlist work
-// automatically as a guest.
+// Sign In / Sign Up with email-or-phone + password; Google stays as a
+// secondary option (existing accounts and the master admin use it).
+// Browsing, cart and wishlist work automatically as a guest until the
+// guest gate asks for an account.
 export default function LoginPage() {
-  const [loading, setLoading] = useState(false);
+  const router = useRouter();
   const [notice, setNotice] = useState("");
-  const { signInWithGoogle } = useAuth();
 
-  // A failed OAuth callback redirects back here with ?error=... — show
-  // it in the existing notice box (deferred, as elsewhere in the app).
+  // A failed OAuth / email-confirmation callback redirects back here
+  // with ?error=... — show it above the form (deferred, as elsewhere).
   useEffect(() => {
     const t = setTimeout(() => {
       if (new URLSearchParams(window.location.search).get("error") === "auth_callback_error") {
-        setNotice("Google sign-in didn't complete — please try again.");
+        setNotice(
+          "That sign-in link didn't complete — it may have expired. Please sign in below, or request a fresh link.",
+        );
       }
     }, 0);
     return () => clearTimeout(t);
   }, []);
 
-  const googleClick = async () => {
-    setLoading(true);
-    setNotice("");
-    const result = await signInWithGoogle();
-    // A successful sign-in redirects the browser to Google, so this
-    // only runs when Supabase is not configured or the call failed.
-    if (!result.configured) {
-      setLoading(false);
-      setNotice(
-        "Google sign-in isn't connected yet — please try again later. You can still shop as a guest.",
-      );
-      return;
-    }
-    if (result.error) {
-      setLoading(false);
-      setNotice(`Google sign-in failed: ${result.error}`);
-    }
-  };
-
   return (
-    <div className="mx-auto flex max-w-md flex-col px-4 py-16 sm:px-6">
-      <div className="rounded-3xl bg-white p-8 ring-1 ring-line">
+    <div className="mx-auto flex max-w-md flex-col px-4 py-10 sm:px-6 sm:py-16">
+      <div className="rounded-3xl bg-white p-6 ring-1 ring-line sm:p-8">
         <p className="text-center font-display text-2xl font-bold tracking-wide text-chocolate">
           SHOP STRIKE
         </p>
-        <h1 className="mt-4 text-center text-xl font-semibold text-ink">Welcome back</h1>
+        <h1 className="mt-4 text-center text-xl font-semibold text-ink">Welcome</h1>
         <p className="mt-1 text-center text-sm text-muted">
-          Sign in with Google to sync your cart and wishlist and track your orders.
+          Sign in to sync your cart and wishlist and track your orders.
         </p>
-
-        <button
-          type="button"
-          onClick={googleClick}
-          disabled={loading}
-          className="mt-6 flex w-full items-center justify-center gap-3 rounded-full border border-line bg-white py-3.5 text-sm font-semibold text-ink shadow-sm transition hover:bg-cream disabled:opacity-70"
-        >
-          {loading ? (
-            <Loader2 className="h-5 w-5 animate-spin text-chocolate" />
-          ) : (
-            <GoogleG />
-          )}
-          Continue with Google
-        </button>
 
         {notice && (
           <p
-            role="status"
-            className="mt-5 rounded-xl bg-[#FFF8E1] px-4 py-3 text-sm leading-relaxed text-[#7A5A12] ring-1 ring-[#F0D9A0]"
+            role="alert"
+            className="mt-5 rounded-2xl bg-[#FFF8E1] px-4 py-3 text-sm leading-relaxed text-[#7A5A12] ring-1 ring-[#F0D9A0]"
           >
             {notice}
           </p>
         )}
+
+        <AuthForm onAuthenticated={() => router.push("/account")} />
 
         <p className="mt-6 text-center text-xs leading-relaxed text-muted">
           By continuing you agree to Shop Strike&apos;s Terms of Service and Privacy Policy.

@@ -8,23 +8,23 @@
 "use client";
 
 import { createContext, useContext, type ReactNode } from "react";
-import {
-  categories as staticCategories,
-  heroBanners as staticBanners,
-  products as staticProducts,
-  type Category,
-  type Product,
-} from "@/data/products";
+import type { Category, Product } from "@/data/products";
 import { DEFAULT_SETTINGS, type CatalogData } from "@/lib/catalog-types";
 
-export const staticCatalog: CatalogData = {
-  products: staticProducts,
-  categories: staticCategories,
-  banners: staticBanners,
+// 2026-12-24 perf round: the static catalog is NOT imported here any
+// more — it used to ship the whole 41-product catalog inside the client
+// JS bundle (~30 KB) even though the layout always passes the real
+// catalog in as `initial`. The static fallback lives server-side only
+// (catalog-server.ts). This empty default is never rendered in
+// practice: CatalogProvider wraps the entire app in the root layout.
+const EMPTY_CATALOG: CatalogData = {
+  products: [],
+  categories: [],
+  banners: [],
   settings: DEFAULT_SETTINGS,
 };
 
-const CatalogContext = createContext<CatalogData>(staticCatalog);
+const CatalogContext = createContext<CatalogData>(EMPTY_CATALOG);
 
 export function CatalogProvider({
   initial,

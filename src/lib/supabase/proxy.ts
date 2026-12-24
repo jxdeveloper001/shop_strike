@@ -14,6 +14,15 @@ export async function updateSession(request: NextRequest) {
 
   if (!isSupabaseConfigured()) return supabaseResponse;
 
+  // Anonymous visitor (no Supabase auth cookie — sb-<ref>-auth-token,
+  // possibly chunked as .0/.1): there is no session to refresh, so
+  // skip getClaims() entirely instead of paying a JWT validation on
+  // every page view and RSC prefetch (2026-12-24 perf round).
+  const hasAuthCookie = request.cookies
+    .getAll()
+    .some((c) => c.name.includes("-auth-token"));
+  if (!hasAuthCookie) return supabaseResponse;
+
   const supabase = createServerClient(getSupabaseUrl(), getSupabaseAnonKey(), {
     cookies: {
       getAll() {

@@ -1,7 +1,7 @@
 "use client";
 
-import Image from "next/image";
-import { formatBDT } from "@/data/products";
+import Image from "@/components/SmartImage";
+import { formatBDT } from "@/lib/format";
 import { useCatalog, catalogProduct } from "@/context/CatalogContext";
 import type { LocalOrder } from "@/context/StoreContext";
 
@@ -58,6 +58,7 @@ export default function OrderCard({ order }: { order: LocalOrder }) {
                     alt={item.name}
                     fill
                     sizes="40px"
+                    cdnWidth={80}
                     className="object-cover"
                   />
                 )}

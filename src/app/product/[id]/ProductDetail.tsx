@@ -2,10 +2,10 @@
 
 import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
+import Image from "@/components/SmartImage";
 import { useRouter } from "next/navigation";
 import { Bookmark, Minus, Plus, Star } from "lucide-react";
-import { formatBDT } from "@/data/products";
+import { formatBDT } from "@/lib/format";
 import { useCatalog, catalogProduct, catalogRelated } from "@/context/CatalogContext";
 import { useStore } from "@/context/StoreContext";
 import ProductCard from "@/components/ProductCard";
@@ -99,18 +99,6 @@ export default function ProductDetail({ id }: { id: string }) {
 
   return (
     <div className="mx-auto max-w-7xl px-4 pt-6 pb-[150px] sm:px-6">
-      <nav className="mb-4 text-sm text-muted" aria-label="Breadcrumb">
-        <Link href="/" className="hover:text-chocolate">
-          Home
-        </Link>
-        {" / "}
-        <Link href={`/category/${product.category}`} className="hover:text-chocolate">
-          {product.category.replace("-", " ")}
-        </Link>
-        {" / "}
-        <span className="text-ink">{product.name}</span>
-      </nav>
-
       <div className="grid gap-6 lg:grid-cols-2 lg:gap-8">
         <div>
           <div
@@ -139,6 +127,7 @@ export default function ProductDetail({ id }: { id: string }) {
               alt={product.name}
               fill
               sizes="(max-width: 1024px) 100vw, 50vw"
+              cdnWidth={1200}
               className="object-cover transition-transform duration-200 ease-out will-change-transform"
               style={{
                 transform: zoomed ? "scale(2)" : "scale(1)",
@@ -164,7 +153,7 @@ export default function ProductDetail({ id }: { id: string }) {
                   imageIdx === i ? "ring-chocolate" : "ring-line hover:ring-cocoa"
                 }`}
               >
-                <Image src={src} alt="" fill sizes="80px" className="object-cover" />
+                <Image src={src} alt="" fill sizes="80px" cdnWidth={160} className="object-cover" />
               </button>
             ))}
           </div>
@@ -174,23 +163,10 @@ export default function ProductDetail({ id }: { id: string }) {
           <h1 className="font-display text-2xl font-semibold text-chocolate sm:text-3xl">
             {product.name}
           </h1>
-          <p className="mt-2 flex items-center gap-2 text-sm text-muted">
-            <span className="flex items-center gap-0.5">
-              {[1, 2, 3, 4, 5].map((n) => (
-                <Star
-                  key={n}
-                  className={`h-4 w-4 ${
-                    n <= Math.round(product.rating)
-                      ? "fill-gold text-gold"
-                      : "fill-sand text-sand"
-                  }`}
-                />
-              ))}
-            </span>
-            {product.rating} · {product.reviews} reviews
-          </p>
 
-          <div className="mt-3 flex items-baseline gap-3">
+          {/* Price left (old price + Save pill kept), rating right:
+              one star + the actual rating value. */}
+          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
             <span className="text-2xl font-bold text-chocolate">
               {formatBDT(product.price)}
             </span>
@@ -204,30 +180,37 @@ export default function ProductDetail({ id }: { id: string }) {
                 </span>
               </>
             )}
-          </div>
-
-          <p className="mt-3 leading-relaxed text-ink/80">{product.description}</p>
-
-          <div className="mt-5">
-            <span className="text-xs font-semibold tracking-wide text-muted uppercase">
-              Colour — {color}
+            <span
+              className="ml-auto flex items-center gap-1.5 text-base font-semibold text-chocolate"
+              aria-label={`Rated ${product.rating} out of 5`}
+            >
+              <Star className="h-5 w-5 fill-gold text-gold" />
+              {product.rating}
             </span>
-            <div className="mt-2 flex gap-2">
-              {product.colors.map((c) => (
-                <button
-                  key={c.name}
-                  type="button"
-                  onClick={() => handleColor(c)}
-                  aria-label={`Colour ${c.name}`}
-                  aria-pressed={color === c.name}
-                  className={`h-9 w-9 rounded-full ring-2 ring-offset-2 transition ${
-                    color === c.name ? "ring-chocolate" : "ring-line"
-                  }`}
-                  style={{ backgroundColor: c.hex }}
-                />
-              ))}
-            </div>
           </div>
+
+          {product.colors.length > 0 && (
+            <div className="mt-5">
+              <span className="text-xs font-semibold tracking-wide text-muted uppercase">
+                Colour — {color}
+              </span>
+              <div className="mt-2 flex gap-2">
+                {product.colors.map((c) => (
+                  <button
+                    key={c.name}
+                    type="button"
+                    onClick={() => handleColor(c)}
+                    aria-label={`Colour ${c.name}`}
+                    aria-pressed={color === c.name}
+                    className={`h-9 w-9 rounded-full ring-2 ring-offset-2 transition ${
+                      color === c.name ? "ring-chocolate" : "ring-line"
+                    }`}
+                    style={{ backgroundColor: c.hex }}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
 
           {product.sizes.length > 1 && (
             <div className="mt-4">
@@ -254,8 +237,11 @@ export default function ProductDetail({ id }: { id: string }) {
             </div>
           )}
 
-          <div className="mt-5 flex items-center justify-between gap-3">
-            <div className="flex items-center rounded-full bg-white ring-1 ring-line">
+          <div className="mt-5">
+            <span className="block text-xs font-semibold tracking-wide text-muted uppercase">
+              Quantity
+            </span>
+            <div className="mt-2 inline-flex items-center rounded-full bg-white ring-1 ring-line">
               <button
                 type="button"
                 aria-label="Decrease quantity"
@@ -274,32 +260,39 @@ export default function ProductDetail({ id }: { id: string }) {
                 <Plus className="h-4 w-4" />
               </button>
             </div>
-            <button
-              type="button"
-              onClick={handleWishlist}
-              aria-label={saved ? "Remove from wishlist" : "Save to wishlist"}
-              aria-pressed={saved}
-              className="rounded-full p-3.5 ring-1 ring-line transition hover:bg-cream"
-            >
-              <Bookmark
-                className={`h-5 w-5 ${saved ? "fill-[#A33327] text-[#A33327]" : "text-chocolate"}`}
-              />
-            </button>
           </div>
+
+          <button
+            type="button"
+            onClick={handleWishlist}
+            aria-label={saved ? "Remove from wishlist" : "Save to wishlist"}
+            aria-pressed={saved}
+            style={{ borderRadius: "8% / 50%" }}
+            className="mt-4 flex w-full items-center justify-center gap-2 bg-white px-6 py-3 text-sm font-semibold text-chocolate ring-1 ring-line transition hover:bg-cream active:scale-[0.98]"
+          >
+            <Bookmark
+              className={`h-5 w-5 ${saved ? "fill-[#A33327] text-[#A33327]" : "text-chocolate"}`}
+            />
+            {saved ? "Saved to Wishlist" : "Add to Wishlist"}
+          </button>
           <button
             type="button"
             onClick={handleAddToCart}
-            className="mt-2.5 w-full rounded-full bg-[var(--color-button-bg)] px-6 py-3 text-sm font-semibold text-[var(--color-button-text)] transition hover:bg-[var(--color-button-hover)] active:scale-[0.98]"
+            style={{ borderRadius: "8% / 50%" }}
+            className="mt-2.5 w-full bg-[var(--color-button-bg)] px-6 py-3 text-sm font-semibold text-[var(--color-button-text)] transition hover:bg-[var(--color-button-hover)] active:scale-[0.98]"
           >
             Add to Cart
           </button>
           <button
             type="button"
             onClick={handleBuyNow}
-            className="mt-2.5 w-full rounded-full bg-tan px-6 py-3 text-sm font-semibold text-chocolate transition hover:bg-gold"
+            style={{ borderRadius: "8% / 50%" }}
+            className="mt-2.5 w-full bg-tan px-6 py-3 text-sm font-semibold text-chocolate transition hover:bg-gold active:scale-[0.98]"
           >
             Buy Now
           </button>
+
+          <p className="mt-5 leading-relaxed text-ink/80">{product.description}</p>
 
         </div>
       </div>

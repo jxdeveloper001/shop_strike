@@ -18,6 +18,10 @@
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-playfair), Georgia, serif;
+  /* Section headings: Benguiat BK BT has no licensed webfont in this
+     project, so Cormorant Garamond stands in — the closest legitimate
+     Google serif (high contrast, elegant wedge-like terminals). */
+  --font-heading: var(--font-cormorant), var(--font-playfair), Georgia, serif;
 }
 
 html {

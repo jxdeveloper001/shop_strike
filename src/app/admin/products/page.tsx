@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Package, Pencil, Plus, Search, Trash2 } from "lucide-react";
-import { formatBDT, type Product } from "@/data/products";
+import { formatBDT } from "@/lib/format";
+import type { Product } from "@/data/products";
 import { ApiError, apiJson } from "@/components/admin/api";
 import { ProductForm } from "@/components/admin/ProductForm";
 import {

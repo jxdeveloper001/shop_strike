@@ -1,14 +1,26 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
-import { formatBDT, type Product } from "@/data/products";
+import Image from "@/components/SmartImage";
+import { formatBDT } from "@/lib/format";
+import type { Product } from "@/data/products";
 import { useStore } from "@/context/StoreContext";
 
 export default function ProductCard({ product }: { product: Product }) {
   const { addToCart } = useStore();
   return (
-    <article className="group flex flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-line transition duration-300 hover:shadow-lg hover:shadow-chocolate/10">
+    <article
+      /* Curved card shape (reference: tall card, strong symmetric
+         elliptical corners on all four, thin light border, soft
+         shadow, image filling edge-to-edge). 15%/8.5% on a tall
+         product card gives the same pronounced curve family as the
+         mobile hero's 7%/26% on its wide card — top corners curve
+         down the sides, bottom corners curve up — without eating
+         the text/button area. overflow-hidden clips the image to
+         the shape; the ring follows the radius as the border. */
+      style={{ borderRadius: "15% / 8.5%" }}
+      className="group flex flex-col overflow-hidden bg-white shadow-[0_18px_36px_-24px_rgba(59,35,20,0.35)] ring-1 ring-line transition duration-300 hover:shadow-lg hover:shadow-chocolate/10"
+    >
       <div className="relative aspect-[4/5] overflow-hidden bg-cream-deep">
         <Link href={`/product/${product.id}`} aria-label={product.name}>
           <Image
@@ -20,7 +32,7 @@ export default function ProductCard({ product }: { product: Product }) {
           />
         </Link>
         {product.badge && (
-          <span className="absolute top-0 left-1/2 -translate-x-1/2 rounded-b-[14px] bg-chocolate px-3.5 py-1 text-[11px] font-semibold tracking-wide whitespace-nowrap text-white">
+          <span className="absolute top-0 left-1/2 z-10 -translate-x-1/2 rounded-b-[16px] bg-chocolate px-3.5 py-1 text-[11px] font-semibold tracking-wide whitespace-nowrap text-white shadow-sm">
             {product.badge}
           </span>
         )}

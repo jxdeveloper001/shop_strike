@@ -10,7 +10,7 @@ import {
   Package,
   ShoppingBag,
 } from "lucide-react";
-import { formatBDT } from "@/data/products";
+import { formatBDT } from "@/lib/format";
 import { ApiError, apiJson, type OverviewData } from "@/components/admin/api";
 import { AdminButton, EmptyState, NotAuthorized } from "@/components/admin/ui";
 
