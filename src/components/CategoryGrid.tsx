@@ -22,8 +22,8 @@ const GENDER_TILES = [
     label: "Women",
     sublabel: "Shop the collection",
     href: "/shop?gender=womens",
-    image: "https://images.unsplash.com/photo-1483985988355-763728e1935b?q=80&w=1000&auto=format&fit=crop",
-    imageClass: "object-center",
+    image: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?q=80&w=1000&auto=format&fit=crop",
+    imageClass: "object-[center_18%]",
     badge: null as string | null,
   },
   {
@@ -41,7 +41,7 @@ export default async function CategoryGrid() {
   return (
     <>
       <section id="categories" className="fx-pattern-dots scroll-mt-16">
-        <div className="mx-auto max-w-7xl px-4 pt-12 pb-4 sm:px-6 sm:pt-[110px]">
+        <div className="mx-auto max-w-7xl px-4 pt-12 pb-14 sm:px-6 sm:pt-[110px] sm:pb-24">
         <div className="mb-7 text-center sm:mb-9">
           <p className="mb-2 text-[10px] font-bold tracking-[0.44em] text-gold uppercase">
             The Collections
@@ -121,7 +121,7 @@ export default async function CategoryGrid() {
             }
             data-gender-panel={tile.label}
             style={{ borderRadius: "0px" }}
-            className={`group relative block h-[300px] overflow-hidden sm:h-[540px] lg:h-[600px] ${
+            className={`group relative block h-[220px] overflow-hidden sm:h-[380px] lg:h-[420px] ${
               i > 0 ? "border-l border-cream/25" : ""
             }`}
           >
