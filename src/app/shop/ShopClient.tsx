@@ -141,7 +141,7 @@ export default function ShopClient({ initial }: { initial: ShopParams }) {
           <button
             type="button"
             onClick={() => setParam("cat", "all")}
-            className={`rounded-full px-4 py-2 text-sm font-medium ring-1 transition ${
+            className={`rounded-full px-4 py-2 text-sm font-medium ring-1 transition duration-300 hover:-translate-y-0.5 hover:shadow-md hover:shadow-chocolate/10 ${
               cat === "all"
                 ? "bg-[var(--color-button-bg)] text-[var(--color-button-text)] ring-[var(--color-button-bg)]"
                 : "bg-white text-ink ring-line hover:ring-cocoa"
@@ -154,7 +154,7 @@ export default function ShopClient({ initial }: { initial: ShopParams }) {
               key={c.slug}
               type="button"
               onClick={() => setParam("cat", c.slug)}
-              className={`rounded-full px-4 py-2 text-sm font-medium ring-1 transition ${
+              className={`rounded-full px-4 py-2 text-sm font-medium ring-1 transition duration-300 hover:-translate-y-0.5 hover:shadow-md hover:shadow-chocolate/10 ${
                 cat === c.slug
                   ? "bg-[var(--color-button-bg)] text-[var(--color-button-text)] ring-[var(--color-button-bg)]"
                   : "bg-white text-ink ring-line hover:ring-cocoa"

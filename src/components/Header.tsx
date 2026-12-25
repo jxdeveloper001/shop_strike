@@ -377,7 +377,7 @@ export default function Header() {
 
   return (
     <header ref={headerRef} className="sticky top-0 z-40">
-      <div className="border-b border-line bg-cream/95 backdrop-blur">
+      <div className="border-b border-line bg-cream/90 shadow-[0_10px_30px_-24px_rgba(59,35,20,0.55)] backdrop-blur-md">
         {/* Desktop (2026-12-24): logo left, search bar in the EXACT
             center, account/cart icons right — a 1fr / auto / 1fr grid
             keeps the search centered on the viewport no matter how
@@ -434,7 +434,7 @@ export default function Header() {
               {l.label}
               <span
                 aria-hidden="true"
-                className="absolute inset-x-3.5 bottom-1 h-[2px] origin-center rounded-full bg-chocolate transition-transform duration-300 [transform:scaleX(0)] group-hover:[transform:scaleX(1)]"
+                className="absolute inset-x-3.5 bottom-1 h-[2px] origin-center rounded-full bg-gradient-to-r from-tan via-gold to-tan transition-transform duration-300 [transform:scaleX(0)] group-hover:[transform:scaleX(1)]"
               />
             </Link>
           ))}

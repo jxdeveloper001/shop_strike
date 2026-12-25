@@ -105,3 +105,68 @@ body {
     );
   }
 }
+
+/* ---- Fashionable polish pass (2026-12-25) ----
+   Effects adapted from Uiverse shine patterns (MIT) + MotionSites
+   premium-hero language, rewritten in Shop Strike cream/chocolate/gold.
+   Transform/opacity only — no layout animation, phone-safe. */
+
+/* Diagonal light sweep across cards/tiles on hover (desktop pointers) */
+.fx-shine {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 248, 235, 0.45) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (hover: hover) {
+  .group:hover .fx-shine { transform: translateX(120%); }
+}
+
+/* Button light sweep — keeps the settled 8%/50% button shape */
+.fx-btn { position: relative; isolation: isolate; }
+.fx-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 240, 214, 0.35) 50%, transparent 65%);
+  transform: translateX(-130%);
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (hover: hover) {
+  .fx-btn:hover::after { transform: translateX(130%); }
+}
+
+/* Footer / text links: gold underline grows from the left */
+.fx-link {
+  background-image: linear-gradient(var(--color-gold), var(--color-gold));
+  background-size: 0% 1px;
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  transition: background-size 0.35s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s;
+  padding-bottom: 2px;
+}
+.fx-link:hover { background-size: 100% 1px; }
+
+/* Desktop hero: very slow cinematic zoom (transform only) */
+@media (min-width: 640px) and (prefers-reduced-motion: no-preference) {
+  .hero-kenburns { animation: hero-kenburns 9s ease-in-out infinite alternate; }
+}
+@keyframes hero-kenburns {
+  from { transform: scale(1); }
+  to { transform: scale(1.045); }
+}
+
+/* Elegant keyboard focus everywhere */
+:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-shine, .fx-btn::after { display: none; }
+  .fx-link { transition: none; }
+}

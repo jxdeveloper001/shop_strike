@@ -236,7 +236,7 @@ export default function HeroSlider() {
          border + shadow. Slide height below follows the banners'
          native 2.36:1 ratio so the wide banner fills the card with
          no distortion and no heavy crop. */
-      className="hero-mobile-card group relative overflow-hidden bg-cream-deep sm:mx-auto sm:mt-5 sm:w-[calc(100%-3rem)] sm:max-w-[1400px] sm:border sm:border-line sm:shadow-[0_24px_48px_-24px_rgba(59,35,20,0.45)] sm:[border-radius:5%_/_20%]"
+      className="hero-mobile-card group relative overflow-hidden bg-cream-deep sm:mx-auto sm:mt-5 sm:w-[calc(100%-3rem)] sm:max-w-[1400px] sm:border sm:border-line sm:shadow-[0_24px_48px_-24px_rgba(59,35,20,0.45)] sm:rounded-[7px]"
       onMouseLeave={() => {
         setHoverSide(null);
       }}
@@ -261,7 +261,7 @@ export default function HeroSlider() {
             <div
               key={`${src}-${i}`}
               aria-hidden={i - 1 !== realIndex}
-              className="relative h-[53vw] w-full shrink-0 overflow-hidden sm:h-[min(calc((100vw-3rem)/2.36),593px)]"
+              className="relative h-[53vw] w-full shrink-0 overflow-hidden sm:h-[min(calc((100vw-3rem)/3.05),460px)]"
             >
               {mobile ? (
                 /* One <picture> per slide: the browser downloads only
@@ -281,7 +281,7 @@ export default function HeroSlider() {
                     alt=""
                     loading={eager ? "eager" : "lazy"}
                     fetchPriority={eager ? "high" : "low"}
-                    className="hero-banner-img absolute inset-0 h-full w-full object-cover object-center"
+                    className="hero-banner-img hero-kenburns absolute inset-0 h-full w-full object-cover object-center"
                   />
                 </picture>
               ) : (
@@ -343,6 +343,27 @@ export default function HeroSlider() {
       >
         <ChevronRight className="h-5 w-5 sm:h-6 sm:w-6" />
       </button>
+
+      {/* Slide indicators — gold pill for the active banner */}
+      <div className="absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1.5 sm:bottom-4">
+        {heroBanners.map((src, i) => (
+          <button
+            key={src}
+            type="button"
+            aria-label={`Go to slide ${i + 1}`}
+            aria-current={i === realIndex}
+            onClick={() => {
+              if (locked.current || i === realIndex) return;
+              locked.current = true;
+              setNoTransition(false);
+              setPos(i + 1);
+            }}
+            className={`h-1.5 rounded-full shadow-sm transition-all duration-500 ${
+              i === realIndex ? "w-7 bg-gold" : "w-1.5 bg-white/70 hover:bg-white"
+            }`}
+          />
+        ))}
+      </div>
     </section>
     </>
   );

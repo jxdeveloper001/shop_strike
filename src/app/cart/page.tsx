@@ -382,7 +382,7 @@ export default function CartPage() {
           {lines.map(({ item, product }) => (
             <li
               key={`${item.id}-${item.color}-${item.size}`}
-              className="flex gap-4 rounded-2xl bg-white p-4 ring-1 ring-line"
+              className="flex gap-4 rounded-2xl bg-white p-4 shadow-[0_16px_36px_-28px_rgba(59,35,20,0.5)] ring-1 ring-line transition duration-300 hover:ring-tan/60"
             >
               <Link href={`/product/${product.id}`} className="relative h-24 w-20 shrink-0 overflow-hidden rounded-xl bg-cream-deep sm:h-28 sm:w-24">
                 <Image cdnWidth={192} src={product.images[0]} alt={product.name} fill sizes="96px" className="object-cover" />
@@ -436,7 +436,7 @@ export default function CartPage() {
           ))}
         </ul>
 
-        <aside className="h-fit rounded-2xl bg-white p-6 ring-1 ring-line lg:sticky lg:top-40">
+        <aside className="h-fit rounded-2xl bg-white p-6 shadow-[0_24px_48px_-32px_rgba(59,35,20,0.55)] ring-1 ring-line lg:sticky lg:top-40">
           <h2 className="text-lg font-semibold text-chocolate">Order Summary</h2>
           <dl className="mt-4 space-y-2.5 text-sm">
             <div className="flex justify-between">

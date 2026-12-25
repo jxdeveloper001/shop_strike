@@ -77,7 +77,7 @@ export default function Footer() {
   // (Placed after every hook, so hook order never changes.)
   if (pathname?.startsWith("/admin")) return null;
   return (
-    <footer className="bg-chocolate text-cream">
+    <footer className="border-t-2 border-gold/60 bg-chocolate text-cream">
       <div className="mx-auto grid max-w-7xl gap-6 px-4 py-[74px] sm:grid-cols-2 sm:px-6 lg:grid-cols-3">
         {footer.sections.brand && (
         <div>
@@ -91,7 +91,7 @@ export default function Footer() {
                 key={label}
                 title={`${label} — coming soon`}
                 aria-label={`${label} (coming soon)`}
-                className="cursor-default rounded-full bg-white/10 p-2.5 text-cream transition hover:bg-tan hover:text-chocolate"
+                className="cursor-default rounded-full bg-white/10 p-2.5 text-cream transition duration-300 hover:-translate-y-1 hover:bg-tan hover:text-chocolate"
               >
                 <Glyph />
               </span>
@@ -106,7 +106,7 @@ export default function Footer() {
           <ul className="mt-3 space-y-2">
             {footer.quickLinks.map((l) => (
               <li key={l.label}>
-                <Link href={l.href} className="text-sm text-cream/75 transition hover:text-white">
+                <Link href={l.href} className="fx-link text-sm text-cream/75 transition hover:text-white">
                   {l.label}
                 </Link>
               </li>

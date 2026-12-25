@@ -307,7 +307,7 @@ export default function AccountPage() {
         {/* Content */}
         <div className="min-w-0 flex-1">
           {tab === "profile" && (
-            <section className="rounded-3xl bg-white p-6 ring-1 ring-line sm:p-8">
+            <section className="rounded-3xl bg-white p-6 shadow-[0_24px_48px_-36px_rgba(59,35,20,0.5)] ring-1 ring-line sm:p-8">
               <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
                 <span className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-chocolate text-3xl font-bold text-white">
                   {displayName.charAt(0)}
@@ -429,7 +429,7 @@ export default function AccountPage() {
           )}
 
           {tab === "wishlist" && (
-            <section className="rounded-3xl bg-white p-6 ring-1 ring-line sm:p-8">
+            <section className="rounded-3xl bg-white p-6 shadow-[0_24px_48px_-36px_rgba(59,35,20,0.5)] ring-1 ring-line sm:p-8">
               <h2 className="flex items-center gap-2 font-display text-2xl font-semibold text-chocolate">
                 <Bookmark className="h-5 w-5" />
                 My Wishlist
@@ -499,7 +499,7 @@ export default function AccountPage() {
           )}
 
           {tab === "cart" && (
-            <section className="rounded-3xl bg-white p-6 ring-1 ring-line sm:p-8">
+            <section className="rounded-3xl bg-white p-6 shadow-[0_24px_48px_-36px_rgba(59,35,20,0.5)] ring-1 ring-line sm:p-8">
               <h2 className="flex items-center gap-2 font-display text-2xl font-semibold text-chocolate">
                 <ShoppingBag className="h-5 w-5" />
                 My Cart
@@ -634,7 +634,7 @@ export default function AccountPage() {
               </div>
 
               {orders.length === 0 ? (
-                <section className="rounded-3xl bg-white p-6 ring-1 ring-line sm:p-8">
+                <section className="rounded-3xl bg-white p-6 shadow-[0_24px_48px_-36px_rgba(59,35,20,0.5)] ring-1 ring-line sm:p-8">
                   <div className="rounded-2xl bg-cream p-8 text-center">
                     <p className="text-sm text-muted">No orders yet.</p>
                     <Link
@@ -656,7 +656,7 @@ export default function AccountPage() {
           )}
 
           {tab === "settings" && (
-            <section className="rounded-3xl bg-white p-6 ring-1 ring-line sm:p-8">
+            <section className="rounded-3xl bg-white p-6 shadow-[0_24px_48px_-36px_rgba(59,35,20,0.5)] ring-1 ring-line sm:p-8">
               <h2 className="flex items-center gap-2 font-display text-2xl font-semibold text-chocolate">
                 <Settings className="h-5 w-5" />
                 Settings

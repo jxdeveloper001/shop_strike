@@ -61,7 +61,7 @@ function ShopSkeleton() {
         {Array.from({ length: 10 }).map((_, i) => (
           <div
             key={i}
-            style={{ borderRadius: "15% / 8.5%" }}
+            style={{ borderRadius: "5px" }}
             className="overflow-hidden bg-white ring-1 ring-line"
           >
             <div className="aspect-[4/5] animate-pulse bg-cream-deep" />

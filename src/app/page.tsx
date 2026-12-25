@@ -42,20 +42,22 @@ export default async function HomePage() {
       <HeroSlider />
       <CategoryGrid />
 
-      <section className="mx-auto max-w-7xl px-4 pt-[72px] sm:px-6 sm:pt-[150px]">
+      <section className="mx-auto max-w-7xl px-4 pt-[72px] sm:px-6 sm:pt-[110px]">
         <Reveal>
           <SectionHeading
             title="Featured Products"
           />
         </Reveal>
         <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
-          {featured.map((p) => (
-            <ProductCard key={p.id} product={p} />
+          {featured.map((p, i) => (
+            <Reveal key={p.id} delay={Math.min(i, 4) * 0.07}>
+              <ProductCard product={p} />
+            </Reveal>
           ))}
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 pt-[150px] sm:px-6">
+      <section className="mx-auto max-w-7xl px-4 pt-[96px] sm:px-6 sm:pt-[110px]">
         <Reveal>
           <SectionHeading
             title="Best Sellers"
@@ -63,13 +65,15 @@ export default async function HomePage() {
           />
         </Reveal>
         <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
-          {bestSellers.map((p) => (
-            <ProductCard key={p.id} product={p} />
+          {bestSellers.map((p, i) => (
+            <Reveal key={p.id} delay={Math.min(i, 4) * 0.07}>
+              <ProductCard product={p} />
+            </Reveal>
           ))}
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 pt-[150px] pb-[150px] sm:px-6">
+      <section className="mx-auto max-w-7xl px-4 pt-[96px] pb-[110px] sm:px-6 sm:pt-[110px]">
         <Reveal>
           <SectionHeading
             title="New Arrivals"
@@ -77,8 +81,10 @@ export default async function HomePage() {
           />
         </Reveal>
         <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
-          {newArrivals.map((p) => (
-            <ProductCard key={p.id} product={p} />
+          {newArrivals.map((p, i) => (
+            <Reveal key={p.id} delay={Math.min(i, 4) * 0.07}>
+              <ProductCard product={p} />
+            </Reveal>
           ))}
         </div>
       </section>

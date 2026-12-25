@@ -57,7 +57,7 @@ export default async function CategoryGrid() {
       <div className="grid grid-cols-3 gap-x-3 gap-y-4 sm:grid-cols-6 sm:gap-x-4 sm:gap-y-6">
         {categories.map((c) => (
           <Link key={c.slug} href={`/category/${c.slug}`} className="group text-center">
-            <span className="mx-auto block aspect-square w-full max-w-[72px] overflow-hidden rounded-[18px] ring-1 sm:rounded-[30px] ring-line transition duration-300 group-hover:ring-2 group-hover:ring-tan sm:max-w-[150px]">
+            <span className="relative mx-auto block aspect-square w-full max-w-[72px] overflow-hidden rounded-[18px] ring-1 sm:rounded-[30px] ring-line transition duration-500 group-hover:-translate-y-1 group-hover:shadow-[0_20px_36px_-20px_rgba(59,35,20,0.55)] group-hover:ring-2 group-hover:ring-tan sm:max-w-[150px]">
               <Image
                 src={c.image}
                 alt={c.name}
@@ -65,8 +65,9 @@ export default async function CategoryGrid() {
                 height={300}
                 sizes="(max-width: 639px) 72px, 150px"
                 cdnWidth={300}
-                className="h-full w-full object-cover transition duration-500 group-hover:scale-110"
+                className="h-full w-full object-cover transition duration-700 ease-out group-hover:scale-110"
               />
+              <span aria-hidden="true" className="fx-shine" />
             </span>
             <span className="mt-2 block text-[11px] font-semibold tracking-wide text-chocolate uppercase transition group-hover:text-cocoa sm:mt-3 sm:text-sm">
               {c.name}
@@ -87,7 +88,7 @@ export default async function CategoryGrid() {
                 ? `${tile.label} — ${tile.badge.toLowerCase()}`
                 : `Shop ${tile.label}`
             }
-            className="group relative block aspect-square overflow-hidden rounded-[18px] shadow-[0_18px_36px_-20px_rgba(59,35,20,0.55)] ring-1 ring-line transition duration-300 hover:ring-2 hover:ring-tan sm:rounded-[30px]"
+            className="group relative block aspect-square overflow-hidden rounded-[18px] shadow-[0_18px_36px_-20px_rgba(59,35,20,0.55)] ring-1 ring-line transition duration-500 hover:-translate-y-1.5 hover:shadow-[0_32px_54px_-24px_rgba(59,35,20,0.65)] hover:ring-2 hover:ring-tan sm:rounded-[30px]"
           >
             <Image
               src={tile.image}
@@ -101,6 +102,7 @@ export default async function CategoryGrid() {
               aria-hidden="true"
               className="absolute inset-0 bg-gradient-to-t from-chocolate/85 via-chocolate/15 to-transparent"
             />
+            <span aria-hidden="true" className="fx-shine" />
             {tile.badge ? (
               <span className="absolute top-2.5 right-2.5 rounded-full bg-cream/95 px-2 py-0.5 text-[9px] font-bold tracking-[0.12em] text-chocolate uppercase shadow-sm sm:top-4 sm:right-4 sm:px-2.5 sm:py-1 sm:text-[10px]">
                 {tile.badge}

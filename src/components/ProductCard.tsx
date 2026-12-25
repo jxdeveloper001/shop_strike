@@ -18,8 +18,8 @@ export default function ProductCard({ product }: { product: Product }) {
          down the sides, bottom corners curve up — without eating
          the text/button area. overflow-hidden clips the image to
          the shape; the ring follows the radius as the border. */
-      style={{ borderRadius: "15% / 8.5%" }}
-      className="group flex flex-col overflow-hidden bg-white shadow-[0_18px_36px_-24px_rgba(59,35,20,0.35)] ring-1 ring-line transition duration-300 hover:shadow-lg hover:shadow-chocolate/10"
+      style={{ borderRadius: "5px" }}
+      className="fx-card group flex flex-col overflow-hidden bg-white shadow-[0_18px_36px_-24px_rgba(59,35,20,0.35)] ring-1 ring-line transition duration-500 hover:-translate-y-1.5 hover:shadow-[0_30px_50px_-24px_rgba(59,35,20,0.45)] hover:ring-tan/60"
     >
       <div className="relative aspect-[4/5] overflow-hidden bg-cream-deep">
         <Link href={`/product/${product.id}`} aria-label={product.name}>
@@ -28,11 +28,12 @@ export default function ProductCard({ product }: { product: Product }) {
             alt={product.name}
             fill
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
-            className="object-cover transition duration-500 group-hover:scale-105"
+            className="object-cover transition duration-700 ease-out group-hover:scale-[1.07]"
           />
+          <span aria-hidden="true" className="fx-shine" />
         </Link>
         {product.badge && (
-          <span className="absolute top-0 left-1/2 z-10 -translate-x-1/2 rounded-b-[16px] bg-chocolate px-3.5 py-1 text-[11px] font-semibold tracking-wide whitespace-nowrap text-white shadow-sm">
+          <span className="absolute top-0 left-1/2 z-10 -translate-x-1/2 rounded-b-[10px] bg-chocolate px-3.5 py-1 text-[11px] font-semibold tracking-wide whitespace-nowrap text-white shadow-sm">
             {product.badge}
           </span>
         )}
@@ -59,7 +60,7 @@ export default function ProductCard({ product }: { product: Product }) {
              a short button needs the vertical curve opened up or the
              shape reads as a plain rounded rectangle. */
           style={{ borderRadius: "8% / 50%" }}
-          className="mt-2.5 w-full bg-[var(--color-button-bg)] py-2 text-[13px] font-semibold text-[var(--color-button-text)] transition hover:bg-[var(--color-button-hover)] active:scale-[0.98]"
+          className="fx-btn mt-2.5 w-full overflow-hidden bg-[var(--color-button-bg)] py-2 text-[13px] font-semibold text-[var(--color-button-text)] transition hover:bg-[var(--color-button-hover)] active:scale-[0.98]"
         >
           Add to Cart
         </button>
