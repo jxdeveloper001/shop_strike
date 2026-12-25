@@ -5,17 +5,23 @@ import Link from "next/link";
 import Image from "@/components/SmartImage";
 import { AnimatePresence, motion } from "framer-motion";
 import {
+  ArrowRight,
   Bookmark,
   CheckCircle2,
   LogIn,
   LogOut,
+  MapPin,
+  Menu,
   Minus,
   Package,
+  Pencil,
   Plus,
   Settings,
   ShoppingBag,
   Trash2,
+  Truck,
   User,
+  X,
 } from "lucide-react";
 import { formatBDT } from "@/lib/format";
 import { useCatalog, catalogProduct } from "@/context/CatalogContext";
@@ -59,6 +65,7 @@ export default function AccountPage() {
     useStore();
   const catalog = useCatalog();
   const [tab, setTab] = useState<Tab>("profile");
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [phone, setPhone] = useState("");
   const [birthday, setBirthday] = useState("");
   const [address, setAddress] = useState("");
@@ -204,125 +211,253 @@ export default function AccountPage() {
   const displayName = user ? user.name : "Guest User";
   const displayEmail = user ? user.email || user.phone || "Signed in" : "Not signed in";
 
-  const tabButton = (t: (typeof TABS)[number], vertical: boolean) => (
+  // Account redesign (2026-12-25): Lifey account STRUCTURE — welcome
+  // band, stats strip, quick actions, sidebar + mobile account bar
+  // with drawer, radius-20 cards — in Shop Strike's own coffee /
+  // cream / gold premium look (not a same-to-same copy). All data
+  // and actions are the real existing ones.
+  const badgeFor = (key: Tab) =>
+    key === "wishlist" ? savedItems.length : key === "cart" ? cartCount : key === "orders" ? orders.length : 0;
+  const navRow = (t: (typeof TABS)[number]) => (
     <button
       key={t.key}
       type="button"
-      onClick={() => setTab(t.key)}
+      onClick={() => {
+        setTab(t.key);
+        setDrawerOpen(false);
+      }}
       aria-current={tab === t.key ? "page" : undefined}
-      className={`flex items-center gap-2.5 rounded-full px-4 py-2.5 text-sm font-medium whitespace-nowrap transition ${
-        vertical ? "w-full" : ""
-      } ${
+      className={`flex h-[52px] w-full items-center gap-3 rounded-[14px] px-4 text-left text-[15px] transition-colors ${
         tab === t.key
-          ? "bg-[var(--color-button-bg)] text-[var(--color-button-text)]"
-          : "bg-white text-ink ring-1 ring-line hover:bg-cream-deep"
+          ? "bg-cream-deep font-semibold text-chocolate"
+          : "text-cocoa hover:bg-cream"
       }`}
     >
-      <t.icon className="h-4 w-4" />
-      {t.label}
-      {t.key === "wishlist" && savedItems.length > 0 && (
-        <span
-          className={`ml-auto rounded-full px-2 py-0.5 text-xs font-semibold ${
-            tab === t.key ? "bg-white/20 text-white" : "bg-cream-deep text-cocoa"
-          }`}
-        >
-          {savedItems.length}
-        </span>
-      )}
-      {t.key === "cart" && cartCount > 0 && (
-        <span
-          className={`ml-auto rounded-full px-2 py-0.5 text-xs font-semibold ${
-            tab === t.key ? "bg-white/20 text-white" : "bg-cream-deep text-cocoa"
-          }`}
-        >
-          {cartCount}
-        </span>
-      )}
-      {t.key === "orders" && orders.length > 0 && (
-        <span
-          className={`ml-auto rounded-full px-2 py-0.5 text-xs font-semibold ${
-            tab === t.key ? "bg-white/20 text-white" : "bg-cream-deep text-cocoa"
-          }`}
-        >
-          {orders.length}
+      <span aria-hidden="true" className="flex w-6 shrink-0 justify-center">
+        <t.icon className="h-5 w-5" strokeWidth={1.8} />
+      </span>
+      <span className="flex-1">{t.label}</span>
+      {badgeFor(t.key) > 0 && (
+        <span className="rounded-full bg-cream-deep px-2 py-0.5 text-xs font-semibold text-chocolate ring-1 ring-line">
+          {badgeFor(t.key)}
         </span>
       )}
     </button>
   );
+  const firstName = displayName.trim().split(/\s+/)[0] || displayName;
+  const stats = [
+    { label: "Orders", value: String(orders.length), icon: Package, go: () => setTab("orders" as Tab) },
+    { label: "Saved", value: String(savedItems.length), icon: Bookmark, go: () => setTab("wishlist" as Tab) },
+    { label: "In Cart", value: String(cartCount), icon: ShoppingBag, go: () => setTab("cart" as Tab) },
+    { label: "Address", value: address.trim() ? "1" : "0", icon: MapPin, go: () => setTab("profile" as Tab) },
+  ];
+  const quickActions = [
+    { label: "Edit Profile", hint: "Phone, birthday & address", icon: Pencil, go: () => setTab("profile" as Tab) },
+    { label: "My Orders", hint: "Your orders, newest first", icon: Package, go: () => setTab("orders" as Tab) },
+    { label: "Track Order", hint: "Follow your parcel to your door", icon: Truck, go: () => setTab("orders" as Tab) },
+    { label: "Settings", hint: "Order updates & offers", icon: Settings, go: () => setTab("settings" as Tab) },
+  ];
 
   return (
-    <div className="mx-auto max-w-7xl px-4 pt-10 pb-[150px] sm:px-6">
-      <h1 className="font-heading text-[40px] leading-none font-semibold italic text-chocolate sm:text-4xl">
-        {user ? "My Account" : "Guest Account"}
-      </h1>
-      <p className="mt-1 text-sm text-muted">
-        {user
-          ? "Manage your profile, wishlist, cart, orders and settings."
-          : "You're shopping as a guest — your cart, wishlist and orders on this device, no account needed."}
-      </p>
-
-      {/* Mobile: pill tabs */}
-      <div className="mt-6 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] lg:hidden [&::-webkit-scrollbar]:hidden">
-        {TABS.map((t) => tabButton(t, false))}
-      </div>
-
-      <div className="mt-6 flex gap-6 lg:mt-8">
+    <div className="mx-auto max-w-7xl px-4 pt-6 pb-14 sm:px-6 lg:pt-8">
+      <div className="grid items-start gap-8 lg:grid-cols-[272px_1fr]">
         {/* Desktop sidebar */}
-        <aside className="hidden w-64 shrink-0 lg:block">
-          <div className="sticky top-36 rounded-[5px] bg-white p-4 ring-1 ring-line">
-            <div className="flex items-center gap-3 px-2 pt-2 pb-4">
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-chocolate text-xl font-bold text-white">
-                {displayName.charAt(0)}
-              </span>
-              <span className="min-w-0">
-                <span className="block truncate font-semibold text-ink">{displayName}</span>
-                <span className="block truncate text-xs text-muted">{displayEmail}</span>
-              </span>
-            </div>
-            <nav className="space-y-2" aria-label="Account">
-              {TABS.map((t) => tabButton(t, true))}
-            </nav>
+        <aside className="sticky top-36 hidden overflow-hidden rounded-[20px] border border-line bg-cream-card shadow-[0_12px_32px_-20px_rgba(59,35,20,0.4)] lg:block">
+          <div className="flex items-center gap-3 border-b border-line bg-cream-deep/70 px-5 py-5">
+            <span aria-hidden="true" className="font-heading flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-chocolate text-[19px] font-semibold text-cream italic">
+              {displayName.charAt(0)}
+            </span>
+            <span className="min-w-0">
+              <span className="block truncate text-[15px] font-semibold text-chocolate">{displayName}</span>
+              <span className="block truncate text-[13px] text-muted">{displayEmail}</span>
+            </span>
+          </div>
+          <nav className="space-y-1 p-3" aria-label="Account">
+            {TABS.map((t) => navRow(t))}
             {user ? (
               <button
                 type="button"
                 onClick={logout}
-                className="mt-4 flex w-full items-center gap-2.5 rounded-full px-4 py-2.5 text-sm font-medium text-[#A33327] transition hover:bg-cream-deep"
+                className="flex h-[52px] w-full items-center gap-3 rounded-[14px] px-4 text-left text-[15px] text-[#A33327] transition-colors hover:bg-cream"
               >
-                <LogOut className="h-4 w-4" />
-                Log out
+                <span aria-hidden="true" className="flex w-6 shrink-0 justify-center">
+                  <LogOut className="h-5 w-5" strokeWidth={1.8} />
+                </span>
+                <span className="flex-1">Log out</span>
               </button>
             ) : (
               <button
                 type="button"
                 onClick={openLoginModal}
-                className="mt-4 flex w-full items-center gap-2.5 rounded-full bg-[var(--color-button-bg)] px-4 py-2.5 text-sm font-semibold text-[var(--color-button-text)] transition hover:bg-[var(--color-button-hover)]"
+                className="flex h-[52px] w-full items-center gap-3 rounded-[14px] px-4 text-left text-[15px] font-semibold text-chocolate transition-colors hover:bg-cream"
               >
-                <LogIn className="h-4 w-4" />
-                Sign In / Sign Up
+                <span aria-hidden="true" className="flex w-6 shrink-0 justify-center">
+                  <LogIn className="h-5 w-5" strokeWidth={1.8} />
+                </span>
+                <span className="flex-1">Sign In / Sign Up</span>
               </button>
             )}
-          </div>
+          </nav>
         </aside>
 
         {/* Content */}
-        <div className="min-w-0 flex-1">
-          {tab === "profile" && (
-            <section className="rounded-[5px] bg-white p-6 shadow-[0_24px_48px_-36px_rgba(59,35,20,0.5)] ring-1 ring-line sm:p-8">
-              <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
-                <span className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-chocolate text-3xl font-bold text-white">
-                  {displayName.charAt(0)}
-                </span>
-                <div>
-                  <h2 className="font-heading text-[30px] leading-none font-semibold italic text-chocolate">{displayName}</h2>
-                  <p className="mt-0.5 text-sm text-muted">{displayEmail}</p>
-                  <span className="mt-2 inline-block rounded-full bg-cream-deep px-3 py-1 text-xs font-semibold text-cocoa ring-1 ring-line">
-                    {user ? (user.email ? "Signed in" : "Signed in with phone") : "Guest"}
-                  </span>
-                </div>
+        <div className="min-w-0">
+          {/* Mobile account bar + drawer navigation */}
+          <div className="mb-5 flex items-center gap-3 rounded-[20px] border border-line bg-cream-card px-4 py-3 shadow-[0_12px_32px_-20px_rgba(59,35,20,0.4)] lg:hidden">
+            <span aria-hidden="true" className="font-heading flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-chocolate text-[17px] font-semibold text-cream italic">
+              {displayName.charAt(0)}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-[15px] font-semibold text-chocolate">{displayName}</span>
+              <span className="block truncate text-[13px] text-muted">{displayEmail}</span>
+            </span>
+            <button
+              type="button"
+              aria-label="Open account menu"
+              aria-expanded={drawerOpen}
+              onClick={() => setDrawerOpen(true)}
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-cream-deep text-chocolate"
+            >
+              <Menu className="h-5 w-5" />
+            </button>
+          </div>
+          {drawerOpen && (
+            <div className="fixed inset-0 z-[80] flex flex-col bg-cream-card lg:hidden" role="dialog" aria-modal="true" aria-label="Account menu">
+              <div className="flex h-16 shrink-0 items-center justify-between border-b border-line px-5">
+                <span className="font-heading text-[22px] font-semibold text-chocolate italic">Shop Strike</span>
+                <button
+                  type="button"
+                  aria-label="Close account menu"
+                  onClick={() => setDrawerOpen(false)}
+                  className="flex h-11 w-11 items-center justify-center rounded-full bg-cream-deep text-chocolate"
+                >
+                  <X className="h-5 w-5" />
+                </button>
               </div>
+              <nav aria-label="Account" className="space-y-1 overflow-y-auto p-4">
+                {TABS.map((t) => navRow(t))}
+                {user ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDrawerOpen(false);
+                      logout();
+                    }}
+                    className="flex h-[52px] w-full items-center gap-3 rounded-[14px] px-4 text-left text-[15px] text-[#A33327] transition-colors hover:bg-cream"
+                  >
+                    <span aria-hidden="true" className="flex w-6 shrink-0 justify-center">
+                      <LogOut className="h-5 w-5" strokeWidth={1.8} />
+                    </span>
+                    <span className="flex-1">Log out</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDrawerOpen(false);
+                      openLoginModal();
+                    }}
+                    className="flex h-[52px] w-full items-center gap-3 rounded-[14px] px-4 text-left text-[15px] font-semibold text-chocolate transition-colors hover:bg-cream"
+                  >
+                    <span aria-hidden="true" className="flex w-6 shrink-0 justify-center">
+                      <LogIn className="h-5 w-5" strokeWidth={1.8} />
+                    </span>
+                    <span className="flex-1">Sign In / Sign Up</span>
+                  </button>
+                )}
+              </nav>
+            </div>
+          )}
+          {tab === "profile" && (
+            <>
+              {/* Editorial welcome band (Lifey structure, Shop Strike coffee) */}
+              <section aria-label="Welcome" className="fx-pattern-dark relative overflow-hidden rounded-[24px] px-6 py-7 text-cream md:px-9 md:py-9">
+                <span aria-hidden="true" className="font-heading pointer-events-none absolute -right-3 -bottom-14 text-[190px] leading-none font-semibold text-cream/[0.07] italic select-none md:text-[240px]">S</span>
+                <div className="relative">
+                  <p className="text-[11px] font-bold tracking-[0.32em] text-tan uppercase">
+                    {user ? "Shop Strike Member" : "Guest Account"}
+                  </p>
+                  <div className="mt-5 flex items-center gap-4 md:gap-5">
+                    <span aria-hidden="true" className="font-heading flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-cream-deep text-[28px] font-semibold text-chocolate italic ring-1 ring-tan ring-offset-4 ring-offset-chocolate md:h-[72px] md:w-[72px] md:text-[32px]">
+                      {displayName.charAt(0)}
+                    </span>
+                    <div className="min-w-0">
+                      <h1 className="font-heading text-[30px] leading-[1.08] font-semibold break-words md:text-[42px]">
+                        {user ? <>Welcome back, <span className="italic">{firstName}</span></> : <>Welcome, <span className="italic">Guest</span></>}
+                      </h1>
+                      <p className="mt-2 truncate text-[14px] text-cream/75">{displayEmail}</p>
+                    </div>
+                  </div>
+                  <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-1.5 border-t border-cream/15 pt-4 text-[13px] text-tan">
+                    <span>{user ? (user.email ? "Signed in" : "Signed in with phone") : "Shopping as a guest on this device"}</span>
+                    {phone && <span aria-hidden="true" className="h-1 w-1 rounded-full bg-tan/60" />}
+                    {phone && <span>{phone}</span>}
+                  </div>
+                </div>
+              </section>
+
+              {/* Real stats strip */}
+              <section aria-label="Your Shop Strike at a glance" className="mt-5 overflow-hidden rounded-[20px] border border-line bg-line">
+                <div className="grid grid-cols-2 gap-px md:grid-cols-4">
+                  {stats.map((stat) => (
+                    <button
+                      key={stat.label}
+                      type="button"
+                      onClick={stat.go}
+                      aria-label={`${stat.label}: ${stat.value}`}
+                      className="group bg-cream-card px-5 py-5 text-left transition-colors hover:bg-cream"
+                    >
+                      <span className="flex items-center justify-between text-gold">
+                        <stat.icon className="h-4 w-4" />
+                        <ArrowRight className="h-3.5 w-3.5 opacity-0 transition-opacity group-hover:opacity-100" />
+                      </span>
+                      <span className="font-heading mt-2 block text-[36px] leading-none font-semibold text-chocolate">{stat.value}</span>
+                      <span className="mt-1.5 block text-[11px] font-bold tracking-[0.18em] text-muted uppercase">{stat.label}</span>
+                    </button>
+                  ))}
+                </div>
+              </section>
+
+              {/* Quick actions */}
+              <section aria-label="Quick actions" className="mt-8">
+                <div className="flex items-center gap-4">
+                  <h2 className="font-heading text-[24px] font-semibold whitespace-nowrap text-chocolate md:text-[28px]">
+                    Quick <span className="italic">actions</span>
+                  </h2>
+                  <span aria-hidden="true" className="h-px flex-1 bg-sand" />
+                </div>
+                <div className="mt-4 grid grid-cols-1 gap-3.5 min-[480px]:grid-cols-2">
+                  {quickActions.map((item, i) => (
+                    <button
+                      key={item.label}
+                      type="button"
+                      onClick={item.go}
+                      className="group relative overflow-hidden rounded-[20px] border border-line bg-cream-card p-5 text-left transition-colors duration-300 hover:border-chocolate hover:bg-chocolate active:scale-[0.99]"
+                    >
+                      <span aria-hidden="true" className="font-heading absolute top-4 right-5 text-[15px] text-tan italic">
+                        0{i + 1}
+                      </span>
+                      <span aria-hidden="true" className="flex h-11 w-11 items-center justify-center rounded-full bg-cream-deep text-chocolate transition-colors duration-300 group-hover:bg-cream">
+                        <item.icon className="h-5 w-5" strokeWidth={1.8} />
+                      </span>
+                      <span className="font-heading mt-4 block text-[20px] leading-snug font-semibold text-chocolate transition-colors duration-300 group-hover:text-cream">
+                        {item.label}
+                      </span>
+                      <span className="mt-1 block text-[13px] text-muted transition-colors duration-300 group-hover:text-cream/75">
+                        {item.hint}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </section>
+
+            <section className="mt-8 rounded-[20px] border border-line bg-cream-card p-6 shadow-[0_12px_32px_-20px_rgba(59,35,20,0.4)] sm:p-8">
+              <h2 className="font-heading text-[26px] leading-none font-semibold text-chocolate">
+                My <span className="italic">Profile</span>
+              </h2>
 
               {!user && (
-                <p className="mt-6 rounded-[5px] bg-cream px-4 py-3 text-sm leading-relaxed text-muted ring-1 ring-line">
+                <p className="mt-6 rounded-[16px] border border-line bg-cream px-4 py-3 text-sm leading-relaxed text-muted">
                   {supabaseConfigured
                     ? "Sign in to sync your cart and wishlist across devices and save addresses to your account — your guest items move with you."
                     : "Sign-in will be connected soon. Until then, everything works as a guest on this device."}
@@ -338,7 +473,7 @@ export default function AccountPage() {
                     id="profile-name"
                     value={displayName}
                     readOnly
-                    className="mt-1.5 w-full rounded-[5px] border border-line bg-cream px-4 py-2.5 text-sm text-muted focus:outline-none"
+                    className="mt-1.5 w-full h-12 rounded-[10px] border border-line bg-cream px-4 text-sm text-muted focus:outline-none"
                   />
                 </div>
                 <div>
@@ -349,7 +484,7 @@ export default function AccountPage() {
                     id="profile-email"
                     value={displayEmail}
                     readOnly
-                    className="mt-1.5 w-full rounded-[5px] border border-line bg-cream px-4 py-2.5 text-sm text-muted focus:outline-none"
+                    className="mt-1.5 w-full h-12 rounded-[10px] border border-line bg-cream px-4 text-sm text-muted focus:outline-none"
                   />
                 </div>
                 <div>
@@ -362,7 +497,7 @@ export default function AccountPage() {
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="+880 1XXX-XXXXXX"
                     type="tel"
-                    className="mt-1.5 w-full rounded-[5px] border border-line bg-white px-4 py-2.5 text-sm text-ink focus:border-cocoa focus:ring-2 focus:ring-tan/40 focus:outline-none"
+                    className="mt-1.5 w-full h-12 rounded-[10px] border border-line bg-white px-4 text-sm text-ink focus:border-cocoa focus:ring-2 focus:ring-tan/40 focus:outline-none"
                   />
                 </div>
                 <div>
@@ -374,7 +509,7 @@ export default function AccountPage() {
                     value={birthday}
                     onChange={(e) => setBirthday(e.target.value)}
                     type="date"
-                    className="mt-1.5 w-full rounded-[5px] border border-line bg-white px-4 py-2.5 text-sm text-ink focus:border-cocoa focus:ring-2 focus:ring-tan/40 focus:outline-none"
+                    className="mt-1.5 w-full h-12 rounded-[10px] border border-line bg-white px-4 text-sm text-ink focus:border-cocoa focus:ring-2 focus:ring-tan/40 focus:outline-none"
                   />
                 </div>
                 <div>
@@ -387,7 +522,7 @@ export default function AccountPage() {
                     onChange={(e) => setAddress(e.target.value)}
                     placeholder="House, street, area, city"
                     rows={2}
-                    className="mt-1.5 w-full resize-none rounded-[5px] border border-line bg-white px-4 py-2.5 text-sm text-ink focus:border-cocoa focus:ring-2 focus:ring-tan/40 focus:outline-none"
+                    className="mt-1.5 w-full resize-none h-12 rounded-[10px] border border-line bg-white px-4 text-sm text-ink focus:border-cocoa focus:ring-2 focus:ring-tan/40 focus:outline-none"
                   />
                 </div>
               </div>
@@ -396,7 +531,7 @@ export default function AccountPage() {
                 <button
                   type="button"
                   onClick={saveProfile}
-                  className="rounded-full bg-[var(--color-button-bg)] px-6 py-2.5 text-sm font-semibold text-[var(--color-button-text)] transition hover:bg-[var(--color-button-hover)]"
+                  className="inline-flex min-h-[48px] items-center justify-center rounded-[14px] bg-[var(--color-button-bg)] px-6 py-3 text-sm font-semibold text-[var(--color-button-text)] transition hover:bg-[var(--color-button-hover)]"
                 >
                   Save Profile
                 </button>
@@ -412,13 +547,13 @@ export default function AccountPage() {
               </div>
 
               <div className="mt-8 grid gap-4 border-t border-line pt-6 sm:grid-cols-2">
-                <div className="rounded-[5px] bg-cream p-4 ring-1 ring-line">
+                <div className="rounded-[16px] border border-line bg-cream p-4">
                   <p className="text-xs font-semibold tracking-wide text-muted uppercase">Cart</p>
                   <p className="mt-1 text-lg font-bold text-chocolate">
                     {cartCount} item{cartCount === 1 ? "" : "s"} · {formatBDT(cartSubtotal)}
                   </p>
                 </div>
-                <div className="rounded-[5px] bg-cream p-4 ring-1 ring-line">
+                <div className="rounded-[16px] border border-line bg-cream p-4">
                   <p className="text-xs font-semibold tracking-wide text-muted uppercase">Wishlist</p>
                   <p className="mt-1 text-lg font-bold text-chocolate">
                     {savedItems.length} saved item{savedItems.length === 1 ? "" : "s"}
@@ -426,23 +561,27 @@ export default function AccountPage() {
                 </div>
               </div>
             </section>
+            </>
           )}
 
           {tab === "wishlist" && (
-            <section className="rounded-[5px] bg-white p-6 shadow-[0_24px_48px_-36px_rgba(59,35,20,0.5)] ring-1 ring-line sm:p-8">
+            <section className="rounded-[20px] border border-line bg-cream-card p-6 shadow-[0_12px_32px_-20px_rgba(59,35,20,0.4)] sm:p-8">
               <h2 className="flex items-center gap-2 font-heading text-[30px] leading-none font-semibold italic text-chocolate">
                 <Bookmark className="h-5 w-5" />
                 My Wishlist
                 <span className="text-base font-normal text-muted">({savedItems.length})</span>
               </h2>
               {savedItems.length === 0 ? (
-                <div className="mt-6 rounded-[5px] bg-cream p-8 text-center">
-                  <p className="text-sm text-muted">
-                    Nothing saved yet. Tap the heart on a product page to save it here.
+                <div className="mt-6 rounded-[16px] border border-line bg-cream px-6 py-10 text-center">
+                  <span aria-hidden="true" className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-cream-deep text-cocoa">
+                    <Bookmark className="h-7 w-7" strokeWidth={1.6} />
+                  </span>
+                  <p className="mx-auto mt-4 max-w-sm text-sm text-muted">
+                    Nothing saved yet. Tap the bookmark on a product page to save it here.
                   </p>
                   <Link
                     href="/shop"
-                    className="mt-4 inline-block rounded-full bg-[var(--color-button-bg)] px-6 py-3 text-sm font-semibold text-[var(--color-button-text)] transition hover:bg-[var(--color-button-hover)]"
+                    className="mt-5 inline-flex min-h-[48px] items-center justify-center rounded-[14px] bg-[var(--color-button-bg)] px-6 py-3 text-sm font-semibold text-[var(--color-button-text)] transition hover:bg-[var(--color-button-hover)]"
                   >
                     Browse Products
                   </Link>
@@ -452,7 +591,7 @@ export default function AccountPage() {
                   {savedItems.map((p) => (
                     <li
                       key={p.id}
-                      className="flex items-center gap-3 rounded-[5px] bg-cream p-3 ring-1 ring-line"
+                      className="flex items-center gap-3 rounded-[16px] border border-line bg-cream p-3"
                     >
                       <Link href={`/product/${p.id}`} className="shrink-0">
                         <Image
@@ -499,18 +638,21 @@ export default function AccountPage() {
           )}
 
           {tab === "cart" && (
-            <section className="rounded-[5px] bg-white p-6 shadow-[0_24px_48px_-36px_rgba(59,35,20,0.5)] ring-1 ring-line sm:p-8">
+            <section className="rounded-[20px] border border-line bg-cream-card p-6 shadow-[0_12px_32px_-20px_rgba(59,35,20,0.4)] sm:p-8">
               <h2 className="flex items-center gap-2 font-heading text-[30px] leading-none font-semibold italic text-chocolate">
                 <ShoppingBag className="h-5 w-5" />
                 My Cart
                 <span className="text-base font-normal text-muted">({cartCount})</span>
               </h2>
               {cartLines.length === 0 ? (
-                <div className="mt-6 rounded-[5px] bg-cream p-8 text-center">
-                  <p className="text-sm text-muted">Your cart is empty.</p>
+                <div className="mt-6 rounded-[16px] border border-line bg-cream px-6 py-10 text-center">
+                  <span aria-hidden="true" className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-cream-deep text-cocoa">
+                    <ShoppingBag className="h-7 w-7" strokeWidth={1.6} />
+                  </span>
+                  <p className="mt-4 text-sm text-muted">Your cart is empty.</p>
                   <Link
                     href="/shop"
-                    className="mt-4 inline-block rounded-full bg-[var(--color-button-bg)] px-6 py-3 text-sm font-semibold text-[var(--color-button-text)] transition hover:bg-[var(--color-button-hover)]"
+                    className="mt-5 inline-flex min-h-[48px] items-center justify-center rounded-[14px] bg-[var(--color-button-bg)] px-6 py-3 text-sm font-semibold text-[var(--color-button-text)] transition hover:bg-[var(--color-button-hover)]"
                   >
                     Browse Products
                   </Link>
@@ -521,7 +663,7 @@ export default function AccountPage() {
                     {cartLines.map(({ item, product: p }) => (
                       <li
                         key={`${item.id}-${item.color}-${item.size}`}
-                        className="flex items-center gap-3 rounded-[5px] bg-cream p-3 ring-1 ring-line"
+                        className="flex items-center gap-3 rounded-[16px] border border-line bg-cream p-3"
                       >
                         <Link href={`/product/${p.id}`} className="shrink-0">
                           <Image
@@ -586,7 +728,7 @@ export default function AccountPage() {
                     </p>
                     <Link
                       href="/cart"
-                      className="rounded-full bg-[var(--color-button-bg)] px-6 py-2.5 text-sm font-semibold text-[var(--color-button-text)] transition hover:bg-[var(--color-button-hover)]"
+                      className="inline-flex min-h-[48px] items-center justify-center rounded-[14px] bg-[var(--color-button-bg)] px-6 py-3 text-sm font-semibold text-[var(--color-button-text)] transition hover:bg-[var(--color-button-hover)]"
                     >
                       Go to Cart →
                     </Link>
@@ -634,12 +776,15 @@ export default function AccountPage() {
               </div>
 
               {orders.length === 0 ? (
-                <section className="rounded-[5px] bg-white p-6 shadow-[0_24px_48px_-36px_rgba(59,35,20,0.5)] ring-1 ring-line sm:p-8">
-                  <div className="rounded-[5px] bg-cream p-8 text-center">
-                    <p className="text-sm text-muted">No orders yet.</p>
+                <section className="rounded-[20px] border border-line bg-cream-card p-6 shadow-[0_12px_32px_-20px_rgba(59,35,20,0.4)] sm:p-8">
+                  <div className="rounded-[16px] border border-line bg-cream px-6 py-10 text-center">
+                    <span aria-hidden="true" className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-cream-deep text-cocoa">
+                      <Package className="h-7 w-7" strokeWidth={1.6} />
+                    </span>
+                    <p className="mt-4 text-sm text-muted">No orders yet.</p>
                     <Link
                       href="/shop"
-                      className="mt-4 inline-block rounded-full bg-[var(--color-button-bg)] px-6 py-3 text-sm font-semibold text-[var(--color-button-text)] transition hover:bg-[var(--color-button-hover)]"
+                      className="mt-5 inline-flex min-h-[48px] items-center justify-center rounded-[14px] bg-[var(--color-button-bg)] px-6 py-3 text-sm font-semibold text-[var(--color-button-text)] transition hover:bg-[var(--color-button-hover)]"
                     >
                       Browse Products
                     </Link>
@@ -656,7 +801,7 @@ export default function AccountPage() {
           )}
 
           {tab === "settings" && (
-            <section className="rounded-[5px] bg-white p-6 shadow-[0_24px_48px_-36px_rgba(59,35,20,0.5)] ring-1 ring-line sm:p-8">
+            <section className="rounded-[20px] border border-line bg-cream-card p-6 shadow-[0_12px_32px_-20px_rgba(59,35,20,0.4)] sm:p-8">
               <h2 className="flex items-center gap-2 font-heading text-[30px] leading-none font-semibold italic text-chocolate">
                 <Settings className="h-5 w-5" />
                 Settings
@@ -674,7 +819,7 @@ export default function AccountPage() {
                 ).map(([key, label, desc]) => (
                   <li
                     key={key}
-                    className="flex items-center justify-between gap-4 rounded-[5px] bg-cream p-4 ring-1 ring-line"
+                    className="flex items-center justify-between gap-4 rounded-[16px] border border-line bg-cream p-4"
                   >
                     <span>
                       <span className="block text-sm font-semibold text-ink">{label}</span>

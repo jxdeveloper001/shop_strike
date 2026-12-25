@@ -85,23 +85,21 @@ export default async function CategoryGrid() {
                 />
                 <span
                   aria-hidden="true"
-                  className="absolute inset-0 bg-gradient-to-t from-chocolate/85 via-chocolate/10 to-transparent"
+                  className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(28,16,8,0.55)_0%,rgba(28,16,8,0.18)_55%,transparent_78%)] transition duration-700 group-hover:bg-[radial-gradient(ellipse_at_center,rgba(28,16,8,0.65)_0%,rgba(28,16,8,0.25)_55%,transparent_78%)]"
                 />
                 <span aria-hidden="true" className="fx-shine" />
-                <span className="absolute top-2.5 left-3 text-[9px] font-bold tracking-[0.3em] text-cream/85 sm:top-3.5 sm:left-4 sm:text-[10px]">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <span className="absolute inset-x-0 bottom-0 p-3 sm:p-4">
-                  <span className="font-heading block text-[17px] leading-[0.95] font-semibold text-cream italic sm:text-[23px]">
+                {/* Owner (2026-12-25): ONLY the category name, set in the
+                    exact middle of the tile image — no description line
+                    under it. Gold hairline + diamond under the name. */}
+                <span className="absolute inset-0 flex flex-col items-center justify-center p-3 text-center">
+                  <span className="font-heading block text-[19px] leading-[0.95] font-semibold text-cream italic [text-shadow:0_2px_14px_rgba(28,16,8,0.65)] sm:text-[26px]">
                     {c.name.charAt(0) + c.name.slice(1).toLowerCase()}
                   </span>
-                  <span className="mt-1 hidden text-[9px] font-semibold tracking-[0.22em] text-cream/75 uppercase sm:block">
-                    {c.tagline}
+                  <span aria-hidden="true" className="mt-2.5 flex items-center gap-1.5">
+                    <span className="h-px w-5 bg-tan transition-all duration-700 group-hover:w-8" />
+                    <span className="h-1 w-1 rotate-45 bg-gold" />
+                    <span className="h-px w-5 bg-tan transition-all duration-700 group-hover:w-8" />
                   </span>
-                  <span
-                    aria-hidden="true"
-                    className="mt-2 block h-px w-6 bg-tan transition-all duration-700 group-hover:w-full"
-                  />
                 </span>
               </span>
             </Link>

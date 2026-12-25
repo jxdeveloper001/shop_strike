@@ -25,21 +25,18 @@ export default async function CategoryPage({
 
   return (
     <div className="pb-[150px]">
-      <div className="fx-pattern-dark">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
-      {/* Category banner header removed (2026-12-24). Minimal heading
-          kept so the page still identifies the category. */}
-      <p className="text-[10px] font-bold tracking-[0.44em] text-tan uppercase">
-        Shop Strike — Collection
-      </p>
-      <div className="mt-2 flex flex-wrap items-baseline gap-x-4 gap-y-1">
-        <h1 className="font-heading text-[44px] leading-[0.95] font-semibold text-cream italic sm:text-[64px]">
-          {category.name.charAt(0) + category.name.slice(1).toLowerCase()}
-        </h1>
-        <p className="text-[11px] font-bold tracking-[0.28em] text-cream/70 uppercase">
-          {items.length} pieces — {category.tagline}
-        </p>
-      </div>
+      {/* Owner (2026-12-25): no big coffee band — just the category
+          name, small and centered, no description lines. */}
+      <div data-page-header>
+        <div className="mx-auto max-w-7xl px-4 pt-9 pb-2 text-center sm:px-6 sm:pt-12">
+          <h1 className="font-heading text-[30px] leading-none font-semibold tracking-[0.02em] text-chocolate italic sm:text-[38px]">
+            {category.name.charAt(0) + category.name.slice(1).toLowerCase()}
+          </h1>
+          <span aria-hidden="true" className="mt-3 flex items-center justify-center gap-2">
+            <span className="h-px w-10 bg-gradient-to-r from-transparent to-tan" />
+            <span className="h-1.5 w-1.5 rotate-45 bg-gold" />
+            <span className="h-px w-10 bg-gradient-to-l from-transparent to-tan" />
+          </span>
         </div>
       </div>
 

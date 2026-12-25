@@ -10,8 +10,9 @@ import { getCatalog } from "@/lib/catalog-server";
  * row-by-row uniform grid he asked for (no asymmetric monumental
  * piece, no ghost words, no stagger), keeping the round-2 card
  * design, colours and patterns. Best Sellers sits on the site's
- * white/cream background — the coffee band is removed. Marquee and
- * headings keep the round-2 style. Header/hero untouched.
+ * white/cream background — the coffee band is removed. The coffee
+ * marquee strip under Men/Women/Kids was removed 2026-12-25 at the
+ * owner's order. Headings keep the round-2 style. Header/hero untouched.
  */
 function SectionHeading({
   title,
@@ -47,29 +48,6 @@ function SectionHeading({
   );
 }
 
-function Marquee() {
-  const words = ["Shoes", "Wallets", "Watch", "Belts", "Bags", "Fresh Collection"];
-  const row = [...words, ...words, ...words, ...words];
-  return (
-    <div aria-hidden="true" className="fx-pattern-coffee-band overflow-hidden py-4">
-      <div className="fx-marquee-track items-center gap-8 pr-8">
-        {[0, 1].map((half) => (
-          <div key={half} className="flex items-center gap-8">
-            {row.map((w, i) => (
-              <span key={`${half}-${i}`} className="flex items-center gap-8">
-                <span className="font-heading text-[20px] font-semibold whitespace-nowrap text-cream italic">
-                  {w}
-                </span>
-                <span className="h-1.5 w-1.5 rotate-45 bg-gold" />
-              </span>
-            ))}
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 export default async function HomePage() {
   const { products } = await getCatalog();
   const featured = products.filter((p) => p.badge === "Best Seller").slice(0, 6);
@@ -80,7 +58,6 @@ export default async function HomePage() {
     <>
       <HeroSlider />
       <CategoryGrid />
-      <Marquee />
 
       {/* Featured — regular row-by-row grid on white dot pattern */}
       <section className="fx-pattern-dots">

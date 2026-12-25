@@ -76,17 +76,20 @@ export default function Footer() {
   // The admin panel has its own shell — no storefront footer there.
   // (Placed after every hook, so hook order never changes.)
   if (pathname?.startsWith("/admin")) return null;
+  // Owner (2026-12-25): extra 80px gap above the footer (mt-20), on
+  // top of each page's own bottom padding; footer itself more
+  // compact vertically, ghost wordmark kept visible.
   return (
-    <footer className="fx-pattern-dark overflow-hidden border-t-2 border-gold/60 text-cream">
-      <div aria-hidden="true" className="pointer-events-none px-4 pt-10 text-center select-none">
-        <span className="font-heading fx-ghost-dark block text-[15vw] leading-[0.8] font-semibold tracking-[0.04em] whitespace-nowrap italic lg:text-[190px]">
+    <footer className="fx-pattern-dark mt-20 overflow-hidden border-t-2 border-gold/60 text-cream">
+      <div aria-hidden="true" className="pointer-events-none px-4 pt-5 text-center select-none">
+        <span className="font-heading fx-ghost-dark block text-[11vw] leading-[0.85] font-semibold tracking-[0.04em] whitespace-nowrap italic lg:text-[124px]">
           Shop Strike
         </span>
       </div>
-      <div className="mx-auto grid max-w-7xl gap-6 px-4 py-[74px] sm:grid-cols-2 sm:px-6 lg:grid-cols-3">
+      <div className="mx-auto grid max-w-7xl gap-5 px-4 py-9 sm:grid-cols-2 sm:px-6 lg:grid-cols-3">
         {footer.sections.brand && (
         <div>
-          <p className="font-heading text-[30px] leading-none font-semibold italic">Shop Strike</p>
+          <p className="font-heading text-[26px] leading-none font-semibold italic">Shop Strike</p>
           <p className="mt-2 max-w-xs text-sm leading-relaxed text-cream/70">
             {footer.tagline}
           </p>
@@ -132,7 +135,7 @@ export default function Footer() {
       </div>
 
       <div className="border-t border-white/10">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-10 text-xs text-cream/60 sm:flex-row sm:px-6">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-5 text-xs text-cream/60 sm:flex-row sm:px-6">
           <p>
             © <FooterYear /> Shop Strike. All rights reserved.
           </p>

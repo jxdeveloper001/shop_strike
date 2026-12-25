@@ -113,31 +113,29 @@ export default function ShopClient({ initial }: { initial: ShopParams }) {
 
   return (
     <div className="pb-[150px]">
-      <div className="fx-pattern-dark">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
-      <p className="text-[10px] font-bold tracking-[0.44em] text-tan uppercase">Shop Strike — Collection</p>
-      <h1 className="font-heading mt-2 text-[44px] leading-[0.95] font-semibold tracking-[0.01em] text-cream italic sm:text-[64px]">
-        {q
-          ? `Results for “${q}”`
-          : gender === "mens"
-            ? "Mens"
-            : gender === "womens"
-              ? "Womens"
-              : gender === "kids"
-                ? "Kids"
-                : sale
-                  ? "Offer"
-                  : "All Products"}
-      </h1>
-      <p className="mt-3 text-[11px] font-bold tracking-[0.28em] text-cream/70 uppercase">
-        {filtered.length} {filtered.length === 1 ? "product" : "products"}
-        {cat !== "all" &&
-          ` in ${categories.find((c) => c.slug === cat)?.name ?? cat}`}
-        {gender === "mens" && " for men"}
-        {gender === "womens" && " for women"}
-        {gender === "kids" && " for kids"}
-      </p>
-
+      {/* Owner (2026-12-25): no big coffee band eating vertical space —
+          just the section name, small and centered, no description
+          lines above or below it. */}
+      <div data-page-header>
+        <div className="mx-auto max-w-7xl px-4 pt-9 pb-2 text-center sm:px-6 sm:pt-12">
+          <h1 className="font-heading text-[30px] leading-none font-semibold tracking-[0.02em] text-chocolate italic sm:text-[38px]">
+            {q
+              ? `Results for “${q}”`
+              : gender === "mens"
+                ? "Mens"
+                : gender === "womens"
+                  ? "Womens"
+                  : gender === "kids"
+                    ? "Kids"
+                    : sale
+                      ? "Offer"
+                      : "All Products"}
+          </h1>
+          <span aria-hidden="true" className="mt-3 flex items-center justify-center gap-2">
+            <span className="h-px w-10 bg-gradient-to-r from-transparent to-tan" />
+            <span className="h-1.5 w-1.5 rotate-45 bg-gold" />
+            <span className="h-px w-10 bg-gradient-to-l from-transparent to-tan" />
+          </span>
         </div>
       </div>
       <div className="mx-auto max-w-7xl px-4 sm:px-6">

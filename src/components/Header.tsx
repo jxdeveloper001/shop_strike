@@ -6,14 +6,22 @@ import Image from "@/components/SmartImage";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
+  ArrowRight,
   ChevronDown,
+  ChevronRight,
   Heart,
+  Home,
+  LayoutDashboard,
+  LayoutGrid,
   LogIn,
   LogOut,
   Menu,
   Package,
+  Percent,
   Search,
   ShoppingCart,
+  Sparkles,
+  Tag,
   User,
   X,
 } from "lucide-react";
@@ -68,6 +76,20 @@ export default function Header() {
   const promptSignIn = () => {
     setProfileOpen(false);
     openLoginModal();
+  };
+  // Sidebar (2026-12-25): premium drawer modelled on the Lifey
+  // project's sidebar — welcome panel with hairline boutique frame,
+  // customer/guest card, and rows whose icon sits in a soft cream
+  // disc with a chevron that nudges forward on hover. Adapted to
+  // Shop Strike's coffee/cream/gold theme; links stay the real
+  // admin-driven nav links + dynamic catalog categories.
+  const navIcon = (label: string) => {
+    const l = label.toLowerCase();
+    if (l.includes("offer") || l.includes("sale")) return Percent;
+    if (l.includes("fresh") || l.includes("new")) return Sparkles;
+    if (l.includes("shop") || l.includes("all")) return LayoutGrid;
+    if (l.includes("home")) return Home;
+    return Tag;
   };
   const iconEls: Record<string, React.ReactNode> = {
     // Search icon is back in the mobile header (2026-12-24): it lowers
@@ -454,55 +476,169 @@ export default function Header() {
         }`}
       />
       <nav
-        className={`fixed inset-y-0 left-0 z-50 flex w-[45%] max-w-[300px] flex-col bg-cream shadow-2xl transition-transform duration-300 ease-in-out lg:hidden ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-[310px] max-w-[86vw] flex-col overflow-hidden bg-cream shadow-[24px_0_48px_-24px_rgba(59,35,20,0.55)] transition-transform duration-300 ease-in-out lg:hidden ${
           mobileOpen ? "translate-x-0" : "-translate-x-full"
         }`}
         aria-label="Mobile categories"
         aria-hidden={!mobileOpen || undefined}
         inert={!mobileOpen}
       >
-        <div className="flex items-center justify-between border-b border-line px-4 py-3">
-          <Image
-            src={logoUrl}
-            alt="Shop Strike"
-            width={120}
-            height={47}
-            className="h-8 w-auto"
-          />
-          <button
-            type="button"
-            onClick={() => setMobileOpen(false)}
-            aria-label="Close menu"
-            className="rounded-full p-2 text-chocolate transition hover:bg-cream-deep"
-          >
-            <X className="h-5 w-5" />
-          </button>
+        {/* Welcome panel — Lifey sidebar structure in Shop Strike
+            coffee/cream/gold: warm gradient, hairline boutique frame,
+            ghost "S" watermark, customer/guest card. Stays put; only
+            the menu below scrolls. */}
+        <div className="relative shrink-0 overflow-hidden border-b border-sand bg-[linear-gradient(165deg,#f7f0e2_0%,#f1e6d2_55%,#ead9ba_100%)] px-5 pt-5 pb-5">
+          <span aria-hidden="true" className="font-heading pointer-events-none absolute -right-1 -bottom-12 text-[160px] leading-none font-semibold text-chocolate/[0.06] italic select-none">S</span>
+          <span aria-hidden="true" className="pointer-events-none absolute inset-[7px] rounded-[16px] border border-tan/50" />
+          <div className="relative">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-[9px] font-bold tracking-[0.34em] text-gold">SHOP STRIKE · LEATHER CO.</p>
+                <p className="font-heading mt-1.5 text-[26px] leading-tight font-semibold text-chocolate">
+                  Welcome to <span className="italic">Shop Strike</span>
+                </p>
+                <span className="mt-2.5 flex items-center gap-2" aria-hidden="true">
+                  <span className="h-px w-9 bg-tan" />
+                  <span className="h-1.5 w-1.5 rotate-45 bg-gold" />
+                  <span className="h-px w-4 bg-tan" />
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setMobileOpen(false)}
+                aria-label="Close menu"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-sand bg-cream-card/80 text-cocoa transition duration-200 hover:bg-cream-card hover:text-chocolate active:scale-90"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            {user ? (
+              <>
+                <div className="mt-4 flex items-center gap-3.5 rounded-2xl border border-sand bg-cream-card/95 p-3.5 shadow-[0_14px_28px_-18px_rgba(59,35,20,0.45)]">
+                  <span className="relative shrink-0">
+                    <span aria-hidden="true" className="font-heading flex h-[52px] w-[52px] items-center justify-center rounded-full bg-chocolate text-[21px] font-semibold text-cream italic ring-1 ring-tan ring-offset-2 ring-offset-cream-card">
+                      {user.name.trim().charAt(0).toUpperCase() || "S"}
+                    </span>
+                    <span aria-hidden="true" className="absolute right-0 -bottom-0.5 h-2 w-2 rotate-45 bg-gold" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="font-heading truncate text-[18px] leading-tight font-semibold text-chocolate">{user.name}</p>
+                    <p className="mt-0.5 truncate text-[12.5px] text-muted">{user.email}</p>
+                    <span className="mt-1.5 inline-block rounded-full bg-cream-deep px-2 py-[3px] text-[8.5px] leading-none font-bold tracking-[0.2em] text-cocoa-light">
+                      SHOP STRIKE MEMBER
+                    </span>
+                  </div>
+                </div>
+                <div className="mt-3 flex gap-2.5">
+                  <Link
+                    href="/account"
+                    onClick={() => setMobileOpen(false)}
+                    className="flex h-11 flex-[1.35] items-center justify-center gap-2 rounded-full bg-chocolate text-sm font-semibold text-cream shadow-[0_12px_22px_-12px_rgba(59,35,20,0.6)] transition duration-200 hover:bg-chocolate-soft active:scale-[0.97]"
+                  >
+                    <LayoutDashboard className="h-[15px] w-[15px]" /> My Account
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      setMobileOpen(false);
+                      await logout();
+                      router.refresh();
+                    }}
+                    className="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-full border border-tan bg-cream-card/60 text-sm font-semibold text-cocoa transition duration-200 hover:bg-cream-card hover:text-chocolate active:scale-[0.97]"
+                  >
+                    <LogOut className="h-[15px] w-[15px]" /> Sign Out
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="mt-4 flex items-center gap-3.5 rounded-2xl border border-sand bg-cream-card/95 p-3.5 shadow-[0_14px_28px_-18px_rgba(59,35,20,0.45)]">
+                  <span aria-hidden="true" className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-full border border-dashed border-tan bg-cream-deep text-gold">
+                    <User className="h-[22px] w-[22px]" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="font-heading text-[17px] leading-tight font-semibold text-chocolate">Browsing as a guest</p>
+                    <p className="mt-1 text-[12.5px] leading-snug text-muted">
+                      Sign in for your orders, wishlist and account.
+                    </p>
+                  </div>
+                </div>
+                <div className="mt-3 flex gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileOpen(false);
+                      openLoginModal();
+                    }}
+                    className="flex h-11 flex-[1.35] items-center justify-center gap-2 rounded-full bg-chocolate text-sm font-semibold text-cream shadow-[0_12px_22px_-12px_rgba(59,35,20,0.6)] transition duration-200 hover:bg-chocolate-soft active:scale-[0.97]"
+                  >
+                    Sign In <ArrowRight className="h-[15px] w-[15px]" />
+                  </button>
+                  <Link
+                    href="/login"
+                    onClick={() => setMobileOpen(false)}
+                    className="flex h-11 flex-1 items-center justify-center rounded-full border border-tan bg-cream-card/60 text-sm font-semibold text-cocoa transition duration-200 hover:bg-cream-card hover:text-chocolate active:scale-[0.97]"
+                  >
+                    Register
+                  </Link>
+                </div>
+              </>
+            )}
+          </div>
         </div>
-        <div className="overflow-y-auto">
-        <ul className="px-3 py-2">
-          {navLinks.map((l) => (
-            <li key={l.label}>
+
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          <ul className="py-2.5">
+            <li>
               <Link
-                href={l.href}
+                href="/"
                 onClick={() => setMobileOpen(false)}
                 tabIndex={mobileOpen ? undefined : -1}
-                className={`block rounded-xl px-3 py-3 text-sm font-medium transition hover:bg-cream-deep ${
-                  l.label === "Offer" ? "text-[#A33327]" : "text-ink"
-                }`}
+                className="group mx-2.5 flex w-[calc(100%-20px)] items-center gap-3 rounded-2xl px-2.5 py-1.5 transition-colors duration-200 hover:bg-cream-deep active:bg-sand/60"
               >
-                {l.label}
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line bg-cream-deep text-cocoa transition duration-200 group-hover:border-sand group-hover:bg-cream-card group-hover:shadow-[0_6px_14px_-8px_rgba(59,35,20,0.4)]">
+                  <Home className="h-5 w-5" strokeWidth={1.8} />
+                </span>
+                <span className="flex-1 text-[15px] font-medium text-ink">Home</span>
+                <ChevronRight className="h-[17px] w-[17px] shrink-0 text-tan transition-transform duration-200 group-hover:translate-x-0.5" />
               </Link>
             </li>
-          ))}
-        </ul>
-        {/* Real catalog categories in the sidebar (2026-12-19), dynamic
-            from the catalog — skipping any already listed above as a nav
-            link (e.g. Fresh Collection) so nothing shows twice. */}
-        <div className="border-t border-line px-3 py-3">
-          <p className="px-3 pb-2 text-[11px] font-semibold tracking-[0.14em] text-muted uppercase">
-            Categories
-          </p>
-          <ul>
+            {navLinks.map((l) => {
+              const Icon = navIcon(l.label);
+              const offer = l.label === "Offer";
+              return (
+                <li key={l.label}>
+                  <Link
+                    href={l.href}
+                    onClick={() => setMobileOpen(false)}
+                    tabIndex={mobileOpen ? undefined : -1}
+                    className="group mx-2.5 flex w-[calc(100%-20px)] items-center gap-3 rounded-2xl px-2.5 py-1.5 transition-colors duration-200 hover:bg-cream-deep active:bg-sand/60"
+                  >
+                    <span
+                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line bg-cream-deep transition duration-200 group-hover:border-sand group-hover:bg-cream-card group-hover:shadow-[0_6px_14px_-8px_rgba(59,35,20,0.4)] ${offer ? "text-[#A33327]" : "text-cocoa"}`}
+                    >
+                      <Icon className="h-5 w-5" strokeWidth={1.8} />
+                    </span>
+                    <span className={`flex-1 text-[15px] font-medium ${offer ? "text-[#A33327]" : "text-ink"}`}>
+                      {l.label}
+                    </span>
+                    <ChevronRight className="h-[17px] w-[17px] shrink-0 text-tan transition-transform duration-200 group-hover:translate-x-0.5" />
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+
+          {/* Real catalog categories, dynamic — skipping any already
+              listed above as a nav link so nothing shows twice. */}
+          <div aria-hidden="true" className="mx-5 border-t border-line" />
+          <div className="flex items-center gap-3 px-5 pt-3.5 pb-1.5">
+            <p className="text-[10px] font-bold tracking-[0.28em] text-gold">COLLECTIONS</p>
+            <span aria-hidden="true" className="h-px flex-1 bg-line" />
+            <span aria-hidden="true" className="h-1 w-1 rotate-45 bg-tan" />
+          </div>
+          <ul className="pb-5">
             {categories
               .filter((c) => !navLinks.some((l) => l.href === `/category/${c.slug}`))
               .map((c) => (
@@ -511,7 +647,7 @@ export default function Header() {
                     href={`/category/${c.slug}`}
                     onClick={() => setMobileOpen(false)}
                     tabIndex={mobileOpen ? undefined : -1}
-                    className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-ink transition hover:bg-cream-deep"
+                    className="group mx-2.5 flex w-[calc(100%-20px)] items-center gap-3 rounded-2xl px-2.5 py-1.5 transition-colors duration-200 hover:bg-cream-deep active:bg-sand/60"
                   >
                     <Image
                       cdnWidth={144}
@@ -519,14 +655,14 @@ export default function Header() {
                       alt=""
                       width={72}
                       height={72}
-                      className="h-9 w-9 shrink-0 rounded-full object-cover ring-1 ring-line"
+                      className="h-10 w-10 shrink-0 rounded-full object-cover ring-1 ring-line transition duration-200 group-hover:ring-tan"
                     />
-                    <span className="min-w-0 truncate">{c.name}</span>
+                    <span className="min-w-0 flex-1 truncate text-[15px] font-medium text-ink">{c.name}</span>
+                    <ChevronRight className="h-[17px] w-[17px] shrink-0 text-tan transition-transform duration-200 group-hover:translate-x-0.5" />
                   </Link>
                 </li>
               ))}
           </ul>
-        </div>
         </div>
       </nav>
 
