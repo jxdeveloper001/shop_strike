@@ -77,11 +77,16 @@ export default function Footer() {
   // (Placed after every hook, so hook order never changes.)
   if (pathname?.startsWith("/admin")) return null;
   return (
-    <footer className="border-t-2 border-gold/60 bg-chocolate text-cream">
+    <footer className="fx-pattern-dark overflow-hidden border-t-2 border-gold/60 text-cream">
+      <div aria-hidden="true" className="pointer-events-none px-4 pt-10 text-center select-none">
+        <span className="font-heading fx-ghost-dark block text-[15vw] leading-[0.8] font-semibold tracking-[0.04em] whitespace-nowrap italic lg:text-[190px]">
+          Shop Strike
+        </span>
+      </div>
       <div className="mx-auto grid max-w-7xl gap-6 px-4 py-[74px] sm:grid-cols-2 sm:px-6 lg:grid-cols-3">
         {footer.sections.brand && (
         <div>
-          <p className="font-display text-2xl font-bold tracking-wide">SHOP STRIKE</p>
+          <p className="font-heading text-[30px] leading-none font-semibold italic">Shop Strike</p>
           <p className="mt-2 max-w-xs text-sm leading-relaxed text-cream/70">
             {footer.tagline}
           </p>

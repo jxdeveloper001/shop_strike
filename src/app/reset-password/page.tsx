@@ -73,7 +73,7 @@ export default function ResetPasswordPage() {
 
   return (
     <div className="mx-auto flex max-w-md flex-col px-4 py-10 sm:px-6 sm:py-16">
-      <div className="rounded-3xl bg-white p-6 ring-1 ring-line sm:p-8">
+      <div className="rounded-[5px] bg-white p-6 ring-1 ring-line sm:p-8">
         <p className="text-center font-display text-2xl font-bold tracking-wide text-chocolate">
           SHOP STRIKE
         </p>
@@ -164,7 +164,7 @@ export default function ResetPasswordPage() {
                 </div>
               </div>
               {error && (
-                <p role="alert" className="rounded-2xl bg-red-50 px-4 py-3 text-sm leading-relaxed text-red-700 ring-1 ring-red-200">
+                <p role="alert" className="rounded-[5px] bg-red-50 px-4 py-3 text-sm leading-relaxed text-red-700 ring-1 ring-red-200">
                   {error}
                 </p>
               )}

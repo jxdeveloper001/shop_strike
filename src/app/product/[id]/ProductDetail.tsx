@@ -60,7 +60,7 @@ export default function ProductDetail({ id }: { id: string }) {
   if (!product) {
     return (
       <div className="mx-auto max-w-7xl px-4 py-24 text-center">
-        <h1 className="font-display text-3xl font-semibold text-chocolate">
+        <h1 className="font-heading text-[40px] leading-none font-semibold italic text-chocolate">
           Product not found
         </h1>
         <p className="mt-2 text-sm text-muted">
@@ -118,7 +118,8 @@ export default function ProductDetail({ id }: { id: string }) {
               const t = e.touches[0];
               if (t) updateOriginFromPoint(t.clientX, t.clientY);
             }}
-            className={`relative aspect-square touch-manipulation overflow-hidden rounded-3xl bg-cream-deep shadow-[0_30px_60px_-36px_rgba(59,35,20,0.55)] ring-1 ring-line select-none ${
+            style={{ borderRadius: "5px" }}
+            className={`relative aspect-[4/5] touch-manipulation overflow-hidden bg-cream-deep ring-1 ring-line select-none sm:aspect-[5/6] ${
               zoomed ? "touch-none cursor-zoom-out" : "cursor-zoom-in"
             }`}
           >
@@ -137,20 +138,26 @@ export default function ProductDetail({ id }: { id: string }) {
               draggable={false}
             />
             {product.badge && (
-              <span className="absolute top-4 left-4 rounded-full bg-chocolate px-3 py-1 text-xs font-semibold text-white">
+              <span className="font-heading absolute top-0 left-1/2 z-10 -translate-x-1/2 rounded-b-[10px] bg-chocolate px-5 py-1.5 text-[17px] leading-tight font-semibold whitespace-nowrap text-cream italic">
                 {product.badge}
               </span>
             )}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-3 border border-cream/50"
+              style={{ borderRadius: "3px" }}
+            />
           </div>
-          <div className="mt-2.5 flex flex-wrap gap-2.5">
+          <div className="mt-3 flex flex-wrap gap-2.5">
             {galleryImages.map((src, i) => (
               <button
                 key={src}
                 type="button"
                 onClick={() => setImageIdx(i)}
                 aria-label={`View image ${i + 1}`}
-                className={`relative h-14 w-14 overflow-hidden rounded-xl ring-2 transition sm:h-16 sm:w-16 ${
-                  imageIdx === i ? "ring-chocolate" : "ring-line hover:ring-cocoa"
+                style={{ borderRadius: "5px" }}
+                  className={`relative h-16 w-14 overflow-hidden ring-1 transition sm:h-20 sm:w-16 ${
+                  imageIdx === i ? "ring-2 ring-chocolate" : "ring-line hover:ring-tan"
                 }`}
               >
                 <Image src={src} alt="" fill sizes="80px" cdnWidth={160} className="object-cover" />
@@ -159,15 +166,19 @@ export default function ProductDetail({ id }: { id: string }) {
           </div>
         </div>
 
-        <div>
-          <h1 className="font-display text-2xl font-semibold text-chocolate sm:text-3xl">
+        <div className="fx-stitch bg-[#fffdf9] p-6 ring-1 ring-line sm:p-8 lg:sticky lg:top-36 lg:self-start" style={{ borderRadius: "5px" }}>
+          <p className="text-[10px] font-bold tracking-[0.44em] text-gold uppercase">
+            {product.category.replace(/-/g, " ")}
+            {product.gender ? ` — ${product.gender}` : ""}
+          </p>
+          <h1 className="font-heading mt-2 text-[38px] leading-[0.98] font-semibold text-chocolate sm:text-[52px]">
             {product.name}
           </h1>
 
           {/* Price left (old price + Save pill kept), rating right:
               one star + the actual rating value. */}
-          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
-            <span className="text-2xl font-bold text-chocolate">
+          <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 border-y border-line py-4">
+            <span className="font-heading text-[34px] leading-none font-semibold text-chocolate">
               {formatBDT(product.price)}
             </span>
             {product.oldPrice && (
@@ -175,7 +186,7 @@ export default function ProductDetail({ id }: { id: string }) {
                 <span className="text-base text-muted line-through">
                   {formatBDT(product.oldPrice)}
                 </span>
-                <span className="rounded-full bg-[#E8F5E9] px-2.5 py-1 text-xs font-semibold text-[#2E7D32]">
+                <span className="border border-gold/60 px-2.5 py-1 text-[10px] font-bold tracking-[0.18em] text-cocoa uppercase">
                   Save {formatBDT(product.oldPrice - product.price)}
                 </span>
               </>
@@ -224,7 +235,8 @@ export default function ProductDetail({ id }: { id: string }) {
                     type="button"
                     onClick={() => setSize(s)}
                     aria-pressed={size === s}
-                    className={`rounded-full px-4 py-2 text-sm font-medium ring-1 transition ${
+                    style={{ borderRadius: "5px" }}
+                      className={`px-5 py-2.5 text-[12px] font-bold tracking-[0.14em] ring-1 transition ${
                       size === s
                         ? "bg-[var(--color-button-bg)] text-[var(--color-button-text)] ring-[var(--color-button-bg)]"
                         : "bg-white text-ink ring-line hover:ring-cocoa"
@@ -241,7 +253,7 @@ export default function ProductDetail({ id }: { id: string }) {
             <span className="block text-xs font-semibold tracking-wide text-muted uppercase">
               Quantity
             </span>
-            <div className="mt-2 inline-flex items-center rounded-full bg-white ring-1 ring-line">
+            <div style={{ borderRadius: "5px" }} className="mt-2 inline-flex items-center bg-white ring-1 ring-line">
               <button
                 type="button"
                 aria-label="Decrease quantity"
@@ -268,7 +280,7 @@ export default function ProductDetail({ id }: { id: string }) {
             aria-label={saved ? "Remove from wishlist" : "Save to wishlist"}
             aria-pressed={saved}
             style={{ borderRadius: "8% / 50%" }}
-            className="fx-btn mt-4 flex w-full items-center justify-center gap-2 overflow-hidden bg-white px-6 py-3 text-sm font-semibold text-chocolate ring-1 ring-line transition hover:bg-cream active:scale-[0.98]"
+            className="fx-btn mt-6 flex w-full items-center justify-center gap-2 overflow-hidden bg-white px-6 py-3.5 text-[12px] font-bold tracking-[0.24em] text-chocolate uppercase ring-1 ring-line transition hover:bg-cream active:scale-[0.98]"
           >
             <Bookmark
               className={`h-5 w-5 ${saved ? "fill-[#A33327] text-[#A33327]" : "text-chocolate"}`}
@@ -279,7 +291,7 @@ export default function ProductDetail({ id }: { id: string }) {
             type="button"
             onClick={handleAddToCart}
             style={{ borderRadius: "8% / 50%" }}
-            className="fx-btn mt-2.5 w-full overflow-hidden bg-[var(--color-button-bg)] px-6 py-3 text-sm font-semibold text-[var(--color-button-text)] transition hover:bg-[var(--color-button-hover)] active:scale-[0.98]"
+            className="fx-btn mt-2.5 w-full overflow-hidden bg-[var(--color-button-bg)] px-6 py-4 text-[12px] font-bold tracking-[0.24em] text-[var(--color-button-text)] uppercase transition hover:bg-[var(--color-button-hover)] active:scale-[0.98]"
           >
             Add to Cart
           </button>
@@ -287,23 +299,46 @@ export default function ProductDetail({ id }: { id: string }) {
             type="button"
             onClick={handleBuyNow}
             style={{ borderRadius: "8% / 50%" }}
-            className="fx-btn mt-2.5 w-full overflow-hidden bg-tan px-6 py-3 text-sm font-semibold text-chocolate transition hover:bg-gold active:scale-[0.98]"
+            className="fx-btn mt-2.5 w-full overflow-hidden bg-tan px-6 py-4 text-[12px] font-bold tracking-[0.24em] text-chocolate uppercase transition hover:bg-gold active:scale-[0.98]"
           >
             Buy Now
           </button>
 
-          <p className="mt-5 leading-relaxed text-ink/80">{product.description}</p>
+          <div className="mt-8 border-t border-line pt-6">
+            <p className="text-[10px] font-bold tracking-[0.44em] text-gold uppercase">The Piece</p>
+            <p className="font-heading mt-3 text-[19px] leading-relaxed text-ink/85 first-letter:float-left first-letter:mr-2 first-letter:text-[52px] first-letter:leading-[0.85] first-letter:font-semibold first-letter:text-chocolate">
+              {product.description}
+            </p>
+            {product.specs.length > 0 && (
+              <dl className="mt-6">
+                {product.specs.map((spec) => (
+                  <div
+                    key={spec.label}
+                    className="flex items-baseline justify-between gap-6 border-b border-line/80 py-2.5"
+                  >
+                    <dt className="text-[10px] font-bold tracking-[0.28em] text-muted uppercase">
+                      {spec.label}
+                    </dt>
+                    <dd className="text-right text-sm font-medium text-chocolate">{spec.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+          </div>
 
         </div>
       </div>
 
-      <section className="mt-[150px]">
-        <h2 className="font-display text-2xl font-semibold text-chocolate sm:text-3xl">
+      <section className="mt-24 sm:mt-32">
+        <p className="text-center text-[10px] font-bold tracking-[0.44em] text-gold uppercase">
+          Continue the Story
+        </p>
+        <h2 className="font-heading mt-2 text-center text-[32px] leading-none font-semibold text-chocolate sm:text-[42px]">
           You May Also Like
         </h2>
-        <div className="mt-5 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
-          {related.map((p) => (
-            <ProductCard key={p.id} product={p} />
+        <div className="mt-9 grid grid-cols-2 gap-x-3 gap-y-9 sm:gap-x-5 md:grid-cols-3 lg:grid-cols-5">
+          {related.map((p, i) => (
+            <ProductCard key={p.id} product={p} index={i} />
           ))}
         </div>
       </section>

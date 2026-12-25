@@ -4,7 +4,7 @@ export default function NotFound() {
   return (
     <div className="mx-auto max-w-2xl px-4 py-24 text-center">
       <p className="font-display text-7xl font-bold text-tan">404</p>
-      <h1 className="mt-4 font-display text-3xl font-semibold text-chocolate">
+      <h1 className="mt-4 font-heading text-[40px] leading-none font-semibold italic text-chocolate">
         This page wandered off
       </h1>
       <p className="mt-2 text-sm leading-relaxed text-muted">

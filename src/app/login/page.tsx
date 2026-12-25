@@ -28,7 +28,7 @@ export default function LoginPage() {
 
   return (
     <div className="mx-auto flex max-w-md flex-col px-4 py-10 sm:px-6 sm:py-16">
-      <div className="rounded-3xl bg-white p-6 ring-1 ring-line sm:p-8">
+      <div className="rounded-[5px] bg-white p-6 ring-1 ring-line sm:p-8">
         <p className="text-center font-display text-2xl font-bold tracking-wide text-chocolate">
           SHOP STRIKE
         </p>
@@ -40,7 +40,7 @@ export default function LoginPage() {
         {notice && (
           <p
             role="alert"
-            className="mt-5 rounded-2xl bg-[#FFF8E1] px-4 py-3 text-sm leading-relaxed text-[#7A5A12] ring-1 ring-[#F0D9A0]"
+            className="mt-5 rounded-[5px] bg-[#FFF8E1] px-4 py-3 text-sm leading-relaxed text-[#7A5A12] ring-1 ring-[#F0D9A0]"
           >
             {notice}
           </p>

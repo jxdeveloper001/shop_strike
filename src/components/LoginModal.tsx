@@ -53,7 +53,7 @@ export default function LoginModal() {
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 40, opacity: 0 }}
             transition={{ type: "spring", damping: 26, stiffness: 300 }}
-            className="relative max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-white p-6 pb-8 sm:rounded-3xl sm:p-8"
+            className="relative max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-white p-6 pb-8 sm:rounded-[5px] sm:p-8"
             onClick={(e) => e.stopPropagation()}
           >
             <button

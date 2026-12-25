@@ -351,7 +351,7 @@ export default function CartPage() {
           <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-cream-deep ring-1 ring-line">
             <ShoppingBag className="h-8 w-8 text-chocolate" />
           </span>
-          <h1 className="mt-5 font-display text-3xl font-semibold text-chocolate">
+          <h1 className="mt-5 font-heading text-[40px] leading-none font-semibold italic text-chocolate">
             Your cart is empty
           </h1>
           <p className="mt-2 text-sm text-muted">
@@ -370,7 +370,7 @@ export default function CartPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 pt-10 pb-[150px] sm:px-6">
-      <h1 className="font-display text-3xl font-semibold text-chocolate sm:text-4xl">
+      <h1 className="font-heading text-[40px] leading-none font-semibold italic text-chocolate sm:text-4xl">
         Shopping Cart
       </h1>
       <p className="mt-1 text-sm text-muted">
@@ -382,9 +382,9 @@ export default function CartPage() {
           {lines.map(({ item, product }) => (
             <li
               key={`${item.id}-${item.color}-${item.size}`}
-              className="flex gap-4 rounded-2xl bg-white p-4 shadow-[0_16px_36px_-28px_rgba(59,35,20,0.5)] ring-1 ring-line transition duration-300 hover:ring-tan/60"
+              className="flex gap-4 rounded-[5px] bg-white p-4 shadow-[0_16px_36px_-28px_rgba(59,35,20,0.5)] ring-1 ring-line transition duration-300 hover:ring-tan/60"
             >
-              <Link href={`/product/${product.id}`} className="relative h-24 w-20 shrink-0 overflow-hidden rounded-xl bg-cream-deep sm:h-28 sm:w-24">
+              <Link href={`/product/${product.id}`} className="relative h-24 w-20 shrink-0 overflow-hidden rounded-[5px] bg-cream-deep sm:h-28 sm:w-24">
                 <Image cdnWidth={192} src={product.images[0]} alt={product.name} fill sizes="96px" className="object-cover" />
               </Link>
               <div className="min-w-0 flex-1">
@@ -436,7 +436,7 @@ export default function CartPage() {
           ))}
         </ul>
 
-        <aside className="h-fit rounded-2xl bg-white p-6 shadow-[0_24px_48px_-32px_rgba(59,35,20,0.55)] ring-1 ring-line lg:sticky lg:top-40">
+        <aside className="h-fit rounded-[5px] bg-white p-6 shadow-[0_24px_48px_-32px_rgba(59,35,20,0.55)] ring-1 ring-line lg:sticky lg:top-40">
           <h2 className="text-lg font-semibold text-chocolate">Order Summary</h2>
           <dl className="mt-4 space-y-2.5 text-sm">
             <div className="flex justify-between">
@@ -499,7 +499,7 @@ export default function CartPage() {
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: 40, opacity: 0 }}
               transition={{ type: "spring", damping: 26, stiffness: 300 }}
-              className="relative w-full max-w-md rounded-t-3xl bg-white p-6 sm:rounded-3xl"
+              className="relative w-full max-w-md rounded-t-3xl bg-white p-6 sm:rounded-[5px]"
               onClick={(e) => e.stopPropagation()}
             >
               <button
@@ -510,7 +510,7 @@ export default function CartPage() {
               >
                 <X className="h-4 w-4 text-chocolate" />
               </button>
-              <h2 className="font-display text-2xl font-semibold text-chocolate">Checkout</h2>
+              <h2 className="font-heading text-[30px] leading-none font-semibold italic text-chocolate">Checkout</h2>
               <p className="mt-1 text-sm text-muted">
                 Total {formatBDT(total)} · Cash on delivery
               </p>
@@ -523,7 +523,7 @@ export default function CartPage() {
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
                     placeholder="Your name"
-                    className="mt-1 w-full rounded-xl border border-line bg-cream px-4 py-3 text-sm focus:border-cocoa focus:outline-none"
+                    className="mt-1 w-full rounded-[5px] border border-line bg-cream px-4 py-3 text-sm focus:border-cocoa focus:outline-none"
                   />
                 </label>
                 <label className="block">
@@ -535,7 +535,7 @@ export default function CartPage() {
                     onChange={(e) => setForm({ ...form, phone: e.target.value })}
                     placeholder="01XXXXXXXXX"
                     type="tel"
-                    className="mt-1 w-full rounded-xl border border-line bg-cream px-4 py-3 text-sm focus:border-cocoa focus:outline-none"
+                    className="mt-1 w-full rounded-[5px] border border-line bg-cream px-4 py-3 text-sm focus:border-cocoa focus:outline-none"
                   />
                 </label>
                 <label className="block">
@@ -547,12 +547,12 @@ export default function CartPage() {
                     onChange={(e) => setForm({ ...form, address: e.target.value })}
                     placeholder="House, road, area, city"
                     rows={3}
-                    className="mt-1 w-full resize-none rounded-xl border border-line bg-cream px-4 py-3 text-sm focus:border-cocoa focus:outline-none"
+                    className="mt-1 w-full resize-none rounded-[5px] border border-line bg-cream px-4 py-3 text-sm focus:border-cocoa focus:outline-none"
                   />
                 </label>
 
                 {otpConfigured && !user && (
-                  <div className="rounded-2xl bg-cream p-4 ring-1 ring-line">
+                  <div className="rounded-[5px] bg-cream p-4 ring-1 ring-line">
                     {otpVerified ? (
                       <p className="flex items-center gap-2 text-sm font-semibold text-[#2E7D32]">
                         <CheckCircle2 className="h-4 w-4" />
@@ -583,7 +583,7 @@ export default function CartPage() {
                               onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
                               placeholder="6-digit code"
                               inputMode="numeric"
-                              className="min-w-0 flex-1 rounded-xl border border-line bg-white px-4 py-2.5 text-sm tracking-widest focus:border-cocoa focus:outline-none"
+                              className="min-w-0 flex-1 rounded-[5px] border border-line bg-white px-4 py-2.5 text-sm tracking-widest focus:border-cocoa focus:outline-none"
                             />
                             <button
                               type="button"

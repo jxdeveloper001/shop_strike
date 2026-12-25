@@ -252,7 +252,7 @@ export default function AccountPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 pt-10 pb-[150px] sm:px-6">
-      <h1 className="font-display text-3xl font-semibold text-chocolate sm:text-4xl">
+      <h1 className="font-heading text-[40px] leading-none font-semibold italic text-chocolate sm:text-4xl">
         {user ? "My Account" : "Guest Account"}
       </h1>
       <p className="mt-1 text-sm text-muted">
@@ -269,7 +269,7 @@ export default function AccountPage() {
       <div className="mt-6 flex gap-6 lg:mt-8">
         {/* Desktop sidebar */}
         <aside className="hidden w-64 shrink-0 lg:block">
-          <div className="sticky top-36 rounded-3xl bg-white p-4 ring-1 ring-line">
+          <div className="sticky top-36 rounded-[5px] bg-white p-4 ring-1 ring-line">
             <div className="flex items-center gap-3 px-2 pt-2 pb-4">
               <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-chocolate text-xl font-bold text-white">
                 {displayName.charAt(0)}
@@ -307,13 +307,13 @@ export default function AccountPage() {
         {/* Content */}
         <div className="min-w-0 flex-1">
           {tab === "profile" && (
-            <section className="rounded-3xl bg-white p-6 shadow-[0_24px_48px_-36px_rgba(59,35,20,0.5)] ring-1 ring-line sm:p-8">
+            <section className="rounded-[5px] bg-white p-6 shadow-[0_24px_48px_-36px_rgba(59,35,20,0.5)] ring-1 ring-line sm:p-8">
               <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
                 <span className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-chocolate text-3xl font-bold text-white">
                   {displayName.charAt(0)}
                 </span>
                 <div>
-                  <h2 className="font-display text-2xl font-semibold text-chocolate">{displayName}</h2>
+                  <h2 className="font-heading text-[30px] leading-none font-semibold italic text-chocolate">{displayName}</h2>
                   <p className="mt-0.5 text-sm text-muted">{displayEmail}</p>
                   <span className="mt-2 inline-block rounded-full bg-cream-deep px-3 py-1 text-xs font-semibold text-cocoa ring-1 ring-line">
                     {user ? (user.email ? "Signed in" : "Signed in with phone") : "Guest"}
@@ -322,7 +322,7 @@ export default function AccountPage() {
               </div>
 
               {!user && (
-                <p className="mt-6 rounded-2xl bg-cream px-4 py-3 text-sm leading-relaxed text-muted ring-1 ring-line">
+                <p className="mt-6 rounded-[5px] bg-cream px-4 py-3 text-sm leading-relaxed text-muted ring-1 ring-line">
                   {supabaseConfigured
                     ? "Sign in to sync your cart and wishlist across devices and save addresses to your account — your guest items move with you."
                     : "Sign-in will be connected soon. Until then, everything works as a guest on this device."}
@@ -338,7 +338,7 @@ export default function AccountPage() {
                     id="profile-name"
                     value={displayName}
                     readOnly
-                    className="mt-1.5 w-full rounded-xl border border-line bg-cream px-4 py-2.5 text-sm text-muted focus:outline-none"
+                    className="mt-1.5 w-full rounded-[5px] border border-line bg-cream px-4 py-2.5 text-sm text-muted focus:outline-none"
                   />
                 </div>
                 <div>
@@ -349,7 +349,7 @@ export default function AccountPage() {
                     id="profile-email"
                     value={displayEmail}
                     readOnly
-                    className="mt-1.5 w-full rounded-xl border border-line bg-cream px-4 py-2.5 text-sm text-muted focus:outline-none"
+                    className="mt-1.5 w-full rounded-[5px] border border-line bg-cream px-4 py-2.5 text-sm text-muted focus:outline-none"
                   />
                 </div>
                 <div>
@@ -362,7 +362,7 @@ export default function AccountPage() {
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="+880 1XXX-XXXXXX"
                     type="tel"
-                    className="mt-1.5 w-full rounded-xl border border-line bg-white px-4 py-2.5 text-sm text-ink focus:border-cocoa focus:ring-2 focus:ring-tan/40 focus:outline-none"
+                    className="mt-1.5 w-full rounded-[5px] border border-line bg-white px-4 py-2.5 text-sm text-ink focus:border-cocoa focus:ring-2 focus:ring-tan/40 focus:outline-none"
                   />
                 </div>
                 <div>
@@ -374,7 +374,7 @@ export default function AccountPage() {
                     value={birthday}
                     onChange={(e) => setBirthday(e.target.value)}
                     type="date"
-                    className="mt-1.5 w-full rounded-xl border border-line bg-white px-4 py-2.5 text-sm text-ink focus:border-cocoa focus:ring-2 focus:ring-tan/40 focus:outline-none"
+                    className="mt-1.5 w-full rounded-[5px] border border-line bg-white px-4 py-2.5 text-sm text-ink focus:border-cocoa focus:ring-2 focus:ring-tan/40 focus:outline-none"
                   />
                 </div>
                 <div>
@@ -387,7 +387,7 @@ export default function AccountPage() {
                     onChange={(e) => setAddress(e.target.value)}
                     placeholder="House, street, area, city"
                     rows={2}
-                    className="mt-1.5 w-full resize-none rounded-xl border border-line bg-white px-4 py-2.5 text-sm text-ink focus:border-cocoa focus:ring-2 focus:ring-tan/40 focus:outline-none"
+                    className="mt-1.5 w-full resize-none rounded-[5px] border border-line bg-white px-4 py-2.5 text-sm text-ink focus:border-cocoa focus:ring-2 focus:ring-tan/40 focus:outline-none"
                   />
                 </div>
               </div>
@@ -412,13 +412,13 @@ export default function AccountPage() {
               </div>
 
               <div className="mt-8 grid gap-4 border-t border-line pt-6 sm:grid-cols-2">
-                <div className="rounded-2xl bg-cream p-4 ring-1 ring-line">
+                <div className="rounded-[5px] bg-cream p-4 ring-1 ring-line">
                   <p className="text-xs font-semibold tracking-wide text-muted uppercase">Cart</p>
                   <p className="mt-1 text-lg font-bold text-chocolate">
                     {cartCount} item{cartCount === 1 ? "" : "s"} · {formatBDT(cartSubtotal)}
                   </p>
                 </div>
-                <div className="rounded-2xl bg-cream p-4 ring-1 ring-line">
+                <div className="rounded-[5px] bg-cream p-4 ring-1 ring-line">
                   <p className="text-xs font-semibold tracking-wide text-muted uppercase">Wishlist</p>
                   <p className="mt-1 text-lg font-bold text-chocolate">
                     {savedItems.length} saved item{savedItems.length === 1 ? "" : "s"}
@@ -429,14 +429,14 @@ export default function AccountPage() {
           )}
 
           {tab === "wishlist" && (
-            <section className="rounded-3xl bg-white p-6 shadow-[0_24px_48px_-36px_rgba(59,35,20,0.5)] ring-1 ring-line sm:p-8">
-              <h2 className="flex items-center gap-2 font-display text-2xl font-semibold text-chocolate">
+            <section className="rounded-[5px] bg-white p-6 shadow-[0_24px_48px_-36px_rgba(59,35,20,0.5)] ring-1 ring-line sm:p-8">
+              <h2 className="flex items-center gap-2 font-heading text-[30px] leading-none font-semibold italic text-chocolate">
                 <Bookmark className="h-5 w-5" />
                 My Wishlist
                 <span className="text-base font-normal text-muted">({savedItems.length})</span>
               </h2>
               {savedItems.length === 0 ? (
-                <div className="mt-6 rounded-2xl bg-cream p-8 text-center">
+                <div className="mt-6 rounded-[5px] bg-cream p-8 text-center">
                   <p className="text-sm text-muted">
                     Nothing saved yet. Tap the heart on a product page to save it here.
                   </p>
@@ -452,7 +452,7 @@ export default function AccountPage() {
                   {savedItems.map((p) => (
                     <li
                       key={p.id}
-                      className="flex items-center gap-3 rounded-2xl bg-cream p-3 ring-1 ring-line"
+                      className="flex items-center gap-3 rounded-[5px] bg-cream p-3 ring-1 ring-line"
                     >
                       <Link href={`/product/${p.id}`} className="shrink-0">
                         <Image
@@ -461,7 +461,7 @@ export default function AccountPage() {
                           width={56}
                           cdnWidth={112}
                           height={56}
-                          className="h-14 w-14 rounded-xl object-cover"
+                          className="h-14 w-14 rounded-[5px] object-cover"
                         />
                       </Link>
                       <span className="min-w-0 flex-1">
@@ -499,14 +499,14 @@ export default function AccountPage() {
           )}
 
           {tab === "cart" && (
-            <section className="rounded-3xl bg-white p-6 shadow-[0_24px_48px_-36px_rgba(59,35,20,0.5)] ring-1 ring-line sm:p-8">
-              <h2 className="flex items-center gap-2 font-display text-2xl font-semibold text-chocolate">
+            <section className="rounded-[5px] bg-white p-6 shadow-[0_24px_48px_-36px_rgba(59,35,20,0.5)] ring-1 ring-line sm:p-8">
+              <h2 className="flex items-center gap-2 font-heading text-[30px] leading-none font-semibold italic text-chocolate">
                 <ShoppingBag className="h-5 w-5" />
                 My Cart
                 <span className="text-base font-normal text-muted">({cartCount})</span>
               </h2>
               {cartLines.length === 0 ? (
-                <div className="mt-6 rounded-2xl bg-cream p-8 text-center">
+                <div className="mt-6 rounded-[5px] bg-cream p-8 text-center">
                   <p className="text-sm text-muted">Your cart is empty.</p>
                   <Link
                     href="/shop"
@@ -521,7 +521,7 @@ export default function AccountPage() {
                     {cartLines.map(({ item, product: p }) => (
                       <li
                         key={`${item.id}-${item.color}-${item.size}`}
-                        className="flex items-center gap-3 rounded-2xl bg-cream p-3 ring-1 ring-line"
+                        className="flex items-center gap-3 rounded-[5px] bg-cream p-3 ring-1 ring-line"
                       >
                         <Link href={`/product/${p.id}`} className="shrink-0">
                           <Image
@@ -530,7 +530,7 @@ export default function AccountPage() {
                             width={56}
                           cdnWidth={112}
                             height={56}
-                            className="h-14 w-14 rounded-xl object-cover"
+                            className="h-14 w-14 rounded-[5px] object-cover"
                           />
                         </Link>
                         <span className="min-w-0 flex-1">
@@ -605,7 +605,7 @@ export default function AccountPage() {
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.92, y: -10 }}
                     transition={{ type: "spring", damping: 20, stiffness: 300 }}
-                    className="mb-5 flex items-center gap-3 rounded-3xl bg-chocolate px-5 py-4 text-white shadow-lg shadow-chocolate/20"
+                    className="mb-5 flex items-center gap-3 rounded-[5px] bg-chocolate px-5 py-4 text-white shadow-lg shadow-chocolate/20"
                     role="status"
                   >
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/15">
@@ -625,7 +625,7 @@ export default function AccountPage() {
               </AnimatePresence>
 
               <div className="mb-4">
-                <h2 className="flex items-center gap-2 font-display text-2xl font-semibold text-chocolate">
+                <h2 className="flex items-center gap-2 font-heading text-[30px] leading-none font-semibold italic text-chocolate">
                   <Package className="h-5 w-5" />
                   My Orders
                   <span className="text-base font-normal text-muted">({orders.length})</span>
@@ -634,8 +634,8 @@ export default function AccountPage() {
               </div>
 
               {orders.length === 0 ? (
-                <section className="rounded-3xl bg-white p-6 shadow-[0_24px_48px_-36px_rgba(59,35,20,0.5)] ring-1 ring-line sm:p-8">
-                  <div className="rounded-2xl bg-cream p-8 text-center">
+                <section className="rounded-[5px] bg-white p-6 shadow-[0_24px_48px_-36px_rgba(59,35,20,0.5)] ring-1 ring-line sm:p-8">
+                  <div className="rounded-[5px] bg-cream p-8 text-center">
                     <p className="text-sm text-muted">No orders yet.</p>
                     <Link
                       href="/shop"
@@ -656,8 +656,8 @@ export default function AccountPage() {
           )}
 
           {tab === "settings" && (
-            <section className="rounded-3xl bg-white p-6 shadow-[0_24px_48px_-36px_rgba(59,35,20,0.5)] ring-1 ring-line sm:p-8">
-              <h2 className="flex items-center gap-2 font-display text-2xl font-semibold text-chocolate">
+            <section className="rounded-[5px] bg-white p-6 shadow-[0_24px_48px_-36px_rgba(59,35,20,0.5)] ring-1 ring-line sm:p-8">
+              <h2 className="flex items-center gap-2 font-heading text-[30px] leading-none font-semibold italic text-chocolate">
                 <Settings className="h-5 w-5" />
                 Settings
               </h2>
@@ -674,7 +674,7 @@ export default function AccountPage() {
                 ).map(([key, label, desc]) => (
                   <li
                     key={key}
-                    className="flex items-center justify-between gap-4 rounded-2xl bg-cream p-4 ring-1 ring-line"
+                    className="flex items-center justify-between gap-4 rounded-[5px] bg-cream p-4 ring-1 ring-line"
                   >
                     <span>
                       <span className="block text-sm font-semibold text-ink">{label}</span>

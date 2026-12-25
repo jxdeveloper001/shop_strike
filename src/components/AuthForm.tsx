@@ -83,7 +83,7 @@ function Notice({ tone, children }: { tone: "error" | "info" | "success"; childr
   return (
     <p
       role={tone === "error" ? "alert" : "status"}
-      className={`rounded-2xl px-4 py-3 text-sm leading-relaxed ring-1 ${styles[tone]}`}
+      className={`rounded-[5px] px-4 py-3 text-sm leading-relaxed ring-1 ${styles[tone]}`}
     >
       {children}
     </p>

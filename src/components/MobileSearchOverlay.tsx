@@ -154,7 +154,7 @@ export default function MobileSearchOverlay({
               </div>
 
               {query.trim() ? (
-                <div className="mt-3 max-h-[58vh] overflow-y-auto rounded-2xl border border-line bg-white">
+                <div className="mt-3 max-h-[58vh] overflow-y-auto rounded-[5px] border border-line bg-white">
                   {results.length === 0 ? (
                     <p className="px-4 py-6 text-center text-sm text-muted">
                       No products found for “{query.trim()}”.
@@ -174,7 +174,7 @@ export default function MobileSearchOverlay({
                               alt={p.name}
                               width={48}
                               height={48}
-                              className="h-12 w-12 rounded-xl object-cover"
+                              className="h-12 w-12 rounded-[5px] object-cover"
                             />
                             <span className="min-w-0 flex-1">
                               <span className="block truncate text-sm font-medium text-ink">

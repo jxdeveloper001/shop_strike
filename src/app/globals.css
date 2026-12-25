@@ -30,6 +30,9 @@ html {
 
 body {
   background-color: var(--color-cream);
+  /* Subtle coffee dot grain over the cream — designed, not plain */
+  background-image: radial-gradient(rgba(92, 58, 33, 0.055) 1px, transparent 1.4px);
+  background-size: 22px 22px;
   color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
@@ -169,4 +172,69 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .fx-shine, .fx-btn::after { display: none; }
   .fx-link { transition: none; }
+}
+
+
+/* ---- Editorial redesign (2026-12-25 round 2) ---- */
+/* Fashion marquee strip — transform only, pauses for reduced motion */
+.fx-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: fx-marquee 36s linear infinite;
+}
+@keyframes fx-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx-marquee-track { animation: none; }
+}
+/* Oversized outlined ghost word behind section headings */
+.fx-ghost {
+  -webkit-text-stroke: 1px rgba(185, 151, 91, 0.35);
+  color: transparent;
+  user-select: none;
+}
+.fx-ghost-dark {
+  -webkit-text-stroke: 1px rgba(250, 247, 242, 0.16);
+  color: transparent;
+  user-select: none;
+}
+
+/* Coffee/white pattern treatments (2026-12-25 round 2) — each section
+   its own surface, one cohesive palette. Pure CSS gradients, no images. */
+.fx-pattern-dots {
+  background-color: #fffdf9;
+  background-image: radial-gradient(rgba(92, 58, 33, 0.13) 1.2px, transparent 1.7px);
+  background-size: 20px 20px;
+}
+.fx-pattern-weave {
+  background-color: var(--color-cream-deep);
+  background-image:
+    repeating-linear-gradient(45deg, rgba(92, 58, 33, 0.05) 0 2px, transparent 2px 14px),
+    repeating-linear-gradient(-45deg, rgba(92, 58, 33, 0.05) 0 2px, transparent 2px 14px);
+}
+.fx-pattern-dark {
+  background-color: var(--color-chocolate);
+  background-image:
+    radial-gradient(rgba(201, 168, 106, 0.16) 1.2px, transparent 1.7px),
+    linear-gradient(160deg, rgba(201, 168, 106, 0.10), transparent 55%);
+  background-size: 22px 22px, 100% 100%;
+}
+.fx-pattern-coffee-band {
+  background-image:
+    repeating-linear-gradient(90deg, rgba(250, 247, 242, 0.05) 0 1px, transparent 1px 26px),
+    linear-gradient(90deg, var(--color-chocolate), var(--color-cocoa) 55%, var(--color-chocolate));
+}
+/* Leather stitch line — dashed tan inset, like saddle stitching */
+.fx-stitch {
+  position: relative;
+}
+.fx-stitch::after {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border: 1.5px dashed rgba(185, 151, 91, 0.55);
+  border-radius: 3px;
+  pointer-events: none;
 }

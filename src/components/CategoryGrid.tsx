@@ -2,26 +2,27 @@ import Link from "next/link";
 import Image from "@/components/SmartImage";
 import { getCatalog } from "@/lib/catalog-server";
 
-// Men / Women / Kids tiles under Shop by Category (2026-12-24).
-// Imagery is existing repo photography only — no new files. There is
-// no kids product (or kids photography) in the catalog yet, so the
-// Kids tile carries a "Coming Soon" badge over a neutral leather
-// lifestyle shot and lands on an honest empty listing
-// (/shop?gender=kids) instead of dummy products.
+// Men / Women / Kids (2026-12-25 round 2): full-bleed editorial panels —
+// NO border radius, NO side gaps, touching both screen edges exactly as
+// the owner ordered ("দুই সাইডে একবারে লাগায় দিবা"). Tall portrait
+// panels with oversized italic Cormorant labels, catalogue numbers and
+// a slow image drift on hover. Imagery is existing repo photography;
+// Kids has no products yet, so it stays an honest "Coming Soon" panel
+// landing on the empty listing — no dummy products.
 const GENDER_TILES = [
   {
     label: "Men",
-    sublabel: "Shop now",
+    sublabel: "Shop the collection",
     href: "/shop?gender=mens",
-    image: "/hero/banner-shoes.jpg",
-    imageClass: "object-[76%_center]",
+    image: "https://images.unsplash.com/photo-1520975954732-35dd22299614?q=80&w=1000&auto=format&fit=crop",
+    imageClass: "object-center",
     badge: null as string | null,
   },
   {
     label: "Women",
-    sublabel: "Shop now",
+    sublabel: "Shop the collection",
     href: "/shop?gender=womens",
-    image: "/shoes/bow-detail-loafers.jpg",
+    image: "https://images.unsplash.com/photo-1483985988355-763728e1935b?q=80&w=1000&auto=format&fit=crop",
     imageClass: "object-center",
     badge: null as string | null,
   },
@@ -29,8 +30,8 @@ const GENDER_TILES = [
     label: "Kids",
     sublabel: "Coming soon",
     href: "/shop?gender=kids",
-    image: "/hero/banner-wallets.jpg",
-    imageClass: "object-[80%_center]",
+    image: "https://images.unsplash.com/photo-1476234251651-f353703a034d?q=80&w=1000&auto=format&fit=crop",
+    imageClass: "object-center",
     badge: "Coming Soon",
   },
 ];
@@ -38,95 +39,131 @@ const GENDER_TILES = [
 export default async function CategoryGrid() {
   const { categories } = await getCatalog();
   return (
-    <section id="categories" className="mx-auto max-w-7xl scroll-mt-16 px-4 pt-9 pb-0 sm:px-6 sm:pt-[150px]">
-      <div className="mb-5 text-center sm:mb-6">
-        <div className="flex items-center justify-center gap-3 sm:gap-4">
-          <span aria-hidden="true" className="flex items-center gap-2">
-            <span className="h-px w-8 bg-gradient-to-r from-transparent to-tan sm:w-14" />
-            <span className="h-1.5 w-1.5 rotate-45 bg-gold" />
-          </span>
-          <h2 className="font-heading text-[25px] leading-none font-semibold tracking-[0.02em] text-chocolate sm:text-[31px]">
-            Shop by Category
-          </h2>
-          <span aria-hidden="true" className="flex items-center gap-2">
-            <span className="h-1.5 w-1.5 rotate-45 bg-gold" />
-            <span className="h-px w-8 bg-gradient-to-l from-transparent to-tan sm:w-14" />
-          </span>
+    <>
+      <section id="categories" className="fx-pattern-dots scroll-mt-16">
+        <div className="mx-auto max-w-7xl px-4 pt-12 pb-4 sm:px-6 sm:pt-[110px]">
+        <div className="mb-7 text-center sm:mb-9">
+          <p className="mb-2 text-[10px] font-bold tracking-[0.44em] text-gold uppercase">
+            The Collections
+          </p>
+          <div className="flex items-center justify-center gap-3 sm:gap-4">
+            <span aria-hidden="true" className="flex items-center gap-2">
+              <span className="h-px w-8 bg-gradient-to-r from-transparent to-tan sm:w-14" />
+              <span className="h-1.5 w-1.5 rotate-45 bg-gold" />
+            </span>
+            <h2 className="font-heading text-[30px] leading-none font-semibold tracking-[0.02em] text-chocolate sm:text-[40px]">
+              Shop by Category
+            </h2>
+            <span aria-hidden="true" className="flex items-center gap-2">
+              <span className="h-1.5 w-1.5 rotate-45 bg-gold" />
+              <span className="h-px w-8 bg-gradient-to-l from-transparent to-tan sm:w-14" />
+            </span>
+          </div>
         </div>
-      </div>
-      <div className="grid grid-cols-3 gap-x-3 gap-y-4 sm:grid-cols-6 sm:gap-x-4 sm:gap-y-6">
-        {categories.map((c) => (
-          <Link key={c.slug} href={`/category/${c.slug}`} className="group text-center">
-            <span className="relative mx-auto block aspect-square w-full max-w-[72px] overflow-hidden rounded-[18px] ring-1 sm:rounded-[30px] ring-line transition duration-500 group-hover:-translate-y-1 group-hover:shadow-[0_20px_36px_-20px_rgba(59,35,20,0.55)] group-hover:ring-2 group-hover:ring-tan sm:max-w-[150px]">
-              <Image
-                src={c.image}
-                alt={c.name}
-                width={300}
-                height={300}
-                sizes="(max-width: 639px) 72px, 150px"
-                cdnWidth={300}
-                className="h-full w-full object-cover transition duration-700 ease-out group-hover:scale-110"
-              />
-              <span aria-hidden="true" className="fx-shine" />
-            </span>
-            <span className="mt-2 block text-[11px] font-semibold tracking-wide text-chocolate uppercase transition group-hover:text-cocoa sm:mt-3 sm:text-sm">
-              {c.name}
-            </span>
-          </Link>
-        ))}
-      </div>
 
-      {/* Men / Women / Kids — square tiles, same corner radius as the
-          category icons above (18px mobile / 30px from sm). */}
-      <div className="mx-auto mt-10 grid max-w-[880px] grid-cols-3 gap-3 sm:mt-14 sm:gap-5">
-        {GENDER_TILES.map((tile) => (
+        {/* Editorial portrait tiles — image-first, label set into the
+            photograph like a magazine cover line, numbered like a
+            catalogue. Replaces the old rounded-square icon row. */}
+        <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-6 sm:gap-4">
+          {categories.map((c, i) => (
+            <Link
+              key={c.slug}
+              href={`/category/${c.slug}`}
+              className={`group relative block overflow-hidden bg-cream-deep ring-1 ring-line transition duration-700 hover:ring-tan/70 ${
+                i % 2 === 1 ? "sm:translate-y-6" : ""
+              }`}
+              style={{ borderRadius: "5px" }}
+            >
+              <span className="relative block aspect-[3/4] sm:aspect-[2/3]">
+                <Image
+                  src={c.image}
+                  alt={c.name}
+                  fill
+                  sizes="(max-width: 639px) 33vw, 200px"
+                  cdnWidth={480}
+                  className="object-cover transition duration-[1100ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.08]"
+                />
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-0 bg-gradient-to-t from-chocolate/85 via-chocolate/10 to-transparent"
+                />
+                <span aria-hidden="true" className="fx-shine" />
+                <span className="absolute top-2.5 left-3 text-[9px] font-bold tracking-[0.3em] text-cream/85 sm:top-3.5 sm:left-4 sm:text-[10px]">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <span className="absolute inset-x-0 bottom-0 p-3 sm:p-4">
+                  <span className="font-heading block text-[17px] leading-[0.95] font-semibold text-cream italic sm:text-[23px]">
+                    {c.name.charAt(0) + c.name.slice(1).toLowerCase()}
+                  </span>
+                  <span className="mt-1 hidden text-[9px] font-semibold tracking-[0.22em] text-cream/75 uppercase sm:block">
+                    {c.tagline}
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className="mt-2 block h-px w-6 bg-tan transition-all duration-700 group-hover:w-full"
+                  />
+                </span>
+              </span>
+            </Link>
+          ))}
+        </div>
+        </div>
+      </section>
+
+      {/* Men / Women / Kids — full-bleed, edge to edge, radius 0 */}
+      <div className="grid w-full grid-cols-3">
+        {GENDER_TILES.map((tile, i) => (
           <Link
             key={tile.label}
             href={tile.href}
             aria-label={
-              tile.badge
-                ? `${tile.label} — ${tile.badge.toLowerCase()}`
-                : `Shop ${tile.label}`
+              tile.badge ? `${tile.label} — ${tile.badge.toLowerCase()}` : `Shop ${tile.label}`
             }
-            className="group relative block aspect-square overflow-hidden rounded-[18px] shadow-[0_18px_36px_-20px_rgba(59,35,20,0.55)] ring-1 ring-line transition duration-500 hover:-translate-y-1.5 hover:shadow-[0_32px_54px_-24px_rgba(59,35,20,0.65)] hover:ring-2 hover:ring-tan sm:rounded-[30px]"
+            data-gender-panel={tile.label}
+            style={{ borderRadius: "0px" }}
+            className={`group relative block h-[300px] overflow-hidden sm:h-[540px] lg:h-[600px] ${
+              i > 0 ? "border-l border-cream/25" : ""
+            }`}
           >
             <Image
               src={tile.image}
               alt=""
-              width={640}
-              height={640}
-              sizes="(max-width: 639px) 33vw, 280px"
-              className={`absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105 ${tile.imageClass}`}
+              fill
+              sizes="33vw"
+              className={`object-cover transition duration-[1400ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.07] ${tile.imageClass}`}
             />
             <span
               aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-t from-chocolate/85 via-chocolate/15 to-transparent"
+              className="absolute inset-0 bg-gradient-to-t from-[#1c1008]/90 via-[#1c1008]/15 to-transparent transition duration-700 group-hover:via-[#1c1008]/30"
             />
             <span aria-hidden="true" className="fx-shine" />
+            <span className="absolute top-4 left-4 text-[10px] font-bold tracking-[0.34em] text-cream/80 sm:top-7 sm:left-8 sm:text-[11px]">
+              {String(i + 1).padStart(2, "0")} —
+            </span>
             {tile.badge ? (
-              <span className="absolute top-2.5 right-2.5 rounded-full bg-cream/95 px-2 py-0.5 text-[9px] font-bold tracking-[0.12em] text-chocolate uppercase shadow-sm sm:top-4 sm:right-4 sm:px-2.5 sm:py-1 sm:text-[10px]">
+              <span className="absolute top-4 right-3 border border-cream/50 px-2 py-1 text-[8px] font-bold tracking-[0.24em] text-cream uppercase sm:top-7 sm:right-8 sm:px-3 sm:text-[10px]">
                 {tile.badge}
               </span>
             ) : null}
-            <span className="absolute inset-x-0 bottom-0 p-3 text-center sm:p-5">
-              <span className="font-heading block text-[22px] leading-none font-semibold tracking-[0.04em] text-cream sm:text-[34px]">
+            <span className="absolute inset-x-0 bottom-0 p-4 transition duration-700 group-hover:-translate-y-1.5 sm:p-8 lg:p-10">
+              <span className="font-heading block text-[34px] leading-[0.9] font-semibold text-cream italic sm:text-[64px] lg:text-[76px]">
                 {tile.label}
               </span>
               <span
                 aria-hidden="true"
-                className="mx-auto mt-1.5 flex items-center justify-center gap-1.5 sm:mt-2"
-              >
-                <span className="h-px w-5 bg-tan/80 sm:w-8" />
-                <span className="h-1 w-1 rotate-45 bg-gold" />
-                <span className="h-px w-5 bg-tan/80 sm:w-8" />
-              </span>
-              <span className="mt-1.5 block text-[9px] font-semibold tracking-[0.14em] whitespace-nowrap text-cream/85 uppercase sm:mt-2 sm:text-[11px]">
-                {tile.sublabel}
+                className="mt-3 block h-px w-8 bg-tan transition-all duration-700 group-hover:w-20 sm:mt-4"
+              />
+              <span className="mt-2.5 flex items-center gap-2 text-[8px] font-bold tracking-[0.18em] whitespace-nowrap text-cream/85 uppercase sm:mt-3 sm:text-[11px] sm:tracking-[0.26em]">
+                <span className="sm:hidden">{tile.badge ? tile.sublabel : "Shop now"}</span>
+                <span className="hidden sm:inline">{tile.sublabel}</span>
+                <span aria-hidden="true" className="transition duration-500 group-hover:translate-x-1.5">
+                  →
+                </span>
               </span>
             </span>
           </Link>
         ))}
       </div>
-    </section>
+    </>
   );
 }

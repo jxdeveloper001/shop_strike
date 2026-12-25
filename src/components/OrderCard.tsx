@@ -28,7 +28,7 @@ export default function OrderCard({ order }: { order: LocalOrder }) {
     minute: "2-digit",
   });
   return (
-    <section className="rounded-3xl bg-white p-4 ring-1 ring-line sm:p-5">
+    <section className="rounded-[5px] bg-white p-4 ring-1 ring-line sm:p-5">
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-sm font-bold text-chocolate">Order {order.orderNo}</span>
         <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FEF3C7] px-2.5 py-0.5 text-[11px] font-semibold text-[#92400E] ring-1 ring-[#FDE68A]">

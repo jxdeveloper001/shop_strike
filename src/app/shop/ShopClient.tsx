@@ -112,8 +112,11 @@ export default function ShopClient({ initial }: { initial: ShopParams }) {
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 pt-10 pb-[150px] sm:px-6">
-      <h1 className="font-heading text-[34px] leading-none font-semibold tracking-[0.02em] text-chocolate sm:text-[42px]">
+    <div className="pb-[150px]">
+      <div className="fx-pattern-dark">
+        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
+      <p className="text-[10px] font-bold tracking-[0.44em] text-tan uppercase">Shop Strike — Collection</p>
+      <h1 className="font-heading mt-2 text-[44px] leading-[0.95] font-semibold tracking-[0.01em] text-cream italic sm:text-[64px]">
         {q
           ? `Results for “${q}”`
           : gender === "mens"
@@ -126,7 +129,7 @@ export default function ShopClient({ initial }: { initial: ShopParams }) {
                   ? "Offer"
                   : "All Products"}
       </h1>
-      <p className="mt-1 text-sm text-muted">
+      <p className="mt-3 text-[11px] font-bold tracking-[0.28em] text-cream/70 uppercase">
         {filtered.length} {filtered.length === 1 ? "product" : "products"}
         {cat !== "all" &&
           ` in ${categories.find((c) => c.slug === cat)?.name ?? cat}`}
@@ -135,13 +138,17 @@ export default function ShopClient({ initial }: { initial: ShopParams }) {
         {gender === "kids" && " for kids"}
       </p>
 
+        </div>
+      </div>
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
       {gender !== "kids" && (
       <div className="mt-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
             onClick={() => setParam("cat", "all")}
-            className={`rounded-full px-4 py-2 text-sm font-medium ring-1 transition duration-300 hover:-translate-y-0.5 hover:shadow-md hover:shadow-chocolate/10 ${
+            style={{ borderRadius: "5px" }}
+              className={`px-4 py-2 text-[11px] font-bold tracking-[0.18em] uppercase ring-1 transition duration-300 hover:-translate-y-0.5 ${
               cat === "all"
                 ? "bg-[var(--color-button-bg)] text-[var(--color-button-text)] ring-[var(--color-button-bg)]"
                 : "bg-white text-ink ring-line hover:ring-cocoa"
@@ -154,7 +161,8 @@ export default function ShopClient({ initial }: { initial: ShopParams }) {
               key={c.slug}
               type="button"
               onClick={() => setParam("cat", c.slug)}
-              className={`rounded-full px-4 py-2 text-sm font-medium ring-1 transition duration-300 hover:-translate-y-0.5 hover:shadow-md hover:shadow-chocolate/10 ${
+              style={{ borderRadius: "5px" }}
+              className={`px-4 py-2 text-[11px] font-bold tracking-[0.18em] uppercase ring-1 transition duration-300 hover:-translate-y-0.5 ${
                 cat === c.slug
                   ? "bg-[var(--color-button-bg)] text-[var(--color-button-text)] ring-[var(--color-button-bg)]"
                   : "bg-white text-ink ring-line hover:ring-cocoa"
@@ -169,7 +177,7 @@ export default function ShopClient({ initial }: { initial: ShopParams }) {
           <select
             value={sort}
             onChange={(e) => setParam("sort", e.target.value)}
-            className="rounded-full border border-line bg-white px-3 py-2 text-sm font-medium text-ink focus:border-cocoa focus:outline-none"
+            style={{ borderRadius: "5px" }} className="border border-line bg-white px-3 py-2 text-[12px] font-bold tracking-[0.1em] text-ink uppercase focus:border-cocoa focus:outline-none"
           >
             {SORTS.map((s) => (
               <option key={s.key} value={s.key}>
@@ -206,12 +214,13 @@ export default function ShopClient({ initial }: { initial: ShopParams }) {
           </button>
         </div>
       ) : (
-        <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
-          {filtered.map((p) => (
-            <ProductCard key={p.id} product={p} />
+        <div className="mt-10 grid grid-cols-2 gap-x-3 gap-y-10 sm:gap-x-5 md:grid-cols-3 lg:grid-cols-5">
+          {filtered.map((p, i) => (
+            <ProductCard key={p.id} product={p} index={i} />
           ))}
         </div>
       )}
     </div>
+      </div>
   );
 }

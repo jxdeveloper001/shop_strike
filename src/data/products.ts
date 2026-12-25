@@ -43,13 +43,13 @@ export const categories: Category[] = [
     slug: "wallets",
     name: "WALLETS",
     tagline: "Slim, structured, timeless",
-    image: u("photo-1627123424574-724758594e93", 800),
+    image: "/wallets/wallet-tan-bifold.jpg",
   },
   {
     slug: "watch",
     name: "WATCH",
     tagline: "Time, beautifully kept",
-    image: u("photo-1523170335258-f5ed11844a49", 800),
+    image: u("photo-1495856458515-0637185db551", 800),
   },
   {
     slug: "belts",
@@ -61,7 +61,7 @@ export const categories: Category[] = [
     slug: "bags",
     name: "BAGS",
     tagline: "Carry it beautifully",
-    image: u("photo-1548036328-c9fa89d128fa", 800),
+    image: u("photo-1614179689702-355944cd0918", 800),
   },
   {
     slug: "fresh-collection",
@@ -95,7 +95,6 @@ const NAVY = { name: "Navy", hex: "#2E3A4A" };
 const BURGUNDY = { name: "Burgundy", hex: "#6E1423" };
 const WHITE = { name: "White", hex: "#F5F2EC" };
 const GREY = { name: "Grey", hex: "#8A8A8A" };
-const SILVER = { name: "Silver", hex: "#C0C0C0" };
 
 // Local photos the user sent — real Shop Strike shoe photography.
 // Idempotent: callers pass the filename with or without ".jpg".
@@ -325,7 +324,7 @@ export const products: Product[] = [
     reviews: 286,
     badge: "Best Seller",
     colors: [BLACK, TAN],
-    colorImages: { Black: u("photo-1548036328-c9fa89d128fa"), Tan: u("photo-1590874103328-eac38a683ce7") },
+    colorImages: { Black: u("photo-1614179689702-355944cd0918"), Tan: u("photo-1590874103328-eac38a683ce7") },
     sizes: ["One Size"],
     description:
       "A spacious structured tote that carries a laptop, a book and the day's essentials — with an interior zip pocket for the small things.",
@@ -334,7 +333,7 @@ export const products: Product[] = [
       { label: "Fits", value: 'Up to 14" laptop' },
     ]),
     images: [
-      u("photo-1548036328-c9fa89d128fa"),
+      u("photo-1614179689702-355944cd0918"),
       u("photo-1584917865442-de89df76afd3"),
     ],
   },
@@ -368,7 +367,7 @@ export const products: Product[] = [
     badge: "New",
     isNew: true,
     colors: [CREAM, BLACK],
-    colorImages: { Cream: u("photo-1591561954557-26941169b49e"), Black: u("photo-1548036328-c9fa89d128fa") },
+    colorImages: { Cream: u("photo-1591561954557-26941169b49e"), Black: u("photo-1614179689702-355944cd0918") },
     sizes: ["One Size"],
     description:
       "A compact shoulder bag in pebbled leather with a chain-and-leather strap. Day to dinner, without missing a beat.",
@@ -764,8 +763,8 @@ export const products: Product[] = [
     rating: 4.9,
     reviews: 132,
     badge: "Best Seller",
-    colors: [SILVER, TAN],
-    colorImages: { Silver: u("photo-1523170335258-f5ed11844a49"), Tan: u("photo-1524592094714-0f0654e20314") },
+    colors: [TAN],
+    colorImages: { Tan: u("photo-1524592094714-0f0654e20314") },
     sizes: ["One Size"],
     description:
       "A timeless dress watch with a clean white dial and a hand-stitched full-grain leather strap. Quietly elegant, every single day.",
@@ -776,7 +775,7 @@ export const products: Product[] = [
       { label: "Water resistance", value: "5 ATM" },
     ],
     images: [
-      u("photo-1523170335258-f5ed11844a49"),
+      u("photo-1495856458515-0637185db551"),
       u("photo-1524592094714-0f0654e20314"),
     ],
   },
@@ -791,7 +790,7 @@ export const products: Product[] = [
     reviews: 98,
     badge: "-16%",
     colors: [BLACK],
-    colorImages: { Black: u("photo-1547996160-81dfa63595aa") },
+    colorImages: { Black: u("photo-1622434641406-a158123450f9") },
     sizes: ["One Size"],
     description:
       "A sporty chronograph with three sub-dials and a rugged oiled-leather strap. Built for the road, finished for the evening.",
@@ -802,8 +801,8 @@ export const products: Product[] = [
       { label: "Water resistance", value: "10 ATM" },
     ],
     images: [
-      u("photo-1547996160-81dfa63595aa"),
-      u("photo-1523170335258-f5ed11844a49", 900),
+      u("photo-1622434641406-a158123450f9"),
+      u("photo-1495856458515-0637185db551", 900),
     ],
   },
   {
@@ -829,7 +828,7 @@ export const products: Product[] = [
     ],
     images: [
       u("photo-1524592094714-0f0654e20314"),
-      u("photo-1434056886845-dac89ffe9b56", 900),
+      u("photo-1524805444758-089113d48a6d", 900),
     ],
   },
   {
@@ -841,7 +840,7 @@ export const products: Product[] = [
     rating: 4.9,
     reviews: 76,
     colors: [BLACK],
-    colorImages: { Black: u("photo-1434056886845-dac89ffe9b56") },
+    colorImages: { Black: u("photo-1524805444758-089113d48a6d") },
     sizes: ["One Size"],
     description:
       "A vintage-inspired watch with a domed crystal, aged dial and a hand-burnished leather strap. Old soul, modern movement.",
@@ -852,8 +851,8 @@ export const products: Product[] = [
       { label: "Water resistance", value: "5 ATM" },
     ],
     images: [
-      u("photo-1434056886845-dac89ffe9b56"),
-      u("photo-1547996160-81dfa63595aa", 900),
+      u("photo-1524805444758-089113d48a6d"),
+      u("photo-1622434641406-a158123450f9", 900),
     ],
   },
 
@@ -868,7 +867,7 @@ export const products: Product[] = [
     reviews: 143,
     badge: "Best Seller",
     colors: [NAVY],
-    colorImages: { Navy: u("photo-1553062407-98eeb64c6a62") },
+    colorImages: { Navy: u("photo-1473188588951-666fce8e7c68") },
     sizes: ["One Size"],
     description:
       "A rugged money bag in waxed full-grain leather with a drawstring top and a secure inner zip. For cash, documents and the journey.",
@@ -877,7 +876,7 @@ export const products: Product[] = [
       { label: "Closure", value: "Drawstring + inner zip" },
     ]),
     images: [
-      u("photo-1553062407-98eeb64c6a62"),
+      u("photo-1473188588951-666fce8e7c68"),
       u("photo-1547949003-9792a18a2601"),
     ],
   },
@@ -893,7 +892,7 @@ export const products: Product[] = [
     reviews: 89,
     badge: "-16%",
     colors: [GREY],
-    colorImages: { Grey: u("photo-1559563458-527698bf5295") },
+    colorImages: { Grey: u("photo-1605733513597-a8f8341084e6") },
     sizes: ["One Size"],
     description:
       "A flat document bag with a lockable zip and padded interior. Carries cash, passports and papers safely.",
@@ -902,7 +901,7 @@ export const products: Product[] = [
       { label: "Closure", value: "Lockable zip" },
     ]),
     images: [
-      u("photo-1559563458-527698bf5295"),
+      u("photo-1605733513597-a8f8341084e6"),
       u("photo-1547949003-9792a18a2601", 900),
     ],
   },
@@ -919,7 +918,7 @@ export const products: Product[] = [
     reviews: 258,
     badge: "Best Seller",
     colors: [NAVY],
-    colorImages: { Navy: u("photo-1553062407-98eeb64c6a62") },
+    colorImages: { Navy: u("photo-1473188588951-666fce8e7c68") },
     sizes: ["One Size"],
     description:
       "Our flagship backpack — full-grain leather, padded laptop sleeve, brass hardware and a silhouette that only gets better with age.",
@@ -928,8 +927,8 @@ export const products: Product[] = [
       { label: "Fits", value: 'Up to 15" laptop' },
     ]),
     images: [
-      u("photo-1553062407-98eeb64c6a62", 900),
-      u("photo-1548036328-c9fa89d128fa", 900),
+      u("photo-1473188588951-666fce8e7c68", 900),
+      u("photo-1614179689702-355944cd0918", 900),
     ],
   },
   {
@@ -940,8 +939,8 @@ export const products: Product[] = [
     price: 1850,
     rating: 4.8,
     reviews: 167,
-    colors: [SILVER],
-    colorImages: { Silver: u("photo-1523170335258-f5ed11844a49") },
+    colors: [TAN],
+    colorImages: { Tan: u("photo-1495856458515-0637185db551") },
     sizes: ["20 mm", "22 mm"],
     description:
       "A hand-stitched watch strap in vegetable-tanned leather with quick-release spring bars. Fits most watches in minutes.",
@@ -950,7 +949,7 @@ export const products: Product[] = [
       { label: "Fitting", value: "Quick-release spring bars" },
     ]),
     images: [
-      u("photo-1523170335258-f5ed11844a49"),
+      u("photo-1495856458515-0637185db551"),
       u("photo-1590739225287-bd31519780c3", 900),
     ],
   },

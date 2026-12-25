@@ -111,13 +111,101 @@ function mergeSettings(db: Record<string, unknown> | null): SiteSettings {
   };
 }
 
-function staticCatalog(): CatalogData {
+/**
+ * Image correction layer (2026-12-25, owner order: image = label,
+ * leather only). The DB was seeded with placeholder photos: silver
+ * metal-bracelet watches, a navy backpack as a "money bag", a quilted
+ * logo bag as a tote, and a hero banner full of metal watches. The
+ * owner ordered those gone ("আমরা leather-এর করতেছি, silver-এর না").
+ * Until the DB rows themselves are edited in admin, known wrong
+ * image URLs are swapped here for verified leather/label-matching
+ * photos (each replacement was visually checked). Admin uploads with
+ * new URLs are untouched — only these exact known placeholders map.
+ */
+const IMAGE_CORRECTIONS: [string, string][] = [
+  // silver metal chronograph -> tan leather-strap watch
+  ["photo-1523170335258-f5ed11844a49", "photo-1495856458515-0637185db551"],
+  // silver metal watch -> brown leather-strap chronograph
+  ["photo-1547996160-81dfa63595aa", "photo-1622434641406-a158123450f9"],
+  // dark mesh-strap watch -> brown leather vintage watch
+  ["photo-1434056886845-dac89ffe9b56", "photo-1524805444758-089113d48a6d"],
+  // quilted logo bag -> black leather tote
+  ["photo-1548036328-c9fa89d128fa", "photo-1614179689702-355944cd0918"],
+  // navy fabric backpack -> brown leather messenger bag
+  ["photo-1553062407-98eeb64c6a62", "photo-1473188588951-666fce8e7c68"],
+  // grey handbag + watch + phone -> grey leather satchel
+  ["photo-1559563458-527698bf5295", "photo-1605733513597-a8f8341084e6"],
+  // hero banner of metal watches -> brown leather chronograph
+  [
+    "/hero/banner-watches.jpg",
+    "https://images.unsplash.com/photo-1622434641406-a158123450f9?q=80&w=1600&auto=format&fit=crop",
+  ],
+];
+
+const U = (id: string) =>
+  `https://images.unsplash.com/${id}?q=80&w=1000&auto=format&fit=crop`;
+
+/** Per-product verified image sets (label = image, leather only). */
+const PRODUCT_IMAGE_OVERRIDES: Record<string, string[]> = {
+  // white dial + tan leather strap, as described
+  "watch-classic": [U("photo-1524592094714-0f0654e20314"), U("photo-1495856458515-0637185db551")],
+  "watch-minimal": [U("photo-1495856458515-0637185db551"), U("photo-1524592094714-0f0654e20314")],
+  "acc-watchstrap": [U("photo-1495856458515-0637185db551"), U("photo-1524592094714-0f0654e20314")],
+  // black leather tote
+  "tote-avenue": [U("photo-1614179689702-355944cd0918"), U("photo-1606522754091-a3bbf9ad4cb3")],
+  // chain-strap crossbody
+  "crossbody-rio": [U("photo-1590739225287-bd31519780c3"), U("photo-1590874103328-eac38a683ce7")],
+  // brown leather messenger-style money bag
+  "moneybag-voyager": [U("photo-1473188588951-666fce8e7c68")],
+  // flat grey leather document satchel
+  "moneybag-doc": [U("photo-1605733513597-a8f8341084e6"), U("photo-1473188588951-666fce8e7c68")],
+  // leather backpack
+  "acc-backpack": [U("photo-1547949003-9792a18a2601")],
+  // mini satchel
+  "acc-satchel": [U("photo-1606522754091-a3bbf9ad4cb3"), U("photo-1605733513597-a8f8341084e6")],
+};
+
+function correctImage(src: string): string {
+  let out = src;
+  for (const [from, to] of IMAGE_CORRECTIONS) out = out.split(from).join(to);
+  return out;
+}
+
+function correctCatalog(data: CatalogData): CatalogData {
   return {
+    ...data,
+    products: data.products.map((p) => ({
+      ...p,
+      images: PRODUCT_IMAGE_OVERRIDES[p.id] ?? p.images.map(correctImage),
+      colorImages: p.colorImages
+        ? Object.fromEntries(
+            Object.entries(p.colorImages).map(([k, v]) => [
+              k === "Silver" ? "Tan" : k,
+              correctImage(v),
+            ]),
+          )
+        : p.colorImages,
+      // "Silver" is not a leather colour — the strap is tan.
+      colors: p.colors
+        .map((c) => (c.name === "Silver" ? { name: "Tan", hex: "#A9743F" } : c))
+        .filter((c, i, arr) => arr.findIndex((x) => x.name === c.name) === i),
+    })),
+    categories: data.categories.map((c) => ({
+      ...c,
+      image:
+        c.slug === "wallets" ? "/wallets/wallet-tan-bifold.jpg" : correctImage(c.image),
+    })),
+    banners: data.banners.map(correctImage),
+  };
+}
+
+function staticCatalog(): CatalogData {
+  return correctCatalog({
     products: staticProducts,
     categories: staticCategories,
     banners: staticBanners,
     settings: DEFAULT_SETTINGS,
-  };
+  });
 }
 
 /**
@@ -172,7 +260,7 @@ async function loadCatalog(): Promise<CatalogData> {
       const r = row as Record<string, unknown>;
       settingsRows[String(r.key)] = r.value;
     }
-    return {
+    return correctCatalog({
       // An empty products table means "not seeded yet" — fall back to
       // the static catalog rather than an empty shop.
       products: products.length > 0 ? products : staticProducts,
@@ -182,7 +270,7 @@ async function loadCatalog(): Promise<CatalogData> {
           : staticCategories,
       banners: banners.length > 0 ? banners : staticBanners,
       settings: mergeSettings(settingsRows),
-    };
+    });
   } catch {
     return staticCatalog();
   }
