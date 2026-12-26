@@ -283,17 +283,33 @@ export default function Header() {
   useEffect(() => {
     let lastY = window.scrollY;
     let ticking = false;
+    // Closing/opening the shutter changes the sticky header's height,
+    // which shifts scrollY by itself — ignore direction for a beat
+    // after each toggle or that self-shift reopens it (oscillation).
+    let lockUntil = 0;
     const onScroll = () => {
       if (ticking) return;
       ticking = true;
       requestAnimationFrame(() => {
         ticking = false;
         const y = window.scrollY;
+        if (performance.now() < lockUntil) {
+          lastY = y;
+          return;
+        }
         const delta = y - lastY;
-        if (y < 80) setNavHidden(false);
-        else if (delta > 6) setNavHidden(true);
-        else if (delta < -6) setNavHidden(false);
-        if (Math.abs(delta) > 6 || y < 80) lastY = y;
+        if (y < 80) {
+          setNavHidden(false);
+          lastY = y;
+        } else if (delta > 6) {
+          setNavHidden(true);
+          lockUntil = performance.now() + 400;
+          lastY = y;
+        } else if (delta < -6) {
+          setNavHidden(false);
+          lockUntil = performance.now() + 400;
+          lastY = y;
+        }
       });
     };
     window.addEventListener("scroll", onScroll, { passive: true });

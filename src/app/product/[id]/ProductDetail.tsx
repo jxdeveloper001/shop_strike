@@ -122,7 +122,7 @@ export default function ProductDetail({ id }: { id: string }) {
               if (t) updateOriginFromPoint(t.clientX, t.clientY);
             }}
             style={{ borderRadius: "5px" }}
-            className={`relative h-[320px] touch-manipulation overflow-hidden bg-[#fffdf9] ring-1 ring-line select-none sm:h-[420px] lg:h-[520px] ${
+            className={`relative h-[320px] touch-manipulation overflow-hidden bg-[#fffdf9] ring-1 ring-line select-none sm:h-[420px] lg:h-[540px] ${
               zoomed ? "touch-none cursor-zoom-out" : "cursor-zoom-in"
             }`}
           >
@@ -283,7 +283,7 @@ export default function ProductDetail({ id }: { id: string }) {
             aria-label={saved ? "Remove from wishlist" : "Save to wishlist"}
             aria-pressed={saved}
             style={{ borderRadius: "14px / 50%" }}
-            className="fx-btn mt-5 flex w-full items-center justify-center gap-2 overflow-hidden bg-white px-6 py-3 text-[12px] font-bold tracking-[0.24em] text-chocolate uppercase ring-1 ring-line transition hover:bg-cream active:scale-[0.98]"
+            className="fx-btn mt-4 flex w-full items-center justify-center gap-2 overflow-hidden bg-white px-6 py-2.5 text-[12px] font-bold tracking-[0.24em] text-chocolate uppercase ring-1 ring-line transition hover:bg-cream active:scale-[0.98]"
           >
             <Bookmark
               className={`h-5 w-5 ${saved ? "fill-[#A33327] text-[#A33327]" : "text-chocolate"}`}
@@ -294,7 +294,7 @@ export default function ProductDetail({ id }: { id: string }) {
             type="button"
             onClick={handleAddToCart}
             style={{ borderRadius: "14px / 50%" }}
-            className="fx-btn mt-2.5 w-full overflow-hidden bg-[var(--color-button-bg)] px-6 py-3 text-[12px] font-bold tracking-[0.24em] text-[var(--color-button-text)] uppercase transition hover:bg-[var(--color-button-hover)] active:scale-[0.98]"
+            className="fx-btn mt-2.5 w-full overflow-hidden bg-[var(--color-button-bg)] px-6 py-2.5 text-[12px] font-bold tracking-[0.24em] text-[var(--color-button-text)] uppercase transition hover:bg-[var(--color-button-hover)] active:scale-[0.98]"
           >
             Add to Cart
           </button>
@@ -302,7 +302,7 @@ export default function ProductDetail({ id }: { id: string }) {
             type="button"
             onClick={handleBuyNow}
             style={{ borderRadius: "14px / 50%" }}
-            className="fx-btn mt-2.5 w-full overflow-hidden bg-tan px-6 py-3 text-[12px] font-bold tracking-[0.24em] text-chocolate uppercase transition hover:bg-gold active:scale-[0.98]"
+            className="fx-btn mt-2.5 w-full overflow-hidden bg-tan px-6 py-2.5 text-[12px] font-bold tracking-[0.24em] text-chocolate uppercase transition hover:bg-gold active:scale-[0.98]"
           >
             Buy Now
           </button>
