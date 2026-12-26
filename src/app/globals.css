@@ -127,7 +127,7 @@ body {
   .group:hover .fx-shine { transform: translateX(120%); }
 }
 
-/* Button light sweep — keeps the settled 8%/50% button shape */
+/* Button light sweep — keeps the settled 14px/50% button shape */
 .fx-btn { position: relative; isolation: isolate; }
 .fx-btn::after {
   content: "";

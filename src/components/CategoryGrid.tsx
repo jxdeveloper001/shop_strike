@@ -69,8 +69,10 @@ export default async function CategoryGrid() {
             <Link
               key={c.slug}
               href={`/category/${c.slug}`}
+              // Staggered (আঁকাবাঁকা) pattern on mobile too, like PC
+              // (owner 2026-12-26): odd tiles sit a step lower.
               className={`group relative block overflow-hidden bg-cream-deep ring-1 ring-line transition duration-700 hover:ring-tan/70 ${
-                i % 2 === 1 ? "sm:translate-y-6" : ""
+                i % 2 === 1 ? "translate-y-3 sm:translate-y-6" : ""
               }`}
               style={{ borderRadius: "5px" }}
             >
@@ -81,7 +83,12 @@ export default async function CategoryGrid() {
                   fill
                   sizes="(max-width: 639px) 33vw, 200px"
                   cdnWidth={480}
-                  className="object-cover transition duration-[1100ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.08]"
+                  // Shoes/Belts use the wide hero shots — crop to the
+                  // products on the right so the baked-in banner text
+                  // on the left never enters the tile.
+                  className={`object-cover transition duration-[1100ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.08] ${
+                    c.slug === "shoes" || c.slug === "belts" ? "object-right" : ""
+                  }`}
                 />
                 <span
                   aria-hidden="true"
@@ -119,7 +126,7 @@ export default async function CategoryGrid() {
             }
             data-gender-panel={tile.label}
             style={{ borderRadius: "0px" }}
-            className={`group relative block h-[220px] overflow-hidden sm:h-[380px] lg:h-[420px] ${
+            className={`group relative block h-[180px] overflow-hidden sm:h-[320px] lg:h-[340px] ${
               i > 0 ? "border-l border-cream/25" : ""
             }`}
           >

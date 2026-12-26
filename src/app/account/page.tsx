@@ -617,7 +617,7 @@ export default function AccountPage() {
                       <button
                         type="button"
                         onClick={() => addToCart(p.id, 1, p.colors[0]?.name, p.sizes[0])}
-                        style={{ borderRadius: "8% / 50%" }}
+                        style={{ borderRadius: "14px / 50%" }}
                         className="hidden shrink-0 bg-[var(--color-button-bg)] px-4 py-2 text-xs font-semibold text-[var(--color-button-text)] transition hover:bg-[var(--color-button-hover)] sm:block"
                       >
                         Add to Cart

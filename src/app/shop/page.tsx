@@ -69,7 +69,7 @@ function ShopSkeleton() {
               <div className="h-4 w-3/4 animate-pulse rounded bg-cream-deep" />
               <div className="mt-2 h-4 w-1/2 animate-pulse rounded bg-cream-deep" />
               <div
-                style={{ borderRadius: "8% / 50%" }}
+                style={{ borderRadius: "14px / 50%" }}
                 className="mt-2.5 h-8 w-full animate-pulse bg-cream-deep"
               />
             </div>

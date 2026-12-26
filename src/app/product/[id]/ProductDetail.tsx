@@ -98,8 +98,11 @@ export default function ProductDetail({ id }: { id: string }) {
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 pt-4 pb-14 sm:px-6">
-      <div className="grid gap-5 lg:grid-cols-2 lg:gap-8">
+    <div className="mx-auto max-w-7xl px-4 pt-4 pb-14 sm:px-6 lg:pt-6">
+      {/* PC: image + info side by side, tops aligned, medium image,
+            whole block fits one monitor screen (owner 2026-12-26).
+            No sticky — it made the info card drop away from the image. */}
+        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,540px)_1fr] lg:gap-10">
         <div>
           <div
             ref={imageWrapRef}
@@ -119,7 +122,7 @@ export default function ProductDetail({ id }: { id: string }) {
               if (t) updateOriginFromPoint(t.clientX, t.clientY);
             }}
             style={{ borderRadius: "5px" }}
-            className={`relative h-[320px] touch-manipulation overflow-hidden bg-cream-deep ring-1 ring-line select-none sm:h-[420px] lg:h-[470px] ${
+            className={`relative h-[320px] touch-manipulation overflow-hidden bg-[#fffdf9] ring-1 ring-line select-none sm:h-[420px] lg:h-[520px] ${
               zoomed ? "touch-none cursor-zoom-out" : "cursor-zoom-in"
             }`}
           >
@@ -144,7 +147,7 @@ export default function ProductDetail({ id }: { id: string }) {
             )}
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute inset-3 border border-cream/50"
+              className="pointer-events-none absolute inset-3 border border-tan/40"
               style={{ borderRadius: "3px" }}
             />
           </div>
@@ -166,7 +169,7 @@ export default function ProductDetail({ id }: { id: string }) {
           </div>
         </div>
 
-        <div className="fx-stitch bg-[#fffdf9] p-5 ring-1 ring-line sm:p-6 lg:sticky lg:top-36 lg:self-start" style={{ borderRadius: "5px" }}>
+        <div className="fx-stitch bg-[#fffdf9] p-5 ring-1 ring-line sm:p-6" style={{ borderRadius: "5px" }}>
           <p className="text-[10px] font-bold tracking-[0.44em] text-gold uppercase">
             {product.category.replace(/-/g, " ")}
             {product.gender ? ` — ${product.gender}` : ""}
@@ -236,7 +239,7 @@ export default function ProductDetail({ id }: { id: string }) {
                     onClick={() => setSize(s)}
                     aria-pressed={size === s}
                     style={{ borderRadius: "5px" }}
-                      className={`px-4 py-2 text-[12px] font-bold tracking-[0.14em] ring-1 transition ${
+                      className={`px-3.5 py-2 text-[12px] font-bold tracking-[0.1em] ring-1 transition ${
                       size === s
                         ? "bg-[var(--color-button-bg)] text-[var(--color-button-text)] ring-[var(--color-button-bg)]"
                         : "bg-white text-ink ring-line hover:ring-cocoa"
@@ -279,7 +282,7 @@ export default function ProductDetail({ id }: { id: string }) {
             onClick={handleWishlist}
             aria-label={saved ? "Remove from wishlist" : "Save to wishlist"}
             aria-pressed={saved}
-            style={{ borderRadius: "8% / 50%" }}
+            style={{ borderRadius: "14px / 50%" }}
             className="fx-btn mt-5 flex w-full items-center justify-center gap-2 overflow-hidden bg-white px-6 py-3 text-[12px] font-bold tracking-[0.24em] text-chocolate uppercase ring-1 ring-line transition hover:bg-cream active:scale-[0.98]"
           >
             <Bookmark
@@ -290,7 +293,7 @@ export default function ProductDetail({ id }: { id: string }) {
           <button
             type="button"
             onClick={handleAddToCart}
-            style={{ borderRadius: "8% / 50%" }}
+            style={{ borderRadius: "14px / 50%" }}
             className="fx-btn mt-2.5 w-full overflow-hidden bg-[var(--color-button-bg)] px-6 py-3 text-[12px] font-bold tracking-[0.24em] text-[var(--color-button-text)] uppercase transition hover:bg-[var(--color-button-hover)] active:scale-[0.98]"
           >
             Add to Cart
@@ -298,7 +301,7 @@ export default function ProductDetail({ id }: { id: string }) {
           <button
             type="button"
             onClick={handleBuyNow}
-            style={{ borderRadius: "8% / 50%" }}
+            style={{ borderRadius: "14px / 50%" }}
             className="fx-btn mt-2.5 w-full overflow-hidden bg-tan px-6 py-3 text-[12px] font-bold tracking-[0.24em] text-chocolate uppercase transition hover:bg-gold active:scale-[0.98]"
           >
             Buy Now
@@ -306,7 +309,7 @@ export default function ProductDetail({ id }: { id: string }) {
 
           {/* Owner (2026-12-25): light, short description only — the
               redesign's specs table / editorial block removed. */}
-          <div className="mt-6 border-t border-line pt-4">
+          <div className="mt-4 border-t border-line pt-3.5">
             <p className="text-[10px] font-bold tracking-[0.34em] text-gold uppercase">Description</p>
             <p className="mt-2 text-[15px] leading-relaxed text-ink/80">
               {product.description.split(/(?<=[.!?])\s+/).slice(0, 2).join(" ")}

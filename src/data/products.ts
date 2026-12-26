@@ -37,7 +37,10 @@ export const categories: Category[] = [
     slug: "shoes",
     name: "SHOES",
     tagline: "Hand-finished footwear",
-    image: "/shoes/tan-captoe-oxford.jpg",
+    // Owner 2026-12-26: tile photo must not be pure-white background
+    // (it blended into the page) — premium cream/coffee hero shot,
+    // cropped to the shoes on the right (see CategoryGrid).
+    image: "/hero/banner-shoes.jpg",
   },
   {
     slug: "wallets",
@@ -55,7 +58,8 @@ export const categories: Category[] = [
     slug: "belts",
     name: "BELTS",
     tagline: "The finishing touch",
-    image: "/belts/belt-tan-classic.jpg",
+    // Same owner order as Shoes above — non-white premium tile photo.
+    image: "/hero/banner-belts.jpg",
   },
   {
     slug: "bags",

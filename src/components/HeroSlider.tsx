@@ -281,7 +281,10 @@ export default function HeroSlider() {
                     alt=""
                     loading={eager ? "eager" : "lazy"}
                     fetchPriority={eager ? "high" : "low"}
-                    className="hero-banner-img hero-kenburns absolute inset-0 h-full w-full object-cover object-center"
+                    // No .hero-banner-img mask here (owner 2026-12-26):
+                    // the mobile variant fills the card, and the old
+                    // edge-fade mask left white bands top/bottom.
+                    className="hero-kenburns absolute inset-0 h-full w-full object-cover object-center"
                   />
                 </picture>
               ) : (

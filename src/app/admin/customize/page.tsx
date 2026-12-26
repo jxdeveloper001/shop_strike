@@ -301,7 +301,7 @@ export default function AdminCustomizePage() {
                 <div className="mt-3 flex items-center gap-2">
                   <button
                     type="button"
-                    style={{ backgroundColor: theme.button, color: theme.buttonText, borderRadius: "8% / 50%" }}
+                    style={{ backgroundColor: theme.button, color: theme.buttonText, borderRadius: "14px / 50%" }}
                     className="px-4 py-2 text-sm font-semibold"
                   >
                     Add to Cart

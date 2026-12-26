@@ -15,7 +15,9 @@ import { useStore } from "@/context/StoreContext";
  * photo crossfading in on hover where one exists), and the words sit
  * directly on the page like a fashion lookbook caption — catalogue
  * number + category eyebrow, Cormorant name, hairline, tracked price.
- * Badge stays flush top-center; Add to Cart keeps its 8%/50% shape.
+ * Badge stays flush top-center; Add to Cart keeps its 14px/50% shape
+ * (owner 2026-12-26: the mobile shape everywhere — a fixed 14px
+ * horizontal radius, since the old 8% stretched wider on PC cards).
  */
 export default function ProductCard({
   product,
@@ -131,7 +133,7 @@ export default function ProductCard({
         <button
           type="button"
           onClick={() => addToCart(product.id, 1, product.colors[0]?.name, product.sizes[0])}
-          style={{ borderRadius: "8% / 50%" }}
+          style={{ borderRadius: "14px / 50%" }}
           className={`fx-btn mt-3 w-full overflow-hidden py-2.5 text-[11px] font-bold tracking-[0.24em] uppercase transition active:scale-[0.98] ${
             dark
               ? "bg-cream text-chocolate hover:bg-tan"

@@ -192,8 +192,17 @@ function correctCatalog(data: CatalogData): CatalogData {
     })),
     categories: data.categories.map((c) => ({
       ...c,
+      // Owner 2026-12-26: Shoes/Belts tile photos were pure-white
+      // background and blended into the page — swap to the premium
+      // cream/coffee hero shots (cropped right in CategoryGrid).
       image:
-        c.slug === "wallets" ? "/wallets/wallet-tan-bifold.jpg" : correctImage(c.image),
+        c.slug === "wallets"
+          ? "/wallets/wallet-tan-bifold.jpg"
+          : c.slug === "shoes"
+            ? "/hero/banner-shoes.jpg"
+            : c.slug === "belts"
+              ? "/hero/banner-belts.jpg"
+              : correctImage(c.image),
     })),
     banners: data.banners.map(correctImage),
   };

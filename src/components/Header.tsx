@@ -53,6 +53,10 @@ export default function Header() {
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [searchMounted, setSearchMounted] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  // PC category nav shutter (owner 2026-12-26): scrolling down closes
+  // the nav row under the search bar like a shutter, scrolling up
+  // opens it again, repeatably.
+  const [navHidden, setNavHidden] = useState(false);
   const reduceMotion = useReducedMotion();
   const boxRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLElement>(null);
@@ -273,6 +277,29 @@ export default function Header() {
     };
   }, [profileOpen]);
 
+  // Nav shutter: passive scroll listener, rAF-throttled, direction
+  // hysteresis so it never flickers — hide only after scrolling down
+  // past the header, show on any real scroll up or near the top.
+  useEffect(() => {
+    let lastY = window.scrollY;
+    let ticking = false;
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        ticking = false;
+        const y = window.scrollY;
+        const delta = y - lastY;
+        if (y < 80) setNavHidden(false);
+        else if (delta > 6) setNavHidden(true);
+        else if (delta < -6) setNavHidden(false);
+        if (Math.abs(delta) > 6 || y < 80) lastY = y;
+      });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   // Route change closes the dropdown and the mobile shutter.
   useEffect(() => {
     const t = setTimeout(() => {
@@ -445,22 +472,41 @@ export default function Header() {
 
         {/* Nav letters: centered row under the search (desktop only —
             on mobile they live in the hamburger menu). Chocolate
-            letters; a line grows in under the letter on hover. */}
-        <nav className="hidden items-center justify-center gap-1 border-t border-line/60 px-6 lg:flex" aria-label="Categories">
-          {navLinks.map((l) => (
-            <Link
-              key={l.label}
-              href={l.href}
-              className="group relative px-3.5 py-2.5 text-[13px] font-medium tracking-wide whitespace-nowrap text-chocolate transition"
+            letters; a line grows in under the letter on hover.
+            Shutter (owner 2026-12-26): the row rolls up closed on
+            scroll down and rolls back down on scroll up — grid-rows
+            1fr→0fr + inner slide, transform/opacity only, no jank. */}
+        <div
+          data-nav-shutter={navHidden ? "closed" : "open"}
+          className={`hidden transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none lg:grid ${
+            navHidden ? "grid-rows-[0fr] opacity-0" : "grid-rows-[1fr] opacity-100"
+          }`}
+        >
+          <div className="min-h-0 overflow-hidden">
+            <nav
+              className={`flex items-center justify-center gap-1 border-t border-line/60 px-6 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+                navHidden ? "-translate-y-full" : "translate-y-0"
+              }`}
+              aria-label="Categories"
+              aria-hidden={navHidden || undefined}
             >
-              {l.label}
-              <span
-                aria-hidden="true"
-                className="absolute inset-x-3.5 bottom-1 h-[2px] origin-center rounded-full bg-gradient-to-r from-tan via-gold to-tan transition-transform duration-300 [transform:scaleX(0)] group-hover:[transform:scaleX(1)]"
-              />
-            </Link>
-          ))}
-        </nav>
+              {navLinks.map((l) => (
+                <Link
+                  key={l.label}
+                  href={l.href}
+                  tabIndex={navHidden ? -1 : undefined}
+                  className="group relative px-3.5 py-2.5 text-[13px] font-medium tracking-wide whitespace-nowrap text-chocolate transition"
+                >
+                  {l.label}
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-x-3.5 bottom-1 h-[2px] origin-center rounded-full bg-gradient-to-r from-tan via-gold to-tan transition-transform duration-300 [transform:scaleX(0)] group-hover:[transform:scaleX(1)]"
+                  />
+                </Link>
+              ))}
+            </nav>
+          </div>
+        </div>
       </div>
 
       {/* Mobile (hamburger) menu — a left side drawer over the page.
