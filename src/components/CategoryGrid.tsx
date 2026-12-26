@@ -69,7 +69,7 @@ export default async function CategoryGrid() {
             <Link
               key={c.slug}
               href={`/category/${c.slug}`}
-              // Staggered (আঁকাবাঁকা) pattern on mobile too, like PC
+              // Staggered pattern on mobile too, like PC
               // (owner 2026-12-26): odd tiles sit a step lower.
               className={`group relative block overflow-hidden bg-cream-deep ring-1 ring-line transition duration-700 hover:ring-tan/70 ${
                 i % 2 === 1 ? "translate-y-3 sm:translate-y-6" : ""
