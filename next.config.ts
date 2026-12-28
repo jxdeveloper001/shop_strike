@@ -15,6 +15,11 @@ const nextConfig: NextConfig = {
     // EPROTO while local /public images optimize fine — that is a
     // VM-network artifact, not a production problem.
     unoptimized: false,
+    // 2026-12-28 load fix: AVIF first (smaller than WebP on slow
+    // mobile links), and keep optimized variants cached a year —
+    // source photos never change in place.
+    formats: ["image/avif", "image/webp"],
+    minimumCacheTTL: 31536000,
     // Unsplash-hosted photos bypass the optimizer and use Unsplash's
     // own CDN resizing via src/components/SmartImage.tsx (see that
     // file for why, incl. the VM proxy EPROTO evidence). Local and
@@ -30,7 +35,7 @@ const nextConfig: NextConfig = {
       // reject every admin-uploaded image with a 400.
       {
         protocol: "https",
-        hostname: "syjgzrljjntidlfndndc.supabase.co",
+        hostname: "syjgzrljjntidlfndc.supabase.co",
         pathname: "/storage/v1/object/public/**",
       },
     ],

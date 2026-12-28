@@ -65,6 +65,11 @@ export default async function RootLayout({
         style={themeStyle}
       className={`${inter.variable} ${playfair.variable} ${cormorant.variable}`}
     >
+      <head>
+        {/* Product photos come from Unsplash's CDN — warm the
+            connection early so first images don't pay DNS+TLS. */}
+        <link rel="preconnect" href="https://images.unsplash.com" />
+      </head>
       <body className="antialiased">
         <CatalogProvider initial={catalog}>
           <AuthProvider>

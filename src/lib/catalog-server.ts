@@ -176,6 +176,11 @@ function correctCatalog(data: CatalogData): CatalogData {
     ...data,
     products: data.products.map((p) => ({
       ...p,
+      // 2026-12-28 load fix: specs are not rendered anywhere in the
+      // storefront (details specs table removed 2026-12-25) but were
+      // 13 KB of the 37 KB catalog serialized into every page.
+      // Admin reads specs via its own queries, unaffected.
+      specs: [],
       images: PRODUCT_IMAGE_OVERRIDES[p.id] ?? p.images.map(correctImage),
       colorImages: p.colorImages
         ? Object.fromEntries(
@@ -238,7 +243,11 @@ function staticCatalog(): CatalogData {
 export const getCatalog = cache(async (): Promise<CatalogData> => {
   "use cache";
   cacheTag("catalog");
-  cacheLife({ stale: 60, revalidate: 300, expire: 3600 });
+  // 2026-12-28 load fix: stale was 60s, so the edge revalidated the
+  // prerender constantly (Age: 0 / PRERENDER on every hit from
+  // Dhaka). Admin edits still appear instantly via revalidateTag;
+  // the longer windows only affect passive revalidation.
+  cacheLife({ stale: 1800, revalidate: 1800, expire: 86400 });
   return loadCatalog();
 });
 
